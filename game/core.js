@@ -31,11 +31,22 @@
     habitat:{name:'탐험가의 집',icon:'⌂',cost:{iron:12,biomass:8},description:'머무르면 산소를 충전해요.',radius:67},
     solar:{name:'태양광 충전기',icon:'▦',cost:{iron:8,crystal:6},description:'근처에서 우주선 연료를 충전해요.',radius:52},
     beacon:{name:'탐사 비콘',icon:'⌁',cost:{iron:6,crystal:4},description:'주변 자원과 생명체를 표시해요.',radius:32},
-    workbench:{name:'제작대',icon:'⚒',cost:{iron:16,crystal:4,biomass:8},description:'장비를 준비하는 작업 공간이에요. 상위 장비 제작법은 추후 추가됩니다.',radius:56}
+    workbench:{name:'제작대',icon:'⚒',cost:{iron:16,crystal:4,biomass:8},description:'Lv.2 합금 도구와 Lv.5 공명 도구를 만들어요.',radius:56}
   };
   const RESOURCE_NAMES={iron:'철광석',crystal:'수정',biomass:'식물'};
   const TOOLS={pickaxe:{name:'곡괭이',resource:'iron',key:'1'},axe:{name:'도끼',resource:'biomass',key:'2'},sword:{name:'칼',resource:'crystal',key:'3'}};
   const RESOURCE_TOOLS={iron:'pickaxe',biomass:'axe',crystal:'sword'},FLIGHT_DURATION=2.8;
+  const RESOURCE_STATS={iron:{hp:4,yield:6},biomass:{hp:2,yield:5},crystal:{hp:3,yield:4}};
+  // A tool keeps its original slot, resource, shortcut and animation at every grade.
+  const TOOL_TIERS=[
+    {name:'기본',level:1,power:1,bonus:0,cost:{}},
+    {name:'합금',level:2,power:2,bonus:0,cost:{iron:8,crystal:2,biomass:3}},
+    {name:'공명',level:5,power:2,bonus:2,cost:{iron:18,crystal:8,biomass:6}}
+  ];
+  function toolStats(id,tier){
+    const tool=TOOLS[id],grade=TOOL_TIERS[tier],node=RESOURCE_STATS[tool.resource];
+    return {name:grade.name+' '+tool.name,hits:Math.ceil(node.hp/grade.power),amount:node.yield+grade.bonus};
+  }
   const PROBE={id:'lumi-probe',x:320,y:-175,name:'루미의 탐사기',cost:{iron:18,biomass:10,crystal:4},failureDuration:7,repairDuration:4.5};
   const MAX_LEVEL=20;
   const XP_REWARDS={mine:12,discover:25,befriend:15,build:35,relic:60,planet:80,probe:120};
@@ -70,7 +81,7 @@
       this.state.ship.altitude=clamp(Number.isFinite(this.state.ship.altitude)?this.state.ship.altitude:0,0,650);this.ensureWorld(this.state.planet);this.lastSave=0;this.boosting=false;
       this.velocity={x:0,y:0,z:0};this.motionMode=this.state.mode;this.pendingInteraction=null;this.waypoint=null;
     }
-    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],equippedTool:null,flight:null,worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},probeQuest:{stage:'available',age:0}};}
+    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],toolTiers:{pickaxe:0,axe:0,sword:0},equippedTool:null,flight:null,worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},probeQuest:{stage:'available',age:0}};}
     validate(input){
       if(!input||input.version!==VERSION||!['surface','space'].includes(input.mode)||!PLANETS.some(p=>p.id===input.planet))throw Error('Invalid save');
       const s=this.fresh();s.training=input.training===true;if(s.training)s.trainingLayout=2;
@@ -82,7 +93,7 @@
       s.ship.altitude=0;s.mode=input.mode;s.planet=input.planet;s.oxygen=clamp(Number(input.oxygen)||100,1,100);s.fuel=clamp(Number(input.fuel)||0,0,100);s.time=clamp(Number(input.time)||0,0,1e9);
       for(const r of Object.keys(s.inventory))s.inventory[r]=clamp(Math.floor(Number(input.inventory?.[r])||0),0,99999);
       // Older expeditions receive their starter equipment once; explicit empty bags stay empty.
-      s.tools=input.tools===undefined?Object.keys(TOOLS):[...new Set((Array.isArray(input.tools)?input.tools:[]).filter(id=>Object.hasOwn(TOOLS,id)))];
+      s.tools=input.tools===undefined?Object.keys(TOOLS):[...new Set((Array.isArray(input.tools)?input.tools:[]).filter(id=>typeof id==='string'&&Object.hasOwn(TOOLS,id)))];
       s.equippedTool=s.tools.includes(input.equippedTool)?input.equippedTool:input.tools===undefined?'pickaxe':null;
       if(s.mode==='surface'&&['launch','land'].includes(input.flight?.kind)&&input.flight.planet===s.planet&&Number.isFinite(input.flight.age)){
         const motion=Motion.normalizeGroup(input.flight.kind,input.flight.motion||{duration:input.flight.duration});
@@ -114,6 +125,13 @@
       const legacyTier=Math.max(0,...s.visited.map(id=>PLANET_TIERS[id]),s.flight?.kind==='land'?PLANET_TIERS[s.planet]:0);
       s.progression=s.training?{xp:0,shipTier:0}:{xp:levelProgress(input.progression===undefined?legacyXp:input.progression?.xp).xp,shipTier:clamp(Math.floor(Number.isFinite(input.progression?.shipTier)?input.progression.shipTier:0),0,SHIP_TIERS.length-1)};
       if(!s.training&&input.progression===undefined)s.progression.shipTier=legacyTier;
+      if(!s.training){
+        const level=levelProgress(s.progression.xp).level;
+        for(const id of s.tools){
+          const tier=input.toolTiers?.[id];
+          if(Number.isInteger(tier)&&tier>0&&tier<TOOL_TIERS.length&&level>=TOOL_TIERS[tier].level)s.toolTiers[id]=tier;
+        }
+      }
       return s;
     }
     emit(type,data={}){this.events.push({type,...data});}
@@ -196,7 +214,7 @@
       const random=rand(p.seed),nodes=[],creatures=[];
       if(training){
         const samples=[['iron',330,15],['iron',535,45],['crystal',645,135],['biomass',335,195],['biomass',505,215]];
-        return{nodes:samples.map(([type,x,y],i)=>({id:'training-v2-'+p.id+'-node-'+i,type,x,y,hp:type==='iron'?4:type==='crystal'?3:2,maxHp:type==='iron'?4:type==='crystal'?3:2,respawnAt:0,size:1,rotation:random()*TAU,seed:Math.floor(random()*10000)})).filter(n=>p.id==='verdant'||n.type!=='biomass'),creatures:[{id:'training-v2-'+p.id+'-friend',species:p.species[0],x:-465,y:515,homeX:-465,homeY:515,phase:0,angle:0}],buildings:[],relics:[]};
+        return{nodes:samples.map(([type,x,y],i)=>({id:'training-v2-'+p.id+'-node-'+i,type,x,y,hp:RESOURCE_STATS[type].hp,maxHp:RESOURCE_STATS[type].hp,respawnAt:0,size:1,rotation:random()*TAU,seed:Math.floor(random()*10000)})).filter(n=>p.id==='verdant'||n.type!=='biomass'),creatures:[{id:'training-v2-'+p.id+'-friend',species:p.species[0],x:-465,y:515,homeX:-465,homeY:515,phase:0,angle:0}],buildings:[],relics:[]};
       }
       const resourceRadius=970*SURFACE_MAP_SCALE, creatureSpread=1900*SURFACE_MAP_SCALE;
       const fixed=[{x:190,y:115,type:'iron'},{x:285,y:65,type:'iron'},{x:185,y:230,type:'biomass'},{x:65,y:265,type:'biomass'},{x:-155,y:90,type:'crystal'},{x:-260,y:-70,type:'crystal'}];
@@ -206,7 +224,7 @@
         fixed.push({x:Math.cos(a)*d,y:Math.sin(a)*d,type:random()<.36?special:['iron','crystal','biomass'][Math.floor(random()*3)]});
       }
       // Keep deterministic IDs and positions, then omit grass outside Verdant so old saves migrate safely.
-      fixed.forEach((n,i)=>{const maxHp=n.type==='iron'?4:n.type==='crystal'?3:2;nodes.push({...n,id:p.id+'-node-'+i,hp:maxHp,maxHp,respawnAt:0,size:.8+random()*.5,rotation:random()*TAU,seed:Math.floor(random()*10000)});});
+      fixed.forEach((n,i)=>{const maxHp=RESOURCE_STATS[n.type].hp;nodes.push({...n,id:p.id+'-node-'+i,hp:maxHp,maxHp,respawnAt:0,size:.8+random()*.5,rotation:random()*TAU,seed:Math.floor(random()*10000)});});
       p.species.forEach((species,i)=>{
         for(let j=0;j<3;j++){
           const x=j===0?([365,-420,430][i%3]):(random()-.5)*creatureSpread;
@@ -221,10 +239,40 @@
     world(){return this.ensureWorld(this.state.planet);}
     snapshot(){return JSON.parse(JSON.stringify(this.state));}
     get flight(){return this.state.flight;}
+    toolCraftStatus(benchId,id){
+      const s=this.state;
+      if(typeof id!=='string'||!Object.hasOwn(TOOLS,id))return{ok:false,reason:'도구를 선택하세요.'};
+      const tier=s.toolTiers[id]+1,next=TOOL_TIERS[tier];
+      if(!next)return{ok:false,max:true,reason:'최고 등급을 달성했어요.'};
+      const missing=Object.entries(next.cost).filter(([r,n])=>s.inventory[r]<n).map(([r,n])=>RESOURCE_NAMES[r]+' '+(n-s.inventory[r])+'개');
+      const base={ok:false,tier,next,missing};
+      if(s.training)return{...base,reason:'본게임에서만 제작할 수 있어요.'};
+      if(s.mode!=='surface'||this.flight||this.travel||this.probeCinematic||this.beam||this.selectedBuild)
+        return{...base,reason:'착륙한 뒤 진행 중인 행동을 마치세요.'};
+      const bench=this.world().buildings.find(b=>b.type==='workbench'&&b.id===benchId);
+      if(!bench||dist(bench,s.player)>=160)return{...base,reason:'제작대 가까이로 이동하세요.'};
+      if(!s.tools.includes(id))return{...base,reason:'루미나 우주선에서 기본 도구를 먼저 받으세요.'};
+      if(this.levelInfo().level<next.level)return{...base,reason:'탐험가 Lv.'+next.level+'에 제작법이 열려요.'};
+      if(missing.length)return{...base,reason:'부족한 재료 · '+missing.join(' · ')};
+      return{...base,ok:true};
+    }
+    craftTool(benchId,id,expectedTier){
+      if(this.paused)return{ok:false,reason:'탐험을 재개하세요.'};
+      const status=this.toolCraftStatus(benchId,id);
+      if(!status.ok)return status;
+      if(status.tier!==expectedTier)return{ok:false,reason:'도구 등급이 바뀌었어요. 재료를 다시 확인하세요.'};
+      const s=this.state;
+      for(const [r,n] of Object.entries(status.next.cost))s.inventory[r]-=n;
+      s.toolTiers[id]=status.tier;
+      s.equippedTool=id;
+      this.emit('effect',{kind:'build',x:s.player.x,y:s.player.y,color:'#a7ece9'});
+      this.emit('save');
+      return{ok:true,tier:status.tier};
+    }
     equipTool(id){
       if(this.paused||this.travel||this.flight||this.probeCinematic)return{ok:false,reason:'잠시 기다려주세요.'};
       if(!Object.hasOwn(TOOLS,id)||!this.state.tools.includes(id)){const reason='먼저 루미나 우주선에서 탐사 도구를 받으세요.';this.emit('message',{text:reason});return{ok:false,reason};}
-      this.state.equippedTool=id;this.beam=null;this.emit('message',{text:TOOLS[id].name+' 장착 · '+RESOURCE_NAMES[TOOLS[id].resource]+' 채굴 가능'});this.emit('save');return{ok:true,tool:id};
+      this.state.equippedTool=id;this.beam=null;this.emit('message',{text:toolStats(id,this.state.toolTiers[id]).name+' 장착 · '+RESOURCE_NAMES[TOOLS[id].resource]+' 채굴 가능'});this.emit('save');return{ok:true,tool:id};
     }
     collectStarterTools(){
       if(this.paused||this.travel||this.flight||this.probeCinematic||this.state.mode!=='surface')return{ok:false,reason:'착륙 후 도구를 받을 수 있어요.'};
@@ -341,10 +389,11 @@
         if(this.state.mode!=='surface'||this.flight||this.state.planet!==action.planet||!this.state.tools.includes(action.tool)||this.state.equippedTool!==action.tool)return;
         const node=this.world().nodes.find(n=>n.id===action.nodeId);
         if(!node||node.hp<=0||dist(node,this.state.player)>=160)return;
-        node.hp--;
+        const grade=TOOL_TIERS[this.state.training?0:this.state.toolTiers[action.tool]];
+        node.hp=Math.max(0,node.hp-grade.power);
         const nodeColor=node.type==='crystal'?'#bccfff':node.type==='biomass'?'#c3f379':'#cad9df',broken=node.hp<=0;
         this.emit('effect',{kind:'mine',x:node.x,y:node.y,color:nodeColor,nodeType:node.type,remaining:node.hp,maxHp:node.maxHp,broken});
-        if(broken){const amount=node.type==='iron'?6:node.type==='biomass'?5:4;this.addResource(node.type,amount);this.state.stats.mined++;this.awardXp(XP_REWARDS.mine,'자원 채집');node.respawnAt=this.state.time+150;this.emit('message',{text:RESOURCE_NAMES[node.type]+' +'+amount});this.emit('effect',{kind:'break',x:node.x,y:node.y,color:nodeColor,nodeType:node.type,maxHp:node.maxHp});this.emit('effect',{kind:'collect',x:node.x,y:node.y,color:this.planet().accent,label:'+'+amount+' '+RESOURCE_NAMES[node.type]});this.emit('save');}
+        if(broken){const amount=RESOURCE_STATS[node.type].yield+grade.bonus;this.addResource(node.type,amount);this.state.stats.mined++;this.awardXp(XP_REWARDS.mine,'자원 채집');node.respawnAt=this.state.time+150;this.emit('message',{text:RESOURCE_NAMES[node.type]+' +'+amount});this.emit('effect',{kind:'break',x:node.x,y:node.y,color:nodeColor,nodeType:node.type,maxHp:node.maxHp});this.emit('effect',{kind:'collect',x:node.x,y:node.y,color:this.planet().accent,label:'+'+amount+' '+RESOURCE_NAMES[node.type]});this.emit('save');}
     }
     discover(id,announce=true){if(this.state.discovered.includes(id))return false;this.state.discovered.push(id);this.awardXp(XP_REWARDS.discover,'새 생명체 발견');if(announce)this.emit('discovery',{species:id});this.emit('save');return true;}
     befriend(c){
@@ -503,9 +552,9 @@
       this.solarCharge=6;this.emit('message',{text:'식물이 부족해요. 6초 동안 비상 태양광 충전을 진행합니다.'});return{ok:true,emergency:true};
     }
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
-    nearbyState(){return{level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
+    nearbyState(){return{level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);

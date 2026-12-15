@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const {Game,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
+  const {Game,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
   const {Renderer,drawPlanet,creature}=window.OrbitRenderer;
   const Motion=window.OrbitMotion;
   let motionSettings=Motion.normalize();try{motionSettings=Motion.normalize(JSON.parse(localStorage.getItem(Motion.STORAGE_KEY)||'null'));}catch(e){}
@@ -185,7 +185,8 @@
     clearInput();game.paused=true;renderer.stopHaptics();updateEngineAudio();game.moveTarget=null;$('modal-title').textContent=title;$('modal-eyebrow').textContent=eyebrow;$('modal-content').innerHTML=html;if(!modal.open)modal.showModal();updateTutorial();
   }
   function closeModal(force=false){if(motionEditor?.dirty&&force!==true){motionEditor.requestClose();return;}if(modal.open)modal.close();game.paused=startOpen||document.hidden;clearInput();$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');if(!startOpen)$('world').focus({preventScroll:true});}
-  modal.addEventListener('close',()=>{if(motionEditor){motionEditor.destroy();motionEditor=null;}modal.classList.remove('motion-modal');game.paused=startOpen||document.hidden;clearInput();$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');});
+  // The close event may arrive after a purchase has already opened its result.
+  modal.addEventListener('close',()=>{if(modal.open)return;if(motionEditor){motionEditor.destroy();motionEditor=null;}modal.classList.remove('motion-modal');game.paused=startOpen||document.hidden;clearInput();$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');});
   const resourceSymbols={iron:'◆',crystal:'♦',biomass:'❋'};
   const resourceDetails={iron:'곡괭이로 채굴 · 건축과 우주선 강화',crystal:'칼로 채굴 · 설비와 항법 장치',biomass:'베르단트 전용 · 도끼로 채집'};
   function progressionHero(){
@@ -198,13 +199,107 @@
     const s=game.state,owned=s.tools.length;
     showModal('나의 인벤토리','EXPLORER / INVENTORY',progressionHero()+
       '<div class="inventory-section-title"><h3>보유 재료</h3><span>채집한 재료는 자동으로 보관됩니다</span></div><div class="bag-grid">'+Object.entries(RESOURCE_NAMES).map(([id,name])=>'<article class="bag-item"><span class="bag-symbol '+id+'">'+resourceSymbols[id]+'</span><div><h4>'+name+'</h4><strong>'+s.inventory[id]+'<small> 개</small></strong></div><p>'+resourceDetails[id]+'</p></article>').join('')+'</div>'+
-      '<div class="inventory-section-title"><h3>탐사 장비</h3><span>'+owned+' / 3 보유 · 장비를 선택해 장착</span></div><div class="bag-grid">'+Object.entries(TOOLS).map(([id,tool])=>{const has=s.tools.includes(id),active=s.equippedTool===id;return '<article class="bag-tool '+(active?'equipped':'')+'"><span class="tool-emblem">'+({pickaxe:'⛏',axe:'◩',sword:'⚔'}[id])+'</span><h4>'+tool.name+'</h4><p>'+RESOURCE_NAMES[tool.resource]+' 전용 · 기본 장비</p><button class="small-button" data-bag-equip="'+id+'" '+(!has||active?'disabled':'')+'>'+(active?'✓ 장착 중':has?'장착하기':'미보유')+'</button></article>';}).join('')+'</div>'+
+      '<div class="inventory-section-title"><h3>탐사 장비</h3><span>'+owned+' / 3 보유 · 장비를 선택해 장착</span></div><div class="bag-grid">'+Object.entries(TOOLS).map(([id,tool])=>{
+        const has=s.tools.includes(id),active=s.equippedTool===id,stats=toolStats(id,s.toolTiers[id]);
+        return `<article class="bag-tool ${active?'equipped':''}">
+          <canvas width="140" height="140" aria-hidden="true"></canvas><h4>${has?stats.name:tool.name}</h4>
+          <p>${RESOURCE_NAMES[tool.resource]} · ${stats.hits}회에 ${stats.amount}개</p>
+          <button class="small-button" data-bag-equip="${id}" ${!has||active?'disabled':''}>${active?'✓ 장착 중':has?'장착하기':'미보유'}</button>
+        </article>`;
+      }).join('')+'</div><button id="bag-bench" class="subtle-button" hidden></button>'+
       (owned<3?'<button id="bag-get-tools" class="subtle-button">'+(s.training?'루미에게 도구 받으러 가기':'우주선에서 기본 도구 받기')+'</button>':'')+
       '<details class="growth-details"><summary>경험치 획득 방법과 다음 목표</summary><p>채집 완료 +12 · 새 생명체 발견 +25 · 첫 교류 +15 · 건축 +35 · 유적 조사 +60 · 새 행성 착륙 +80 · 탐사기 복구 +120 XP</p><p>반복 스캔·대화·재방문에는 경험치가 추가되지 않아요. 훈련 경험치는 본게임과 분리됩니다.</p><div class="unlock-list">'+SHIP_TIERS.slice(1).map(t=>'<span>Lv.'+t.level+' · '+t.name+' · '+planetName(t.planet)+'</span>').join('')+'</div></details><button id="bag-ship" class="subtle-button">우주선 강화 확인 →</button>');
     modal.classList.add('progression-modal');modal.dataset.panel='inventory';
-    modal.querySelectorAll('[data-bag-equip]').forEach(b=>b.onclick=()=>{closeModal();const result=game.equipTool(b.dataset.bagEquip);processEvents();if(!result.ok)toast(result.reason,true);hud(true);showInventory();});
     if($('bag-get-tools'))$('bag-get-tools').onclick=()=>{closeModal();if(s.training){const npc=game.trainingNpc();game.moveTarget={x:npc.x+50,y:npc.y};game.pendingInteraction=npc.id;}else game.collectStarterTools();processEvents();hud(true);};
+    modal.querySelectorAll('[data-bag-equip]').forEach(button=>{
+      const key=button.dataset.bagEquip;
+      button.onclick=()=>{
+        closeModal();
+        const result=game.equipTool(key);
+        processEvents();if(!result.ok)toast(result.reason,true);
+        hud(true);showInventory();
+      };
+      window.Orbit2D.toolPreview(button.closest('article').querySelector('canvas'),key,s.toolTiers[key]);
+    });
+    setupBenchLink();
     $('bag-ship').onclick=()=>showShipUpgrade();
+  }
+  function setupBenchLink(){
+    const s=game.state;
+    if(s.training||s.mode!=='surface')return;
+    const bench=game.world().buildings.filter(b=>b.type==='workbench')
+      .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+    const button=$('bag-bench');
+    button.hidden=false;
+    button.textContent=!bench?'제작대 짓기 · 합금 Lv.2 / 공명 Lv.5':dist(bench,s.player)<160?'제작대 열기':'가까운 제작대로 이동';
+    button.onclick=()=>{
+      if(bench&&dist(bench,s.player)<160){showWorkbench(bench.id);return;}
+      closeModal();game.pendingInteraction=null;
+      if(!bench){
+        game.selectedBuild='workbench';toggleBuild(true);
+        document.querySelector('[data-building="workbench"]').scrollIntoView({block:'nearest'});
+      }else{
+        renderer.pan={x:0,y:0};game.moveTarget={x:bench.x,y:bench.y};game.pendingInteraction=bench.id;
+      }
+    };
+  }
+  function showWorkbench(benchId,id=game.state.equippedTool||'pickaxe',crafted=false,notice=''){
+    const s=game.state,level=game.levelInfo().level,current=s.toolTiers[id];
+    const status=game.toolCraftStatus(benchId,id);
+    const preview=(crafted||status.max)?current:status.tier;
+    const grade=TOOL_TIERS[preview],resource=RESOURCE_NAMES[TOOLS[id].resource];
+    const before=toolStats(id,crafted?current-1:current),after=toolStats(id,preview);
+    const compare=(a,b,unit)=>a===b?b+unit:`<s>${a}${unit}</s> → <b>${b}${unit}</b>`;
+    const choices=Object.entries(TOOLS).map(([key,tool])=>`
+      <button data-recipe="${key}" aria-pressed="${key===id}">
+        <canvas width="112" height="112" aria-hidden="true"></canvas>
+        <span>${tool.name}<small>${s.tools.includes(key)?TOOL_TIERS[s.toolTiers[key]].name:'미보유'}</small></span>
+      </button>`).join('');
+    const materials=Object.entries(grade.cost).map(([key,n])=>`
+      <div class="${s.inventory[key]>=n?'ready':'missing'}">
+        <span>${resourceSymbols[key]} ${RESOURCE_NAMES[key]}</span><strong>${s.inventory[key]} / ${n}</strong>
+      </div>`).join('');
+    let actions;
+    if(crafted||status.max){
+      actions=`<p class="craft-done" role="status">${crafted?'✓ 제작 완료 · 장착했어요':status.reason}</p>
+        ${status.max?'<button class="primary-button" id="craft-back">탐험으로 돌아가기</button>':
+          '<button class="primary-button" id="craft-next">다음 등급 보기 · '+status.next.name+' Lv.'+status.next.level+'</button>'}`;
+    }else{
+      actions=`<div class="craft-label">제작 재료 <span>보유 / 필요</span></div>
+        <div class="upgrade-costs">${materials}</div>
+        <p class="craft-note" role="status">${notice||(status.ok?'제작하면 재료가 차감되고 새 도구를 바로 장착해요.':status.reason)}</p>
+        <button class="primary-button" id="craft-confirm" ${status.ok?'':'disabled'}>${after.name} 제작하기</button>`;
+    }
+    showModal('제작대','WORKBENCH  /  탐험가 Lv.'+level,`
+      <div class="craft-picker" role="group" aria-label="도구 선택과 현재 등급">${choices}</div>
+      <section class="craft-sheet" data-grade="${preview}">
+        <div class="craft-art"><canvas width="520" height="440" aria-hidden="true"></canvas></div>
+        <div class="craft-info">
+          <div class="craft-meta">${resource} 전용 · Lv.${grade.level} ${level<grade.level?'필요':'해금'}</div>
+          <h3>${after.name}</h3>
+          <dl><div><dt>필요 타격 수</dt><dd>${compare(before.hits,after.hits,'회')}</dd></div>
+            <div><dt>${resource} 획득</dt><dd>${compare(before.amount,after.amount,'개')}</dd></div></dl>
+          ${actions}
+        </div>
+      </section>
+      <button class="subtle-button" id="workbench-inventory">인벤토리 · 도구 장착 →</button>`);
+    modal.classList.add('progression-modal');modal.dataset.panel='workbench';modal.scrollTop=0;
+    modal.querySelectorAll('[data-recipe]').forEach(button=>{
+      const key=button.dataset.recipe;
+      window.Orbit2D.toolPreview(button.querySelector('canvas'),key,s.toolTiers[key]);
+      button.onclick=()=>showWorkbench(benchId,key);
+    });
+    window.Orbit2D.toolPreview(modal.querySelector('.craft-art canvas'),id,preview);
+    $('workbench-inventory').onclick=showInventory;
+    if($('craft-back'))$('craft-back').onclick=closeModal;
+    if($('craft-next'))$('craft-next').onclick=()=>showWorkbench(benchId,id);
+    if($('craft-confirm'))$('craft-confirm').onclick=()=>{
+      closeModal();
+      const result=game.craftTool(benchId,id,status.tier);
+      processEvents();hud(true);
+      showWorkbench(benchId,id,result.ok,result.reason);
+    };
+    modal.querySelector('.craft-picker [aria-pressed="true"]').focus({preventScroll:true});
   }
   function showShipUpgrade(notice=''){
     if(startOpen||game.flight||game.travel||game.probeCinematic)return;
@@ -287,7 +382,7 @@
     for(const[id,sp]of Object.entries(SPECIES)){const c=$('species-'+id).getContext('2d');c.translate(70,123);c.scale(1.7,1.7);if(s.discovered.includes(id))creature(c,id,0,1,s.met.includes(id));else{c.fillStyle='#9eb2aa';c.font='28px system-ui';c.textAlign='center';c.fillText('?',0,-12);}}
   }
   function showHelp(){
-    showModal('탐험가를 위한 작은 안내서','FLIGHT MANUAL / 조작 방법','<p class="modal-intro"><kbd>I</kbd> 인벤토리 · <kbd>U</kbd> 우주선 강화<br>채집·발견·건축으로 레벨을 올려 새 항로를 여세요. 서두르지 않아도 괜찮아요. 자원을 모으고 작은 집을 지으며 나만의 속도로 우주를 탐험하세요.</p><div class="help-grid"><div class="help-item"><strong>걷기 · 달리기</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키<br><kbd>Shift</kbd>를 누르면 더 빠르게 이동해요.<br>빈 땅 클릭으로 이동, 드래그로 지도 둘러보기<br>휠로 확대·축소, V로 확대 보기 전환</div><div class="help-item"><strong>채굴 · 생명체와 교류</strong>가까이 다가가 <kbd>E</kbd>를 누르세요.<br>철광석은 <kbd>1</kbd> 곡괭이, 식물은 <kbd>2</kbd> 도끼, 수정은 <kbd>3</kbd> 칼을 장착해야 해요.<br>도구는 루미나 우주선에서 받아요.<br>계속 누르면 연속 채굴해요. 터치 화면에서는 ‘채굴 / 교류’를 누르세요.</div><div class="help-item"><strong>나만의 집 짓기</strong><kbd>B</kbd> → 건물 선택 → 빈 땅 클릭<br>또는 이동 후 ‘여기에 건설’을 누르세요.<br>집: 철광석 12개 + 식물 8개</div><div class="help-item"><strong>새로운 행성으로 떠나기</strong>우주선 근처에서 <kbd>F</kbd>로 이륙<br><kbd>M</kbd> → 행성 선택 → <kbd>E</kbd> 착륙<br>방향키로 비행, Shift로 가속<br>행성 가까이에서 E 또는 F로 착륙하세요.</div><div class="help-item"><strong>스캔 · 도감</strong><kbd>Q</kbd>로 주변 자원과 생명체 탐지<br>발견한 생명체는 도감에 기록됩니다.<br>교류하면 첫 만남 선물을 받아요.</div><div class="help-item"><strong>산소 · 연료</strong>우주선과 집 근처에서는 산소 충전<br><kbd>R</kbd>로 바이오 연료 합성<br>재료가 없으면 6초 비상 충전이 가능해요.</div></div><p class="help-tips">진행 상황은 이 기기의 브라우저에 자동 저장돼요. 다른 기기로 옮기려면 ‘저장 관리’에서 저장 파일을 내보내세요. 산소가 떨어지면 자원을 보존한 채 우주선으로 돌아옵니다. 채굴한 자원은 150초 후 다시 자랍니다.</p><button class="primary-button" id="help-resume" style="margin-top:22px">탐험으로 돌아가기</button>');$('help-resume').onclick=closeModal;const replay=document.createElement('button');replay.id='tutorial-replay';replay.className='subtle-button';replay.textContent='튜토리얼 다시 시작';replay.onclick=restartTutorial;$('modal-content').append(replay);
+    showModal('탐험가를 위한 작은 안내서','FLIGHT MANUAL / 조작 방법','<p class="modal-intro"><kbd>I</kbd> 인벤토리 · <kbd>U</kbd> 우주선 강화<br>채집·발견·건축으로 레벨을 올려 새 항로를 여세요. 서두르지 않아도 괜찮아요. 자원을 모으고 작은 집을 지으며 나만의 속도로 우주를 탐험하세요.</p><div class="help-grid"><div class="help-item"><strong>걷기 · 달리기</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키<br><kbd>Shift</kbd>를 누르면 더 빠르게 이동해요.<br>빈 땅 클릭으로 이동, 드래그로 지도 둘러보기<br>휠로 확대·축소, V로 확대 보기 전환</div><div class="help-item"><strong>채굴 · 생명체와 교류</strong>가까이 다가가 <kbd>E</kbd>를 누르세요.<br>철광석은 <kbd>1</kbd> 곡괭이, 식물은 <kbd>2</kbd> 도끼, 수정은 <kbd>3</kbd> 칼을 장착해야 해요.<br>도구는 루미나 우주선에서 받아요.<br>계속 누르면 연속 채굴해요. 터치 화면에서는 ‘채굴 / 교류’를 누르세요.</div><div class="help-item"><strong>나만의 집 짓기</strong><kbd>B</kbd> → 건물 선택 → 빈 땅 클릭<br>또는 이동 후 ‘여기에 건설’을 누르세요.<br>집은 철광석 12개와 식물 8개가 필요해요.<br>제작대 근처에서 <kbd>E</kbd>로 합금(Lv.2)·공명(Lv.5) 도구를 만들어요.</div><div class="help-item"><strong>새로운 행성으로 떠나기</strong>우주선 근처에서 <kbd>F</kbd>로 이륙<br><kbd>M</kbd> → 행성 선택 → <kbd>E</kbd> 착륙<br>방향키로 비행, Shift로 가속<br>행성 가까이에서 E 또는 F로 착륙하세요.</div><div class="help-item"><strong>스캔 · 도감</strong><kbd>Q</kbd>로 주변 자원과 생명체 탐지<br>발견한 생명체는 도감에 기록됩니다.<br>교류하면 첫 만남 선물을 받아요.</div><div class="help-item"><strong>산소 · 연료</strong>우주선과 집 근처에서는 산소 충전<br><kbd>R</kbd>로 바이오 연료 합성<br>재료가 없으면 6초 비상 충전이 가능해요.</div></div><p class="help-tips">진행 상황은 이 기기의 브라우저에 자동 저장돼요. 다른 기기로 옮기려면 ‘저장 관리’에서 저장 파일을 내보내세요. 산소가 떨어지면 자원을 보존한 채 우주선으로 돌아옵니다. 채굴한 자원은 150초 후 다시 자랍니다.</p><button class="primary-button" id="help-resume" style="margin-top:22px">탐험으로 돌아가기</button>');$('help-resume').onclick=closeModal;const replay=document.createElement('button');replay.id='tutorial-replay';replay.className='subtle-button';replay.textContent='튜토리얼 다시 시작';replay.onclick=restartTutorial;$('modal-content').append(replay);
   }
   function toggleBuild(force){
     if(game.flight&&force!==false)return;
@@ -332,10 +427,7 @@
   function showBuilding(id){
     const b=game.world().buildings.find(v=>v.id===id);if(!b)return;
     const definition=BUILDINGS[b.type],level=b.level===2?2:1;
-    if(b.type==='workbench'){
-      showModal(definition.name,'WORKBENCH / 장비 작업 공간','<p class="modal-intro">제작대를 세웠어요. 이곳에서 사용할 상위 장비 제작법은 추후 추가됩니다.</p><p class="modal-intro">지금은 인벤토리에서 보유한 기본 도구와 재료를 확인하고 도구를 장착할 수 있어요.</p><button class="primary-button" id="workbench-inventory">인벤토리 · 도구 장착</button><button class="subtle-button" id="building-close">탐험으로 돌아가기</button>');
-      $('workbench-inventory').onclick=showInventory;$('building-close').onclick=closeModal;return;
-    }
+    if(b.type==='workbench'){showWorkbench(id);return;}
     const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:b.type==='solar'?['charge','충전 상태 확인','주변에서 초당 '+(level===2?7:3)+'% 충전']:['scan','주변 탐색','미탐사 유적의 방향을 표시해요'];
     showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+definition.description+'</p><div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
     $('building-close').onclick=closeModal;modal.querySelectorAll('[data-building-action]').forEach(button=>button.onclick=()=>{closeModal();const result=game.useBuilding(id,button.dataset.buildingAction);if(!result.ok)toast(result.reason,true);processEvents();hud(true);});
@@ -345,7 +437,7 @@
     while(game.events.length){const e=game.events.shift();if(e.type==='launch'||e.type==='land')clearTutorialWaypoint();tutorial.event(e,game);
       if(e.type==='message')toast(e.text,e.error);
       else if(e.type==='xp'){toast('+'+e.amount+' XP · '+e.reason);}
-      else if(e.type==='level-up'){renderer.celebrateLevel(e.level);toast('레벨 업! 탐험가 Lv.'+e.level+' · U 키로 강화 확인');sound('discovery');}
+      else if(e.type==='level-up'){renderer.celebrateLevel(e.level);const unlock=TOOL_TIERS.find(t=>t.level===e.level);toast('탐험가 Lv.'+e.level+' · '+(unlock?'제작대에서 '+unlock.name+' 도구 제작 가능':'U 키로 우주선 강화 확인'));sound('discovery');}
       else if(e.type==='effect'){renderer.effect(e);sound(e.kind,e);}
       else if(e.type==='save'){save();if(buildOpen)renderBuildOptions();}
       else if(e.type==='dialogue')showDialogue(e);
@@ -369,7 +461,11 @@
     for(const id of ['inventory-button','upgrade-button'])$(id).disabled=startOpen||!!flight||!!game.travel||game.probeCinematic;
     $('tool-rack').hidden=space||!!flight;
     $('starter-tools').hidden=s.tools.length===Object.keys(TOOLS).length;
-    document.querySelectorAll('[data-tool]').forEach(button=>{const id=button.dataset.tool,owned=s.tools.includes(id),selected=s.equippedTool===id;button.disabled=!owned||!!flight;button.setAttribute('aria-pressed',String(selected));button.setAttribute('aria-label',TOOLS[id].name+' · '+(owned?selected?'장착 중':'장착하기':'미보유')+' · '+RESOURCE_NAMES[TOOLS[id].resource]+' 전용');button.querySelector('small').textContent=owned?(selected?'장착 중 · ':'')+RESOURCE_NAMES[TOOLS[id].resource]:'미보유';});
+    document.querySelectorAll('[data-tool]').forEach(button=>{
+      const id=button.dataset.tool,tier=s.toolTiers[id],owned=s.tools.includes(id),selected=s.equippedTool===id;
+      button.disabled=!owned||!!flight;button.setAttribute('aria-pressed',String(selected));button.dataset.grade=tier;
+      button.querySelector('strong').textContent=TOOLS[id].name+(tier===2?' Ⅲ':tier===1?' Ⅱ':'');
+      button.setAttribute('aria-label',toolStats(id,tier).name+' · '+(owned?selected?'장착 중':'장착하기':'미보유')+' · '+RESOURCE_NAMES[TOOLS[id].resource]+' 전용');button.querySelector('small').textContent=owned?(selected?'장착 중 · ':'')+RESOURCE_NAMES[TOOLS[id].resource]:'미보유';});
     $('game-area').classList.toggle('in-flight',!!flight);$('flight-status').hidden=!flight||startOpen;
     for(const id of ['interact-button','scan-button','build-button','ship-button','map-tab','radar-button'])$(id).disabled=!!flight||game.probeCinematic;
     if(flight){const t=flight.age/flight.duration,launch=flight.kind==='launch';setText('flight-phase',launch?'TAKEOFF / 이륙 중':'LANDING / 착륙 중');setText('flight-title',Motion.flightPose(flight.kind,flight.motion||Motion.DEFAULTS[flight.kind],t).phase);$('flight-progress').style.width=Math.min(100,t*100)+'%';}
@@ -384,7 +480,7 @@
     else if(space){hint=game.travel?'워프 항로를 따라 이동하고 있어요':nearest?'E 또는 F · '+nearest.entity.name+'에 착륙':'WASD 비행 · M 성계 지도';key=nearest?'E':'M';}
     else if(nearest){if(nearest.kind==='node'){const id=RESOURCE_TOOLS[nearest.entity.type],tool=TOOLS[id];hint=RESOURCE_NAMES[nearest.entity.type]+' · '+(!s.tools.includes(id)?tool.name+' 필요 · 도구 받기':s.equippedTool!==id?tool.key+'번 '+tool.name+' 장착 필요':tool.name+'로 채굴 · E 길게 누르기');}else if(nearest.kind==='creature')hint=SPECIES[nearest.entity.species].name+'에게 인사하기';else if(nearest.kind==='ship')hint='우주선 탑승 · 이륙';else if(nearest.kind==='npc')hint='루미 · 대화하기';else if(nearest.kind==='probe')hint='루미의 탐사기 · 복구 임무';else if(nearest.kind==='relic')hint=nearest.entity.name+' · 별빛 기록 조사';else hint=BUILDINGS[nearest.entity.type].name+' · 사용하기';}
     $('interaction-hint').querySelector('kbd').textContent=key;$('interaction-hint').querySelector('span').textContent=hint;
-    setText('interact-label',space?'착륙':nearest?.kind==='probe'?'탐사기 확인':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':nearest?.kind==='relic'?'조사하기':nearest?.kind==='building'?'사용하기':'채굴 / 교류');
+    setText('interact-label',nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':space?'착륙':nearest?.kind==='probe'?'탐사기 확인':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':nearest?.kind==='relic'?'조사하기':nearest?.kind==='building'?'사용하기':'채굴 / 교류');
     setText('field-status',s.training?'TRAINING / 안전한 실습 공간':'유적 '+s.relics.length+' / 15'+(s.companion?' · 동행 중':'')+' · '+Math.round(1000/renderer.frameMs)+' FPS');const actor=space?s.ship:s.player;setText('coordinate-label','X '+String(Math.round(actor.x)).padStart(4,'0')+' / Y '+String(Math.round(actor.y)).padStart(4,'0'));setText('day-label','탐험 '+(Math.floor(s.time/600)+1)+'일째');
     const nearHome=!space&&(dist(s.player,{x:0,y:0})<180||game.world().buildings.some(b=>b.type==='habitat'&&dist(s.player,b)<150));
     setText('status-label',game.paused?'탐험 일시 정지':s.training?'훈련 기지 · 산소 안전 공급':nearHome?'안전 구역 · 산소 충전 중':s.oxygen<25?'산소 부족 · 집이나 우주선으로 돌아가세요':space?'항법 장치 정상':'2D 탐사 장비 정상');
@@ -413,7 +509,7 @@
   const moveMap={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ShiftLeft:'run',ShiftRight:'run',KeyE:'interact'};
   window.addEventListener('keydown',e=>{
     if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
-    if((e.code==='KeyI'||e.code==='KeyU')&&!e.repeat&&!startOpen&&!game.probeCinematic&&!game.flight&&!game.travel){e.preventDefault();const panel=e.code==='KeyI'?'inventory':'upgrade';if(modal.open&&modal.dataset.panel===panel)closeModal();else if(!modal.open||['inventory','upgrade'].includes(modal.dataset.panel)){if(panel==='inventory')showInventory();else showShipUpgrade();}return;}
+    if((e.code==='KeyI'||e.code==='KeyU')&&!e.repeat&&!startOpen&&!game.probeCinematic&&!game.flight&&!game.travel){e.preventDefault();const panel=e.code==='KeyI'?'inventory':'upgrade';if(modal.open&&modal.dataset.panel===panel)closeModal();else if(!modal.open||['inventory','upgrade','workbench'].includes(modal.dataset.panel)){if(panel==='inventory')showInventory();else showShipUpgrade();}return;}
     if(modal.open||game.probeCinematic||startOpen)return;
     ensureAudio();
     if(moveMap[e.code]){e.preventDefault();keys[moveMap[e.code]]=true;}

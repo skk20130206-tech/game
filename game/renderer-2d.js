@@ -12,16 +12,65 @@
   const ring=(c,x,y,r,color,width=2)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle=color;c.lineWidth=width;c.stroke();};
   const glow=(c,x,y,r,color)=>{const g=c.createRadialGradient(x,y,0,x,y,Math.max(1,r));g.addColorStop(0,color);g.addColorStop(1,'transparent');c.fillStyle=g;c.beginPath();c.arc(x,y,Math.max(1,r),0,TAU);c.fill();};
   const gradient=(c,x1,y1,x2,y2,stops)=>{const g=c.createLinearGradient(x1,y1,x2,y2);for(const [at,color] of stops)g.addColorStop(at,color);return g;};
-  function heldTool(c,id,pose){
+  // The bench preview, inventory and player use the same equipment art.
+  function drawTool(c,id,tier){
+    if(!tier){
+      line(c,0,6,0,-34,id==='sword'?'#485c72':'#92704e',5);line(c,-1,4,-1,-31,'#eac38b',1.4);
+      if(id==='pickaxe'){path(c,[[-23,-26],[-14,-38],[0,-41],[15,-37],[25,-25],[10,-31],[0,-32],[-11,-31]],'#cde8ec','#426879');line(c,-13,-37,12,-36,'#f5ffed',1.4);}
+      else if(id==='axe'){path(c,[[-5,-37],[15,-43],[23,-35],[23,-19],[10,-20],[-4,-26]],'#d3e6e3','#426577');line(c,21,-33,21,-22,'#f6ffef',2);box(c,-4,-34,8,12,2,'#e7b461');}
+      else if(id==='sword'){path(c,[[-4,-17],[-5,-48],[0,-61],[5,-48],[4,-17]],'#a4e5f1','#4c8fa8');line(c,0,-21,0,-53,'#f3ffff',2);box(c,-10,-18,20,4,2,'#f1c67b');box(c,-3,-12,6,15,2,'#31495e');oval(c,0,5,4,3,'#f1c67b');}
+      return;
+    }
+    const alloy=tier===1,edge=alloy?'#ffd18a':'#93fafa',metal=alloy?'#c87841':'#4584c9';
+    const steel=gradient(c,-15,-45,15,-20,[[0,'#fcffff'],[.35,edge],[.36,metal],[.76,'#294760'],[1,edge]]);
+    const seam='#112d41';
+    c.save();c.lineWidth=1.3;c.lineJoin='round';c.lineCap='round';
+    if(tier===2)glow(c,0,-34,29,'#54dcff55');
+    box(c,-3.4,-36,6.8,44,2,'#223d50',seam);
+    line(c,-1,-30,-1,5,edge,1);
+    for(let y=-11;y<6;y+=4)line(c,-3.1,y,3.1,y-1.5,'#507084',1.8);
+    box(c,-4,5,8,4,1.5,metal,seam);line(c,-2,6,2,6,edge,1);
+    if(id==='pickaxe'){
+      path(c,[[-26,-23],[-18,-37],[-8,-42],[9,-42],[19,-37],[26,-23],[12,-31],[-12,-31]],steel,seam);
+      path(c,[[-25,-24],[-17,-35],[-9,-38],[9,-38],[17,-35],[25,-24],[13,-32],[-13,-32]],'#335065');
+      line(c,-15,-35,15,-35,edge,1.3);
+      box(c,-5,-42,10,14,2,metal,seam);
+    }else if(id==='axe'){
+      path(c,[[-9,-40],[6,-40],[18,-45],[26,-31],[21,-15],[14,-18],[8,-26],[-9,-29]],steel,seam);
+      path(c,[[4,-37],[16,-41],[21,-31],[18,-22],[12,-29],[4,-30]],'#294861',metal);
+      line(c,16,-39,19,-31,edge,1.5);line(c,19,-31,17,-26,edge,1.5);
+      box(c,-5,-41,10,14,2,metal,seam);
+    }else{
+      path(c,[[-5,-15],[-6,-44],[0,-62],[6,-44],[5,-15]],steel,seam);
+      path(c,[[0,-59],[0,-20],[-4,-22],[-4,-44]],'#edffff93');
+      line(c,1,-49,1,-19,edge,1.5);
+      path(c,[[-13,-22],[-4,-19],[0,-23],[4,-19],[13,-22],[10,-15],[0,-12],[-10,-15]],metal,seam);
+    }
+    const y=id==='sword'?-17:-35;
+    path(c,[[-5,y],[0,y-6],[5,y],[0,y+6]],'#17374a',edge);
+    oval(c,0,y,2.4,2.4,edge);
+    if(tier===2){
+      line(c,1,-27,1,-15,edge,1.5);
+      for(const x of [-1,1])line(c,x*4,-10,x*4,-14,'#75ccfb',1.3);
+      oval(c,0,y,1.2,1.2,'#fff');
+    }
+    c.restore();
+  }
+  function toolPreview(canvas,id,tier){
+    const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+    c.save();c.translate(w/2,h/2);c.scale(h/84,h/84);
+    c.rotate(.68);
+    c.translate(id==='axe'?-6:0,id==='sword'?26:17);
+    drawTool(c,id,tier);
+    c.restore();
+  }
+  function heldTool(c,id,pose,tier){
     if(!id)return;
     c.save();c.translate(21+pose.reach,-12-pose.reach*.65);c.rotate(pose.angle);
-    line(c,0,6,0,-34,id==='sword'?'#485c72':'#92704e',5);line(c,-1,4,-1,-31,'#eac38b',1.4);
-    if(id==='pickaxe'){path(c,[[-23,-26],[-14,-38],[0,-41],[15,-37],[25,-25],[10,-31],[0,-32],[-11,-31]],'#cde8ec','#426879');line(c,-13,-37,12,-36,'#f5ffed',1.4);}
-    else if(id==='axe'){path(c,[[-5,-37],[15,-43],[23,-35],[23,-19],[10,-20],[-4,-26]],'#d3e6e3','#426577');line(c,21,-33,21,-22,'#f6ffef',2);box(c,-4,-34,8,12,2,'#e7b461');}
-    else if(id==='sword'){path(c,[[-4,-17],[-5,-48],[0,-61],[5,-48],[4,-17]],'#a4e5f1','#4c8fa8');line(c,0,-21,0,-53,'#f3ffff',2);box(c,-10,-18,20,4,2,'#f1c67b');box(c,-3,-12,6,15,2,'#31495e');oval(c,0,5,4,3,'#f1c67b');}
+    drawTool(c,id,tier);
     oval(c,0,0,5,5,'#355362');c.restore();
   }
-  function astronaut(c,time,moving,angle,action,equipped){
+  function astronaut(c,time,moving,angle,action,equipped,tier=0){
     const walk=moving?Math.sin(time*12)*5:0,breath=Math.sin(time*2)*.8,id=action?.tool||equipped;
     const pose=Motion.toolPose(id||'pickaxe',action?.motion||Motion.DEFAULTS[id||'pickaxe'],action?1-action.life/action.duration:0);
     glow(c,0,5,34,'#07192340');c.save();
@@ -42,7 +91,7 @@
     oval(c,0,-43,21,20,'#edf6df');
     const visor=gradient(c,-15,-54,15,-33,[[0,'#6ed1d4'],[.45,'#2d6676'],[1,'#102e43']]);oval(c,2,-44+Math.sin(angle)*1.5,16,13,visor);
     oval(c,-5,-49,8,3,'#d9ffff55');line(c,-11,-55,6,-55,'#f6ffe7',2);line(c,12,-48,16,-42,'#ffffffaa',1.2);box(c,-6,-24,12,6,2,'#6bcbd0');
-    heldTool(c,id,pose);c.restore();
+    heldTool(c,id,pose,tier);c.restore();
   }
   function ship(c,time,flying,moving,compression=0){
     glow(c,0,25,105,'#081c2735');c.save();c.translate(0,compression);if(flying)c.scale(.8,.8);
@@ -302,7 +351,7 @@
         if(a.kind==='building')building(c,a,this.time);
         if(a.kind==='probe'){if(g.probeCinematic)c.scale(1.65,1.65);drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0);}
         if(a.kind==='creature')creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species));
-        if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool);
+        if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool]);
         if(a.kind==='npc'){
           oval(c,0,8,23,8,'#071b3388');c.translate(0,Math.sin(this.time*2)*3);
           glow(c,0,-26,44,'#68e4f533');box(c,-19,-32,38,39,10,'#d6e9e6','#80c9ce');box(c,-14,-5,28,8,3,'#f4bc6a');
@@ -355,6 +404,6 @@
   }
   function drawPreview(canvas){const g=new Game();g.state.player={x:70,y:115,angle:0};g.world().buildings.push({type:'habitat',x:220,y:0,level:1},{type:'solar',x:270,y:120});const friend=g.world().creatures[0];friend.x=130;friend.y=150;g.state.met.push(friend.species);const r=new Renderer(canvas,null,g);r.zoom=.9;r.camera={x:80,y:60};r.time=1.2;r.draw(0);return r;}
   root.OrbitRenderer={Renderer,drawPlanet,creature,drawPreview};
-  root.Orbit2D={Renderer,drawProbe,ship,animatedShip,astronaut,building,resource,drawPreview};
+  root.Orbit2D={Renderer,toolPreview,drawProbe,ship,animatedShip,astronaut,building,resource,drawPreview};
   if(typeof module!=='undefined')module.exports=root.Orbit2D;
 })(typeof globalThis!=='undefined'?globalThis:this);
