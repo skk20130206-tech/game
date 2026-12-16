@@ -10,7 +10,7 @@
 <header class="orbit-start-topline"><div class="orbit-start-kicker"><i class="orbit-start-dot"></i>SIGMA SYSTEM / 나만의 우주 개척</div><span class="orbit-start-tag">2D 우주 탐험 · 브라우저 게임</span></header>
 <div class="orbit-start-hero"><section>
 <h1 class="orbit-start-logo">just<span>game</span></h1><h2 class="orbit-start-headline">낯선 행성에서,<br><em>나만의 집이 있는 우주로.</em></h2>
-<p class="orbit-start-copy">우주선을 타고 착륙한 곳이 새로운 시작.<br>자원을 캐고, 기지를 짓고, 작은 생명체와 친구가 되어 다섯 행성을 탐험하세요.</p>
+<p class="orbit-start-copy">우주선을 타고 착륙한 곳이 새로운 시작.<br>다섯 행성에서 자원을 모아 기지를 짓고, 루미와 함께 잃어버린 별빛의 노래를 찾아보세요.</p>
 <div class="orbit-start-actions"><button id="orbit-start-button" class="orbit-start-primary" type="button">튜토리얼부터 시작하기 ↗</button><button id="orbit-motion-button" class="orbit-start-secondary" type="button">모션 스튜디오</button><button id="orbit-start-guide" class="orbit-start-secondary" type="button" aria-expanded="false" aria-controls="orbit-start-manual">조작법 보기</button></div>
 <p class="orbit-start-small">튜토리얼 플레이 → 7단계 완료 → 본게임 시작</p>
 </section><figure class="orbit-start-visual" style="margin:0"><canvas id="orbit-start-preview" width="720" height="430" aria-label="2D 행성 위 우주선, 탐험가, 작은 친구와 건설한 기지"></canvas><div class="orbit-scene-top"><span>01 / VERDANT</span><span>2D 탐험 미리보기</span></div><figcaption class="orbit-scene-caption"><small>YOUR FIRST OUTPOST</small><strong>여기서, 당신의 탐험이 시작됩니다.</strong><p>우주선 한 대. 작은 친구. 그리고 내가 세운 첫 기지.</p></figcaption></figure></div>
@@ -21,7 +21,7 @@
 <article class="orbit-feature"><span class="orbit-feature-icon" aria-hidden="true">♡</span><small>BEFRIEND</small><h3>11종의 신비로운 친구</h3><p>먹이를 나누고 친해지면<br>새 친구와 함께 탐험할 수 있어요.</p></article>
 </section>
 <div class="orbit-start-save"><span class="orbit-save-dot" aria-hidden="true">◈</span><span id="orbit-start-save-text">진행 상황은 이 브라우저에 자동 저장됩니다.</span></div>
-<section id="orbit-start-manual" class="orbit-start-manual" hidden><h2>첫 탐험을 위한 조작법</h2><p><kbd>WASD</kbd> / 방향키 이동 · 빈 땅 클릭으로 이동 · 드래그로 지도 둘러보기<br><kbd>E</kbd> 채굴·교류 · <kbd>Q</kbd> 스캔 · <kbd>B</kbd> 건설<br><kbd>F</kbd> 우주선 이륙 · <kbd>M</kbd> 성계 지도 · <kbd>V</kbd> 확대 보기<br>휴대폰에서는 이동 패드와 화면 아래 도구 버튼을 누르세요.<br>처음에는 별도로 저장되는 튜토리얼을 플레이합니다. 7단계를 완료하면 본게임을 시작할 수 있어요. ‘?’에서 다시 연습할 수도 있어요.</p></section>
+<section id="orbit-start-manual" class="orbit-start-manual" hidden><h2>첫 탐험을 위한 조작법</h2><p><kbd>WASD</kbd> / 방향키 이동 · 빈 땅 클릭으로 이동 · 드래그로 지도 둘러보기<br><kbd>E</kbd> 채굴·교류 · <kbd>Q</kbd> 스캔 · <kbd>B</kbd> 건설<br><kbd>F</kbd> 우주선 이륙 · <kbd>M</kbd> 성계 지도 · <kbd>V</kbd> 확대 보기<br>휴대폰은 왼손으로 원을 밀어 이동하고 오른손으로 도구를 고른 뒤 채집 버튼을 길게 누르세요. 상단 메뉴를 열면 탐험이 잠시 멈춥니다.<br>처음에는 별도로 저장되는 튜토리얼을 플레이합니다. 7단계를 완료하면 본게임을 시작할 수 있어요. ‘?’에서 다시 연습할 수도 있어요.</p></section>
 </main></div></div>
 <script>
 (()=>{

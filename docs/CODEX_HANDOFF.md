@@ -4,6 +4,13 @@
 
 이 문서는 ChatGPT에서 진행하던 게임 개발을 Codex에서 이어가기 위한 프로젝트 요약이다. 전체 대화 기록이나 플레이어 개인 저장 파일은 포함하지 않는다. 구현 사실의 기준은 현재 저장소의 소스와 테스트다.
 
+## 별빛의 메아리와 모바일 조작 (2026-12-16, v36)
+
+- 빌드 식별자는 `justgame-starlight-20261216-v36`이다. `/health`에서 `mobileControls`와 `signalMissions`를 확인할 수 있다.
+- `game/core.js`의 `SIGNALS`와 `restoreSignal`이 행성, 거리, 유적 조사 기록과 입력 순서를 검증한다. v35에서 이미 조사한 유적도 재방문할 수 있다. `signals`에는 방문·조사한 유효한 ID만 보관한다. `travel`은 워프 중에만 존재하고 연료는 출발 때 한 번 차감한다.
+- `game/landscape.js`는 지형을 타일별로 그려 재사용한다. `game/mobile.js`는 한 손가락의 입력만 추적하며 다른 손의 채집과 충돌하지 않는다. 두 파일은 shell과 빌드 목록에 함께 등록돼 있다.
+- `test/starlight.test.mjs`와 `test/mobile.test.mjs`가 신호별 진행·복귀·보상·구버전 저장, 조이스틱 입력과 번들을 다룬다. 훈련과 본게임, 광고 설정은 분리돼 있다.
+
 ## 제작대 상위 도구 제작 (2026-12-15, v35)
 
 - 빌드 식별자는 `justgame-workbench-tools-20261215-v35`이다. 아래 v34 및 v33 기록은 이전 버전의 이력이다.

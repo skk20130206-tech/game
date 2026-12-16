@@ -4,13 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101b23">
-  <meta name="description" content="우주선을 타고 새로운 행성을 발견하세요. 자원을 채굴하고 나만의 기지를 지으며 낯선 생명체와 친구가 되는 2D 우주 탐험 게임, 오르빗. 다채로운 행성과 채굴·비행 효과를 만나보세요.">
+  <meta name="description" content="우주선을 타고 새로운 행성을 발견하세요. 자원을 채굴하고 나만의 기지를 짓고 별빛 신호를 복원하세요. Justgame은 휴대폰과 PC에서 즐기는 2D 우주 탐험 게임입니다.">
   <title>justgame — 2D 우주 탐험</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23101b23'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23bef264'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='8' transform='rotate(-35 32 32)' fill='none' stroke='%23f1f7ed' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-shell">
+    <nav class="pocket-nav" aria-label="모바일 탐험 메뉴">
+      <strong id="pocket-level">Lv.1</strong>
+      <button id="pocket-map"><span aria-hidden="true">◎</span> 지도</button>
+      <button id="pocket-bag">가방</button>
+      <button id="pocket-menu"><span aria-hidden="true">☰</span> 메뉴</button>
+    </nav>
     <header class="topbar">
       <a class="brand" href="#game-area" aria-label="오르빗 홈"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor"/><ellipse cx="22" cy="22" rx="21" ry="7" transform="rotate(-35 22 22)" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>justgame<span class="brand-sub">2D 우주 개척 일지</span></span></a>
       <nav class="main-nav" aria-label="게임 메뉴">
@@ -63,7 +69,9 @@
         <div class="center-controls"><div id="tool-rack" class="tool-rack"><button id="starter-tools" class="starter-tools">탐사 도구 받기 · 우주선 / 루미</button><div class="tool-belt glass" role="group" aria-label="보유 도구 및 장착"><button class="equipment-slot" data-tool="pickaxe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 8v14M3 10l4-6 5-1 6 2 4 5-8-3-4 1z"/></svg><span><strong>곡괭이</strong><small>철광석</small></span><kbd>1</kbd></button><button class="equipment-slot" data-tool="axe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M8 3v20M9 5l9-3 4 5v8l-8-1-5-4"/></svg><span><strong>도끼</strong><small>식물</small></span><kbd>2</kbd></button><button class="equipment-slot" data-tool="sword" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 22v-8M7 15h10M10 14V5l2-3 2 3v9"/></svg><span><strong>칼</strong><small>수정</small></span><kbd>3</kbd></button></div></div><div class="interaction-hint glass" id="interaction-hint"><kbd>E</kbd><span>가까운 자원을 채굴하세요</span></div><div class="toolbar glass" role="group" aria-label="탐험 도구"><button id="interact-button" class="tool-button selected"><span class="tool-icon">⛏</span><span id="interact-label">채굴 / 교류</span><kbd>E</kbd></button><button id="scan-button" class="tool-button"><span class="tool-icon">⌾</span><span>스캔</span><kbd>Q</kbd></button><button id="build-button" class="tool-button"><span class="tool-icon">⌂</span><span>건설</span><kbd>B</kbd></button><button id="ship-button" class="tool-button"><span class="tool-icon">↑</span><span id="ship-label">우주선</span><kbd>F</kbd></button></div><p class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 <span>·</span> <kbd>Shift</kbd> 가속 <span>·</span> 드래그 지도 <span>·</span> <kbd>V</kbd> 확대</p></div>
         <button class="radar-panel glass" id="radar-button" aria-label="성계 지도 열기"><span class="radar-title">주변 탐색 <span>↗</span></span><canvas id="radar" width="160" height="126" aria-hidden="true"></canvas><span class="radar-caption">시그마 성계 · 개척 가능</span></button>
       </div>
-      <div class="touch-pad" id="touch-pad" aria-label="터치 이동"><button data-move="up" aria-label="위로 이동">↑</button><button data-move="left" aria-label="왼쪽으로 이동">←</button><span></span><button data-move="right" aria-label="오른쪽으로 이동">→</button><button data-move="down" aria-label="아래로 이동">↓</button></div>
+      <div class="touch-pad" id="touch-pad" role="group" aria-label="가상 조이스틱. 밀어서 이동하고 끝까지 밀면 가속합니다.">
+        <span class="stick-face" id="stick-face" aria-hidden="true"></span>
+      </div>
       <div class="space-action glass" id="space-action" hidden><strong id="space-target-name">다음 목적지를 찾아보세요</strong><p id="space-target-help">방향키로 비행하거나 성계 지도에서 항로를 설정하세요.</p><button id="land-button" class="primary-button" disabled>행성 가까이에서 착륙</button><button id="refuel-button" class="subtle-button">연료 합성 · 식물 3개</button></div>
     </main>
     <footer class="statusbar"><span><span class="status-light"></span> <span id="status-label">탐사 장비 정상</span></span><span id="phase-status">튜토리얼 · 완료 후 본게임</span><button id="settings-button">저장 관리</button></footer>
@@ -76,9 +84,11 @@
 <script src="motion.js"></script>
 <script src="core.js"></script>
 <script src="portraits.js"></script>
+<script src="landscape.js"></script>
 <script src="renderer-2d.js"></script>
 <script src="tutorial.js"></script>
 <script src="motion-editor.js"></script>
+<script src="mobile.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
