@@ -72,3 +72,20 @@ test('invalid, distant, busy and training displays never overwrite an existing e
   const training=new Game(save);assert.equal(exhibitStatus(training.state,'verdant'),null);
   assert.ok(training.world().buildings.every(b=>!b.exhibit));
 });
+test('roof projections keep the nameplate clear and the projected friends inside the hit area at every zoom',()=>{
+  require('../game/portraits.js');
+  const {roofBounds,Renderer}=require('../game/renderer-2d.js');
+  const home={type:'habitat',x:440,y:420};
+  assert.equal(roofBounds(home),null);
+  const bounds=roofBounds({...home,exhibit:'verdant'});
+  for(const scale of [.6,.8,1,1.3,1.7]){
+    const view={width:384,height:824,camera:{x:335,y:420},scale};
+    const label=Renderer.prototype.project.call(view,home.x,bounds.top);
+    for(const [x,y] of [[-38,-103],[0,-137],[43,-85]]){
+      const pt=Renderer.prototype.project.call(view,home.x+x,home.y+y);
+      const hit=Renderer.prototype.unproject.call(view,pt.x,pt.y);
+      assert.ok(label.y<pt.y);
+      assert.ok(hit.x>=bounds.left&&hit.x<=bounds.right&&hit.y>=bounds.top&&hit.y<=bounds.bottom);
+    }
+  }
+});

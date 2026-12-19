@@ -347,6 +347,12 @@
     }
     c.restore();
   }
+  // World coordinates. The top of the projected cone is 148 units above the
+  // house. Keep the nameplate above it at every zoom and let taps reach the roof.
+  function roofBounds(entity){
+    if(entity.type!=='habitat'||!entity.exhibit)return null;
+    return {left:entity.x-57,right:entity.x+57,top:entity.y-148,bottom:entity.y-63};
+  }
   function roofExhibit(c,p,time){
     c.save();
     const beam=gradient(c,0,-150,0,-54,[[0,p.light+'00'],[.65,p.color+'67'],[1,p.accent+'ce']]);
@@ -612,6 +618,6 @@
   }
   function drawPreview(canvas){const g=new Game();g.state.player={x:70,y:115,angle:0};g.world().buildings.push({type:'habitat',x:220,y:0,level:1},{type:'solar',x:270,y:120});const friend=g.world().creatures[0];friend.x=130;friend.y=150;g.state.met.push(friend.species);const r=new Renderer(canvas,null,g);r.zoom=.9;r.camera={x:80,y:60};r.time=1.2;r.draw(0);return r;}
   root.OrbitRenderer={Renderer,drawPlanet,creature,drawPreview};
-  root.Orbit2D={Renderer,exhibitScene,starDrone,starRelic,toolPreview,drawProbe,ship,animatedShip,astronaut,building,resource,drawPreview};
+  root.Orbit2D={Renderer,roofBounds,exhibitScene,starDrone,starRelic,toolPreview,drawProbe,ship,animatedShip,astronaut,building,resource,drawPreview};
   if(typeof module!=='undefined')module.exports=root.Orbit2D;
 })(typeof globalThis!=='undefined'?globalThis:this);
