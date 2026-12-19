@@ -5,7 +5,7 @@ import shareFeature from "./patch/share-feature.txt";
 import siteReady from "./patch/adsense-ready.txt";
 import {homePage,guidePage,resourcesPage,planetsPage,motionPage,savesPage,aboutPage,updatesPage,privacyPage,termsPage,contactPage,notFoundPage,robots,sitemap,CONTENT_PATHS,SITE_PATHS} from "./site.js";
 
-const BUILD="justgame-habitats-20261219-v37.1";
+const BUILD="justgame-wildlife-20261219-v38";
 const ADSENSE_CLIENT="ca-pub-6073295964667681";
 // Ownership verification does not require loading an advertising script.
 // Ad serving remains off until approval, placement and CMP configuration are reviewed.
@@ -47,7 +47,7 @@ async function loadGameHtml(){
 
   if(!html.includes("class ExpeditionSlot")||!html.includes("function showExhibits")||!html.includes("function roofBounds"))
     throw new Error("Outdated game bundle. Run npm run build before upload.");
-  const required=["mistmoth","sunwhorl","aurorayne","cinderwisp","veilfox"];
+  const required=["mistmoth","sunwhorl","aurorayne","cinderwisp","veilfox","leafspine","sailray","floefin","lavaback","bellnova"];
   for(const id of required) if(!html.includes(id)) throw new Error(`Mystic creature missing after patch: ${id}`);
   if(!html.includes("orbit-start-screen")||!html.includes("orbit-site-links")) throw new Error("AdSense-ready start screen patch failed");
   if(!html.includes("orbit-share-button")||!html.includes("navigator.share")) throw new Error("Share feature injection failed");
@@ -78,7 +78,7 @@ export default {
       try{
         if(!gameHtmlPromise) gameHtmlPromise=loadGameHtml();
         const html=await gameHtmlPromise;
-        return new Response(JSON.stringify({ok:true,build:BUILD,rendering:"Canvas 2D",perspective:"top-down",webglRequired:false,immersive:true,mobileControls:true,signalMissions:4,habitatExhibits:5,expeditionImport:true,tutorialSteps:7,motionEditor:true,creatureCare:true,companions:true,relics:15,htmlLength:html.length,creatures:11,mystic:true,startScreen:true,share:true,adsenseClient:ADSENSE_CLIENT,adsenseVerification:"meta-and-ads.txt",adsenseSnippetOnContentPages:false,adServingEnabled:false,gameRoute:"/play",contentPages:CONTENT_PATHS,playAds:false,preApprovalAdPlaceholders:false}),{headers:{"content-type":"application/json; charset=UTF-8","cache-control":"no-store","x-robots-tag":"noindex",...securityHeaders}});
+        return new Response(JSON.stringify({ok:true,build:BUILD,rendering:"Canvas 2D",perspective:"top-down",webglRequired:false,immersive:true,mobileControls:true,signalMissions:4,habitatExhibits:5,expeditionImport:true,tutorialSteps:7,motionEditor:true,creatureCare:true,companions:true,relics:15,htmlLength:html.length,creatures:16,rareSpecies:5,shipModules:4,mystic:true,startScreen:true,share:true,adsenseClient:ADSENSE_CLIENT,adsenseVerification:"meta-and-ads.txt",adsenseSnippetOnContentPages:false,adServingEnabled:false,gameRoute:"/play",contentPages:CONTENT_PATHS,playAds:false,preApprovalAdPlaceholders:false}),{headers:{"content-type":"application/json; charset=UTF-8","cache-control":"no-store","x-robots-tag":"noindex",...securityHeaders}});
       }catch(error){
         gameHtmlPromise=undefined;
         return new Response(JSON.stringify({ok:false,build:BUILD,error:error instanceof Error?error.message:String(error)}),{status:500,headers:{"content-type":"application/json; charset=UTF-8","cache-control":"no-store",...securityHeaders}});

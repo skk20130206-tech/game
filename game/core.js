@@ -6,11 +6,11 @@
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function rand(seed){let s=seed>>>0;return()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
   const PLANETS=[
-    {id:'verdant',name:'베르단트',code:'VERDANT–01',kind:'온화한 숲 행성',temp:'21°C',gravity:1.0,seed:4201,x:-480,y:70,r:130,color:'#73bc91',light:'#b2ddb3',dark:'#245c57',ground:['#315f53','#356658','#3d7060','#497d63','#558668'],water:'#1e5055',flora:'#73b18c',accent:'#c3f379',species:['mossling','lumi','mistmoth'],resource:'식물 · 베르단트 전용',description:'별빛을 머금은 숲, 느릿하게 걷는 작은 생명들과 안개 날개 요정이 머무는 곳. 당신의 첫 보금자리로 완벽한 행성입니다.',oxygen:.11},
-    {id:'solara',name:'솔라라',code:'SOLARA–02',kind:'황금빛 사막 행성',temp:'38°C',gravity:.8,seed:7129,x:470,y:-480,r:107,color:'#dbab6d',light:'#ffe1a2',dark:'#966344',ground:['#92724f','#a58257','#af8f60','#b69767','#bfa16e'],water:'#526968',flora:'#af9270',accent:'#fbd681',species:['dunecrab','sunwhorl'],resource:'철광석 풍부',description:'오래된 바람이 모래 언덕을 가로지르는 곳. 모래게와 황금빛 소용돌이 정령이 유적 주위를 맴돕니다.',oxygen:.19},
-    {id:'nix',name:'닉스',code:'NIX–03',kind:'푸른 빙하 행성',temp:'−42°C',gravity:.7,seed:9703,x:920,y:330,r:101,color:'#a2cfe2',light:'#e1f2ec',dark:'#497e98',ground:['#637f96','#7897aa','#8da9b9','#97b6c5','#a1bfcd'],water:'#315b7b',flora:'#becedb',accent:'#abedff',species:['snowpuff','aurorayne'],resource:'수정 풍부',description:'얼음 아래로 푸른 수정맥이 흐릅니다. 보송이와 오로라 뿔을 가진 신비한 존재가 차가운 밤을 밝힙니다.',oxygen:.2},
-    {id:'ember',name:'엠버',code:'EMBER–04',kind:'붉은 화산 행성',temp:'67°C',gravity:1.3,seed:5183,x:250,y:1030,r:120,color:'#c47761',light:'#f7b290',dark:'#603f48',ground:['#53464c','#624b50','#73545a','#845c60','#926768'],water:'#ca674b',flora:'#b37b65',accent:'#ffa685',species:['emberling','cinderwisp'],resource:'철광석 · 수정',description:'붉은 균열 사이로 생명이 움틉니다. 불꽃이와 잿빛 정령이 용암빛 숨결로 어둠을 밀어냅니다.',oxygen:.26},
-    {id:'prisma',name:'프리즈마',code:'PRISMA–05',kind:'보랏빛 수정 행성',temp:'12°C',gravity:.6,seed:2207,x:-1010,y:880,r:106,color:'#aa97d5',light:'#e0c6f1',dark:'#594879',ground:['#514963','#5b526f','#695d7d','#73668a','#807196'],water:'#393f64',flora:'#a994c3',accent:'#e7b6fd',species:['prismite','veilfox'],resource:'수정 풍부',description:'땅과 하늘이 함께 빛나는 수정의 정원. 수정 수호자와 환영 여우가 빛의 길을 만들며 노닙니다.',oxygen:.14}
+    {id:'verdant',name:'베르단트',code:'VERDANT–01',kind:'온화한 숲 행성',temp:'21°C',gravity:1.0,seed:4201,x:-480,y:70,r:130,color:'#73bc91',light:'#b2ddb3',dark:'#245c57',ground:['#315f53','#356658','#3d7060','#497d63','#558668'],water:'#1e5055',flora:'#73b18c',accent:'#c3f379',species:['mossling','lumi','mistmoth','leafspine'],resource:'식물 · 베르단트 전용',description:'별빛을 머금은 숲, 느릿하게 걷는 작은 생명들과 안개 날개 요정이 머무는 곳. 당신의 첫 보금자리로 완벽한 행성입니다.',oxygen:.11},
+    {id:'solara',name:'솔라라',code:'SOLARA–02',kind:'황금빛 사막 행성',temp:'38°C',gravity:.8,seed:7129,x:470,y:-480,r:107,color:'#dbab6d',light:'#ffe1a2',dark:'#966344',ground:['#92724f','#a58257','#af8f60','#b69767','#bfa16e'],water:'#526968',flora:'#af9270',accent:'#fbd681',species:['dunecrab','sunwhorl','sailray'],resource:'철광석 풍부',description:'오래된 바람이 모래 언덕을 가로지르는 곳. 모래게와 황금빛 소용돌이 정령이 유적 주위를 맴돕니다.',oxygen:.19},
+    {id:'nix',name:'닉스',code:'NIX–03',kind:'푸른 빙하 행성',temp:'−42°C',gravity:.7,seed:9703,x:920,y:330,r:101,color:'#a2cfe2',light:'#e1f2ec',dark:'#497e98',ground:['#637f96','#7897aa','#8da9b9','#97b6c5','#a1bfcd'],water:'#315b7b',flora:'#becedb',accent:'#abedff',species:['snowpuff','aurorayne','floefin'],resource:'수정 풍부',description:'얼음 아래로 푸른 수정맥이 흐릅니다. 보송이와 오로라 뿔을 가진 신비한 존재가 차가운 밤을 밝힙니다.',oxygen:.2},
+    {id:'ember',name:'엠버',code:'EMBER–04',kind:'붉은 화산 행성',temp:'67°C',gravity:1.3,seed:5183,x:250,y:1030,r:120,color:'#c47761',light:'#f7b290',dark:'#603f48',ground:['#53464c','#624b50','#73545a','#845c60','#926768'],water:'#ca674b',flora:'#b37b65',accent:'#ffa685',species:['emberling','cinderwisp','lavaback'],resource:'철광석 · 수정',description:'붉은 균열 사이로 생명이 움틉니다. 불꽃이와 잿빛 정령이 용암빛 숨결로 어둠을 밀어냅니다.',oxygen:.26},
+    {id:'prisma',name:'프리즈마',code:'PRISMA–05',kind:'보랏빛 수정 행성',temp:'12°C',gravity:.6,seed:2207,x:-1010,y:880,r:106,color:'#aa97d5',light:'#e0c6f1',dark:'#594879',ground:['#514963','#5b526f','#695d7d','#73668a','#807196'],water:'#393f64',flora:'#a994c3',accent:'#e7b6fd',species:['prismite','veilfox','bellnova'],resource:'수정 풍부',description:'땅과 하늘이 함께 빛나는 수정의 정원. 수정 수호자와 환영 여우가 빛의 길을 만들며 노닙니다.',oxygen:.14}
   ];
   // Game movement rule: Verdant is 1x; lighter gravity increases ground speed.
   const surfaceSpeedMultiplier=p=>PLANETS[0].gravity/p.gravity;
@@ -25,7 +25,17 @@
     emberling:{name:'불꽃이',kind:'화산의 온기',color:'#ffa479',dark:'#be6460',planet:'ember',shape:'flame',gift:{iron:10},lore:'등의 작은 불꽃은 기분에 따라 달라져요. 반가운 친구를 만나면 불꽃이 춤을 춥니다.',line:'우와, 손님이다! 뜨거우니까 조심해.\n이 철은 용암이 나한테 준 선물이야.'},
     cinderwisp:{name:'신더위습',kind:'재와 불씨의 유영자',color:'#ffc48c',dark:'#b86057',planet:'ember',shape:'cinderwisp',gift:{iron:4,crystal:5},lore:'몸체보다 후광과 불씨가 먼저 보이는 작은 정령. 화산 틈의 속삭임을 따라 유영하며 잿빛 밤을 물들입니다.',line:'너의 심장도 작은 별처럼 타오르고 있구나.\n받아, 이 불씨는 길이 어두울 때 가장 환하게 빛나.'},
     prismite:{name:'프리즘',kind:'수정 정원의 수호자',color:'#d4b6f5',dark:'#8a70ac',planet:'prisma',shape:'prism',gift:{crystal:10},lore:'수정과 함께 자라는 신비한 생명체. 빛을 굴절시켜 무지개로 마음을 전합니다.',line:'멀리서 온 너의 빛이 느껴져.\n네가 머무는 곳도 이 수정처럼 빛나기를.'},
-    veilfox:{name:'베일폭스',kind:'환영 꼬리의 수정 여우',color:'#efe2ff',dark:'#9077c2',planet:'prisma',shape:'veilfox',gift:{crystal:10},lore:'반투명한 꼬리가 여러 갈래로 번지며 공중에 빛의 흔적을 남겨요. 모습을 드러냈다가도 금세 유리 안개처럼 사라집니다.',line:'내 꼬리에 남은 잔광을 따라와 봐.\n너의 집에도 꿈처럼 빛나는 길이 이어질 거야.'}
+    veilfox:{name:'베일폭스',kind:'환영 꼬리의 수정 여우',color:'#efe2ff',dark:'#9077c2',planet:'prisma',shape:'veilfox',gift:{crystal:10},lore:'반투명한 꼬리가 여러 갈래로 번지며 공중에 빛의 흔적을 남겨요. 모습을 드러냈다가도 금세 유리 안개처럼 사라집니다.',line:'내 꼬리에 남은 잔광을 따라와 봐.\n너의 집에도 꿈처럼 빛나는 길이 이어질 거야.'},
+    leafspine:{name:'이슬밤',kind:'잎사귀 고슴도치',planet:'verdant',home:[166,783],color:'#b3ed85',dark:'#346956',gift:{iron:4,crystal:3},
+      hint:'착륙장 남쪽 풀숲에서 이슬이 구르는 소리가 들려요.',lore:'밤새 잎가시에 모은 이슬을 어린 새싹에 나눠 줍니다. 반가우면 등에 달린 봉오리가 활짝 피어요.',line:'앗, 내 이슬 방울! 한 방울만 남겨 줘.\n이 작은 씨앗이 내일 눈을 뜰 거야.'},
+    sailray:{name:'사르랑',kind:'모래돛 가오리',planet:'solara',home:[-62,-882],color:'#ffcb74',dark:'#93465a',gift:{iron:9,crystal:2},
+      hint:'착륙장 북쪽 모래언덕 위로 긴 꼬리 그림자가 지나가요.',lore:'햇빛을 머금은 날개를 부채처럼 날갯짓해 모래 위를 날아요. 꼬리 끝의 고리는 모래 폭풍이 오기 전에 울립니다.',line:'바람이 부는 쪽으로 돛을 기울여 봐.\n모래가 파도처럼 출렁일 때가 가장 재밌어!'},
+    floefin:{name:'빙글핀',kind:'빙하 잠수새',planet:'nix',home:[884,394],color:'#74dbf8',dark:'#284f82',gift:{crystal:8,iron:3},
+      hint:'착륙장 동남쪽 빙판 위에 작은 물갈퀴 자국이 이어져요.',lore:'빙하 틈새로 잠수해 푸른 수정을 모아요. 배를 대고 미끄러지다가 빙글 도는 게 특기예요.',line:'한 바퀴, 두 바퀴… 앗, 손님이네!\n여기서 가장 맑은 얼음을 보여 줄게.'},
+    lavaback:{name:'화르북',kind:'화산등 거북',planet:'ember',home:[-806,-676],color:'#ff9960',dark:'#542e47',gift:{iron:12,crystal:4},
+      hint:'착륙장 서북쪽에 천천히 움직이는 작은 화산이 있어요.',lore:'등에 난 작은 분화구로 남는 열을 뿜습니다. 멈춰 서면 검은 바위와 구분하기 어려워요.',line:'등에 올라타고 싶다고? 조금만 기다려 줘.\n아직은 발바닥이 뜨거울 거야.'},
+    bellnova:{name:'종별이',kind:'유리종 해파리',planet:'prisma',home:[-870,730],color:'#e7baff',dark:'#7946a0',gift:{crystal:12,iron:4},
+      hint:'착륙장 서남쪽 수정 숲에서 맑은 종소리가 울려요.',lore:'여섯 가닥의 빛을 늘어뜨리고 공중을 헤엄쳐요. 수정과 같은 음으로 노래하면 작은 무지개가 번집니다.',line:'딩, 동, 댕! 넌 어떤 음이 좋아?\n네 우주선 소리도 내 노래에 넣어 볼게.'}
   };
   const BUILDINGS={
     habitat:{name:'탐험가의 집',icon:'⌂',cost:{iron:12,biomass:8},description:'머무르면 산소를 충전해요.',radius:67},
@@ -56,6 +66,25 @@
     {name:'MK III',title:'극한 환경 탐사선',level:6,cost:{iron:48,crystal:16,biomass:16},speed:1.3,warpCost:14,planet:'ember'},
     {name:'MK IV',title:'심우주 탐사선',level:10,cost:{iron:84,crystal:32,biomass:24},speed:1.5,warpCost:12,planet:'prisma'}
   ];
+  // Independent of flight clearance. MK I/II/III enable ranks 1/2/3.
+  const SHIP_PARTS={
+    engine:{name:'추진 엔진',tint:'#7ce7ff',benefit:'비행 속도',step:'우주 비행과 가속 속도가 단계마다 10%씩 빨라져요.',
+      costs:[{iron:9,crystal:2},{iron:18,crystal:6},{iron:32,crystal:12}]},
+    recycler:{name:'연료 회수기',tint:'#ffd17d',benefit:'워프 연료',step:'워프 연료가 단계마다 1씩 줄고 일반 비행 연료 소모도 같은 비율로 줄어요.',
+      costs:[{iron:7,crystal:1,biomass:4},{iron:14,crystal:4,biomass:8},{iron:26,crystal:9,biomass:14}]},
+    scanner:{name:'스캐너',tint:'#cea5ff',benefit:'탐지 반경',step:'지표 스캔 반경이 200씩 넓어지고 재충전은 1초씩 짧아져요. 희귀종을 찾을 때 유용해요.',
+      costs:[{iron:6,crystal:3},{iron:12,crystal:8},{iron:20,crystal:16}]},
+    support:{name:'산소 순환기',tint:'#96f2ac',benefit:'산소 절약',step:'행성 탐험 중 산소 소모를 단계마다 10%씩 줄여요. 별비가 아껴 준 뒤 남은 소모량에 적용해요.',
+      costs:[{iron:5,crystal:2,biomass:5},{iron:10,crystal:5,biomass:10},{iron:19,crystal:10,biomass:16}]}
+  };
+  const emptyParts=()=>({engine:0,recycler:0,scanner:0,support:0});
+  const speedFor=(tier,rank)=>Math.round(SHIP_TIERS[tier].speed*(100+10*rank)*10)/1000;
+  const warpFor=(tier,rank)=>SHIP_TIERS[tier].warpCost-rank;
+  const oxygenFor=(signals,rank)=>100-(100-signals*15)*(10-rank)/10;
+  function shipStats(tier,parts,signals){
+    return {speed:speedFor(tier,parts.engine),warpCost:warpFor(tier,parts.recycler),
+      radius:650+200*parts.scanner,recharge:5-parts.scanner,oxygenSaving:oxygenFor(signals,parts.support)};
+  }
   const PLANET_TIERS={verdant:0,solara:0,nix:1,ember:2,prisma:3};
   const xpForLevel=level=>{const n=clamp(Math.floor(level),1,MAX_LEVEL)-1;return 100*n+25*n*(n-1);};
   function levelProgress(xp){
@@ -124,8 +153,10 @@
   function exhibitStatus(state,id){
     const planet=PLANETS.find(p=>p.id===id);
     if(!planet||state.training)return null;
-    const count=planet.species.filter(key=>state.met.includes(key)).length;
-    return {planet,count,ready:state.visited.includes(id)&&count===planet.species.length};
+    // The original family still unlocks an exhibit. A rare friend joins on first contact.
+    const residents=planet.species.filter(key=>!SPECIES[key].home),rare=planet.species.find(key=>SPECIES[key].home);
+    const count=residents.filter(key=>state.met.includes(key)).length;
+    return {planet,count,required:residents.length,rare,rareMet:state.met.includes(rare),ready:state.visited.includes(id)&&count===residents.length};
   }
   class Game{
     constructor(saved,motion){
@@ -138,7 +169,7 @@
       this.travel=this.state.travel||null;delete this.state.travel;
       this.markSignal();
     }
-    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],toolTiers:{pickaxe:0,axe:0,sword:0},equippedTool:null,flight:null,signals:[],worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},probeQuest:{stage:'available',age:0}};}
+    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],toolTiers:{pickaxe:0,axe:0,sword:0},equippedTool:null,flight:null,signals:[],worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},shipParts:emptyParts(),probeQuest:{stage:'available',age:0}};}
     validate(input){
       if(!input||input.version!==VERSION||!['surface','space'].includes(input.mode)||!PLANETS.some(p=>p.id===input.planet))throw Error('Invalid save');
       const s=this.fresh();s.training=input.training===true;if(s.training)s.trainingLayout=2;
@@ -187,6 +218,10 @@
       s.progression=s.training?{xp:0,shipTier:0}:{xp:levelProgress(input.progression===undefined?legacyXp:input.progression?.xp).xp,shipTier:clamp(Math.floor(Number.isFinite(input.progression?.shipTier)?input.progression.shipTier:0),0,SHIP_TIERS.length-1)};
       if(!s.training&&input.progression===undefined)s.progression.shipTier=legacyTier;
       if(!s.training){
+        for(const key of Object.keys(SHIP_PARTS)){
+          const rank=input.shipParts?.[key];
+          if(Number.isInteger(rank)&&rank>0&&rank<=Math.min(s.progression.shipTier+1,SHIP_PARTS[key].costs.length))s.shipParts[key]=rank;
+        }
         const level=levelProgress(s.progression.xp).level;
         for(const id of s.tools){
           const tier=input.toolTiers?.[id];
@@ -207,7 +242,38 @@
     setMotion(config){this.motion=Motion.normalize(config);}
     planet(){return PLANETS.find(p=>p.id===this.state.planet);}
     levelInfo(){return levelProgress(this.state.progression.xp);}
-    shipInfo(){return SHIP_TIERS[this.state.training?0:this.state.progression.shipTier];}
+    shipInfo(tier=this.state.progression.shipTier){
+      if(this.state.training)tier=0;
+      return {...SHIP_TIERS[tier],...shipStats(tier,this.state.training?emptyParts():this.state.shipParts,this.state.training?0:this.state.signals.length)};
+    }
+    partStatus(id){
+      if(typeof id!=='string'||!Object.hasOwn(SHIP_PARTS,id))return{ok:false,reason:'알 수 없는 부품이에요.'};
+      const s=this.state,part=SHIP_PARTS[id],rank=s.shipParts[id],cost=part.costs[rank];
+      if(!cost)return{ok:false,max:true,rank,reason:'최고 단계까지 강화했어요.'};
+      const tier=s.progression.shipTier,after=shipStats(tier,{...s.shipParts,[id]:rank+1},s.signals.length);
+      const missing=Object.entries(cost).filter(([k,n])=>s.inventory[k]<n).map(([k,n])=>RESOURCE_NAMES[k]+' '+(n-s.inventory[k])+'개');
+      const info={ok:false,rank,cost,after,missing};
+      if(s.training)return{...info,reason:'훈련을 마친 뒤 본게임에서 강화할 수 있어요.'};
+      if(this.flight||this.travel||this.probeCinematic||this.selectedBuild||this.beam)return{...info,reason:'다른 작업이 끝난 뒤 강화하세요.'};
+      if(s.mode!=='surface')return{...info,reason:'행성에 착륙한 뒤 우주선에서 강화하세요.'};
+      if(dist(s.player,{x:0,y:0})>190)return{...info,needsShip:true,reason:'우주선 가까이로 이동하세요.'};
+      if(rank>tier)return{...info,needsHull:true,reason:'선체를 '+SHIP_TIERS[rank].name+'로 강화하면 열려요.'};
+      if(missing.length)return{...info,reason:'부족한 재료 · '+missing.join(' · ')};
+      return{...info,ok:true};
+    }
+    upgradePart(id,expectedRank){
+      if(this.paused)return{ok:false,reason:'탐험을 재개한 뒤 강화하세요.'};
+      const status=this.partStatus(id);
+      if(!status.ok)return status;
+      if(status.rank!==expectedRank)return{ok:false,reason:'강화 단계가 바뀌었어요. 다시 확인해 주세요.'};
+      const s=this.state;
+      for(const [k,n] of Object.entries(status.cost))s.inventory[k]-=n;
+      s.shipParts[id]++;
+      if(id==='scanner')this.scanCooldown=Math.min(this.scanCooldown,status.after.recharge);
+      this.emit('effect',{kind:'build',x:0,y:0,color:SHIP_PARTS[id].tint});
+      this.emit('save');
+      return{ok:true,rank:s.shipParts[id]};
+    }
     awardXp(amount,reason){
       if(this.state.training||!Number.isFinite(amount)||amount<=0)return;
       const before=this.levelInfo();this.state.progression.xp=levelProgress(before.xp+amount).xp;
@@ -288,7 +354,7 @@
       const target=this.signalTarget();
       if(target&&!this.flight)this.waypoint={...target,label:'별빛 신호'};
     }
-    oxygenSaving(){return this.state.training?0:this.state.signals.length*15;}
+    oxygenSaving(){return this.state.training?0:oxygenFor(this.state.signals.length,this.state.shipParts.support);}
     restoreSignal(id,tones){
       const target=this.signalTarget(),s=this.state,signal=this.signalFor();
       if(this.paused||this.travel||this.flight||this.probeCinematic||this.beam||this.selectedBuild)
@@ -341,6 +407,12 @@
       // Keep deterministic IDs and positions, then omit grass outside Verdant so old saves migrate safely.
       fixed.forEach((n,i)=>{const maxHp=RESOURCE_STATS[n.type].hp;nodes.push({...n,id:p.id+'-node-'+i,hp:maxHp,maxHp,respawnAt:0,size:.8+random()*.5,rotation:random()*TAU,seed:Math.floor(random()*10000)});});
       p.species.forEach((species,i)=>{
+        const home=SPECIES[species].home;
+        if(home){
+          const [x,y]=home;
+          creatures.push({id:p.id+'-rare-'+species,species,x,y,homeX:x,homeY:y,phase:random()*TAU,angle:random()*TAU});
+          return;
+        }
         for(let j=0;j<3;j++){
           const x=j===0?([365,-420,430][i%3]):(random()-.5)*creatureSpread;
           const y=j===0?([225,-280,-330][i%3]):(random()-.5)*creatureSpread;
@@ -430,11 +502,18 @@
         const via=this.moveTarget.via;
         while(via?.length&&dist(actor,via[via.length-1])<16)via.pop();
         const aim=via?.length?via[via.length-1]:this.moveTarget,d=dist(actor,aim);
-        if(d>7){dx=(aim.x-actor.x)/d;dy=(aim.y-actor.y)/d;}else{this.moveTarget=null;}
+        if(d>7){dx=(aim.x-actor.x)/d;dy=(aim.y-actor.y)/d;}else{
+          if(this.moveTarget.survey&&this.waypoint?.rare===this.moveTarget.survey){
+            const c=this.rareTarget();
+            this.emit('message',{text:c&&dist(s.player,c)<this.shipInfo().radius?'희귀 신호 포착! 스캔한 뒤 도감을 열어 보세요.':'신호 쪽으로 조금 더 가까이 이동해 보세요.'});
+          }
+          this.moveTarget=null;
+        }
       }
       const len=Math.hypot(dx,dy),moving=len>.01;
       if(this.motionMode!==s.mode){this.motionMode=s.mode;this.velocity={x:0,y:0,z:0};this.pendingInteraction=null;this.waypoint=null;}
-      const speed=s.mode==='surface'?(input.run?218:144)*surfaceSpeedMultiplier(this.planet()):(s.fuel>0?(input.run?540:250)*this.shipInfo().speed:95);
+      const tier=s.training?0:s.progression.shipTier;
+      const speed=s.mode==='surface'?(input.run?218:144)*surfaceSpeedMultiplier(this.planet()):(s.fuel>0?(input.run?540:250)*speedFor(tier,s.training?0:s.shipParts.engine):95);
       const response=1-Math.exp(-dt*(s.mode==='surface'?15:6));
       this.velocity.x+=((moving?dx/len*speed:0)-this.velocity.x)*response;
       this.velocity.y+=((moving?dy/len*speed:0)-this.velocity.y)*response;
@@ -446,7 +525,7 @@
       this.moving=Math.hypot(this.velocity.x,this.velocity.y)>2;this.boosting=this.moving&&!!input.run;
       if(s.mode==='space'){
         s.ship.altitude=0;this.velocity.z=0;
-        if(this.moving)s.fuel=clamp(s.fuel-dt*(input.run?.8:.28)*(this.shipInfo().warpCost/18),0,100);
+        if(this.moving)s.fuel=clamp(s.fuel-dt*(input.run?.8:.28)*(warpFor(tier,s.training?0:s.shipParts.recycler)/18),0,100);
       }
       if(s.mode==='surface'){
         const w=this.world(),p=s.player;
@@ -520,7 +599,9 @@
         this.emit('effect',{kind:'mine',x:node.x,y:node.y,color:nodeColor,nodeType:node.type,remaining:node.hp,maxHp:node.maxHp,broken});
         if(broken){const amount=RESOURCE_STATS[node.type].yield+grade.bonus;this.addResource(node.type,amount);this.state.stats.mined++;this.awardXp(XP_REWARDS.mine,'자원 채집');node.respawnAt=this.state.time+150;this.emit('message',{text:RESOURCE_NAMES[node.type]+' +'+amount});this.emit('effect',{kind:'break',x:node.x,y:node.y,color:nodeColor,nodeType:node.type,maxHp:node.maxHp});this.emit('effect',{kind:'collect',x:node.x,y:node.y,color:this.planet().accent,label:'+'+amount+' '+RESOURCE_NAMES[node.type]});this.emit('save');}
     }
-    discover(id,announce=true){if(this.state.discovered.includes(id))return false;this.state.discovered.push(id);this.awardXp(XP_REWARDS.discover,'새 생명체 발견');if(announce)this.emit('discovery',{species:id});this.emit('save');return true;}
+    discover(id,announce=true){
+      if(this.waypoint?.rare===id){this.waypoint=null;this.markSignal();}
+      if(this.state.discovered.includes(id))return false;this.state.discovered.push(id);this.awardXp(XP_REWARDS.discover,'새 생명체 발견');if(announce)this.emit('discovery',{species:id});this.emit('save');return true;}
     befriend(c){
       const first=!this.state.met.includes(c.species),sp=SPECIES[c.species];this.discover(c.species,false);
       if(first){this.state.met.push(c.species);this.awardXp(XP_REWARDS.befriend,'첫 교류');for(const [r,v]of Object.entries(sp.gift))this.addResource(r,v);}
@@ -607,15 +688,34 @@
       this.emit('relic-story',{id:r.id,name:r.name,text:this.planet().name+'의 오래된 탐험가들은 별빛을 모아 길을 남겼습니다. 이 행성의 생명체들도 그 길을 기억하고 있어요.'});
       this.emit('save');return{ok:true,type:'relic',id};
     }
+    rareTarget(){
+      if(this.state.training||this.state.mode!=='surface')return null;
+      return this.world().creatures.find(c=>SPECIES[c.species].home);
+    }
+    seekRare(){
+      const s=this.state,c=this.rareTarget();
+      if(!c||this.paused||this.flight||this.travel||this.probeCinematic||this.selectedBuild||this.beam)
+        return{ok:false,reason:'지표 탐험 중에 사용할 수 있어요.'};
+      if(s.discovered.includes(c.species))return{ok:this.approach(c.id),action:'meet'};
+      if(dist(s.player,c)<this.shipInfo().radius)return{...this.scan(),action:'scan'};
+      // Walk to the edge of sensor range. Only a scan or real encounter records a species.
+      const via=surfaceRoute(this.world(),s.player,c,this.shipInfo().radius-110);
+      if(!via.length)return{ok:false,reason:'서식지 근처로 직접 이동해서 스캔해 보세요.'};
+      this.pendingInteraction=null;this.moveTarget={...via[0],via,survey:c.species};
+      this.waypoint={x:c.homeX,y:c.homeY,label:'희귀 생명체',rare:c.species};
+      this.emit('message',{text:'생명체 신호를 따라가요. 멈추면 스캔해 보세요.'});
+      return{ok:true,action:'track'};
+    }
     scan(){
       if(this.paused||this.travel||this.flight||this.probeCinematic)return{ok:false,reason:'탐험 중에 스캔할 수 있어요.'};
       const locked=this.trainingGate(2,'먼저 루미를 만나고 철광석 하나를 끝까지 채굴하세요.');if(locked)return locked;
       if(this.scanCooldown>0){this.emit('message',{text:'스캐너 충전 중 · '+Math.ceil(this.scanCooldown)+'초'});return{ok:false,reason:'스캐너 충전 중'};}
-      this.scanCooldown=5;const pos=this.state.mode==='surface'?this.state.player:this.state.ship;this.scanRing={x:pos.x,y:pos.y,age:0};this.emit('effect',{kind:'scan',scanAction:true});
+      const {radius,recharge}=this.shipInfo();
+      this.scanCooldown=recharge;const pos=this.state.mode==='surface'?this.state.player:this.state.ship;this.scanRing={x:pos.x,y:pos.y,age:0,radius};this.emit('effect',{kind:'scan',scanAction:true});
       if(this.state.mode==='space'){this.emit('message',{text:'행성 5개 감지. M 키로 성계 지도를 열어보세요.'});return{ok:true,planets:PLANETS.length};}
-      const nearby=this.world().creatures.filter(c=>dist(c,pos)<650);let found=0;for(const c of nearby)if(this.discover(c.species))found++;
-      const nodes=this.world().nodes.filter(n=>n.hp>0&&dist(n,pos)<650).length;
-      this.emit('message',{text:'스캔 완료 · 자원 '+nodes+'곳 · 생명체 '+nearby.length+'마리'+(found?' · 새 도감 +'+found:'')});return{ok:true,nodes,creatures:nearby.length,discovered:found};
+      const nearby=this.world().creatures.filter(c=>dist(c,pos)<radius);let found=0;for(const c of nearby)if(this.discover(c.species))found++;
+      const nodes=this.world().nodes.filter(n=>n.hp>0&&dist(n,pos)<radius).length;
+      this.emit('message',{text:'스캔 완료 · 자원 '+nodes+'곳 · 생명체 '+nearby.length+'마리'+(found?' · 새 도감 +'+found:'')});return{ok:true,radius,nodes,creatures:nearby.length,discovered:found};
     }
     canAfford(type){return!!BUILDINGS[type]&&Object.entries(BUILDINGS[type].cost).every(([r,n])=>this.state.inventory[r]>=n);}
     canPlace(type,x,y){
@@ -690,9 +790,9 @@
       this.solarCharge=6;this.emit('message',{text:'식물이 부족해요. 6초 동안 비상 태양광 충전을 진행합니다.'});return{ok:true,emergency:true};
     }
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
-    nearbyState(){return{signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
+    nearbyState(){return{shipParts:{...this.state.shipParts},shipStats:this.shipInfo(),signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,SHIP_PARTS,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);

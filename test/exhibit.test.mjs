@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
-const {Game,PLANETS,exhibitStatus}=require('../game/core.js');
+const {Game,PLANETS,SPECIES,exhibitStatus}=require('../game/core.js');
 
 function settlement(){
   const game=new Game(),s=game.state;
@@ -14,7 +14,7 @@ function settlement(){
 function greet(game,planet){
   const s=game.state;s.planet=planet.id;game.ensureWorld(planet.id);
   if(!s.visited.includes(planet.id))s.visited.push(planet.id);
-  for(const id of planet.species)game.befriend(game.world().creatures.find(c=>c.species===id));
+  for(const id of planet.species.filter(id=>!SPECIES[id].home))game.befriend(game.world().creatures.find(c=>c.species===id));
 }
 test('scan, repeat greetings and the last missing friend are distinct milestones',()=>{
   const g=settlement(),s=g.state,home=g.world().buildings[0];

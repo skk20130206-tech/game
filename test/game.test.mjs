@@ -21,7 +21,8 @@ test('surface exploration map expands by at least 1.5x with matching world conte
 
 test('all five existing planets and eleven species survive v1 saves', () => {
   const old = new Game().snapshot();
-  old.discovered=Object.keys(SPECIES);old.met=Object.keys(SPECIES);
+  const original=['mossling','lumi','mistmoth','dunecrab','sunwhorl','snowpuff','aurorayne','emberling','cinderwisp','prismite','veilfox'];
+  old.discovered=original;old.met=original;
   delete old.friendship;delete old.creatureCare;delete old.companion;delete old.relics;
   old.worlds.verdant.buildings.push({id:'legacy-house',type:'habitat',x:500,y:300});
   old.ship.altitude=0;
@@ -108,7 +109,7 @@ test('Worker serves current game, all content pages, existing ads separation and
   const worker=await loadWorker();
   for(const path of ['/','/play','/guide','/about','/updates','/privacy','/terms','/contact','/robots.txt','/sitemap.xml'])assert.equal((await worker.fetch(new Request('https://game.test'+path))).status,200,path);
   const health=await (await worker.fetch(new Request('https://game.test/health'))).json();
-  assert.equal(health.ok,true);assert.equal(health.creatures,11);assert.equal(health.rendering,'Canvas 2D');
+  assert.equal(health.ok,true);assert.equal(health.creatures,16);assert.equal(health.rareSpecies,5);assert.equal(health.shipModules,4);assert.equal(health.rendering,'Canvas 2D');
   assert.equal(health.habitatExhibits,5);assert.equal(health.expeditionImport,true);
   const response=await worker.fetch(new Request('https://game.test/play'));
   assert.equal(response.headers.get('x-orbit-build'),health.build);

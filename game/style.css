@@ -362,3 +362,62 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .eco-copy,#eco-go,#eco-back{font-size:13px}
   #eco-landscape{margin:11px 0}
 }
+
+/* Shipyard and rare-species tracking */
+.dock-tabs,.parts-picker,.parts-detail{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dock-tabs{margin-bottom:17px;background:#0c2028;border-radius:13px;padding:4px;gap:4px}
+.dock-tabs button{min-height:44px;font-size:14px;color:#b3cbc8;border-radius:10px;font-weight:700}
+.dock-tabs [aria-pressed=true]{background:#335452;color:#edffdc}
+.dock-tabs small{color:#b6f7d2;padding-left:5px}
+.parts-picker{grid-template-columns:repeat(4,minmax(0,1fr))}
+.parts-picker button{padding:12px 9px;color:#d7e4eb;background:#0f232c;border:1px solid var(--line);font-weight:700;font-size:14px;border-radius:12px}
+.parts-picker button[aria-pressed=true]{color:var(--module);border-color:var(--module);background:#233e48}
+.parts-picker small{display:block;font-size:12px;margin:6px 0 10px;font-weight:500;color:#bcd3db}
+.part-meter{display:flex;gap:4px;max-width:88px;margin:auto}
+.part-meter i{width:33%;height:4px;background:#45626b;border-radius:3px}
+.part-meter .lit{background:var(--module);box-shadow:0 0 10px color-mix(in srgb,var(--module) 38%,transparent)}
+.parts-detail{grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:24px;margin:18px 0;align-items:center}
+.parts-detail .ship-blueprint{padding:3px 0 10px;background:radial-gradient(ellipse at center,#26475d,#0c202b 80%)}
+.parts-detail .ship-blueprint canvas{max-width:270px;touch-action:pan-y}
+.parts-detail .ship-blueprint span,.part-copy b,.part-copy h3 small{color:var(--module)}
+.part-copy h3{font-size:21px;margin-bottom:10px}
+.part-copy h3 small{font-size:14px;white-space:nowrap}
+.part-copy p{font-size:14px;line-height:1.65;word-break:keep-all;color:#ccdfdc;margin-bottom:14px}
+.part-copy>small{display:block;color:#a7c1c5;font-size:12px}
+.part-copy strong{display:block;margin-top:5px;word-break:keep-all;font-size:18px;font-variant-numeric:tabular-nums}
+.parts-console .primary-button{max-width:none;background:var(--module);margin:0;padding:13px;min-height:46px;color:#10202a}
+.parts-console .primary-button:disabled{opacity:.53}
+.parts-console .upgrade-rule,.parts-console .shipyard-note{margin:11px 0;font-size:13px;line-height:1.5;word-break:keep-all}
+.parts-console .shipyard-note{margin-bottom:0;font-size:12px}
+.part-result{font-size:15px;border-left:3px solid var(--module);padding:13px;background:#0b2028;margin:14px 0;color:var(--module);line-height:1.6}
+.rare-note{padding:14px 16px;border-radius:13px;background:linear-gradient(115deg,#40355a,#192c40);border:1px solid #c2a2f158;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;font-size:14px;line-height:1.65;word-break:keep-all}
+.rare-note span,.rare-join{color:#ffe6a2;font-weight:700}
+.rare-note small{color:#cbcce1;font-size:12px}
+.rare-note button{min-height:44px;border-radius:10px;background:#e0c8fd;color:#232c47;font-size:14px;font-weight:700;padding:9px 15px}
+.rare-join{margin-top:7px;font-size:13px}
+@media(max-width:630px),(max-height:530px){
+  #modal.progression-modal[data-panel=upgrade]{padding:14px;max-height:calc(100dvh - 16px)}
+  #modal[data-panel=upgrade] .modal-heading{margin-bottom:10px;padding-bottom:10px}
+  .dock-tabs{margin-bottom:11px}
+  .dock-tabs button{font-size:13px;padding:3px}
+  .parts-detail{gap:12px;margin:12px 0}
+  .parts-detail .ship-blueprint canvas{max-width:190px;height:auto}
+  .parts-detail .ship-blueprint span{font-size:10px;letter-spacing:0}
+  .part-copy p{font-size:12px;line-height:1.5;margin-bottom:6px}
+  .part-copy h3{font-size:16px;margin-bottom:6px}
+  .part-copy strong{font-size:14px}
+  .parts-console .upgrade-costs{gap:7px;padding:11px}
+  .parts-console .upgrade-costs>div{flex-direction:column;font-size:12px;gap:4px}
+  .parts-picker{gap:5px}
+  .parts-picker button{font-size:12px;padding:8px 3px}
+  .parts-picker small{font-size:11px;margin:4px 0 7px}
+  .rare-note{gap:8px}
+  .rare-note button{width:100%}
+}
+@media(max-width:440px){
+  .parts-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .parts-picker button{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:8px 6px;font-size:12px;min-height:48px}
+  .parts-picker small{font-size:10px;margin:0}
+  .part-meter{grid-column:1/-1;width:100%;max-width:none}
+  .parts-detail{grid-template-columns:35% minmax(0,1fr)}
+}
