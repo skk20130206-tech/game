@@ -6,7 +6,7 @@
 
 ## 행성 생태 전시와 저장 보호 (2026-12-19, v37)
 
-- 빌드 식별자는 `justgame-habitats-20261219-v37`이다. `/health`의 `habitatExhibits`는 5다.
+- 빌드 식별자는 `justgame-habitats-20261219-v37.1`이다. `/health`의 `habitatExhibits`는 5이며 `expeditionImport`는 true다. 미리보기에서 `/health`와 `/play`를 모두 열어 보고 집 이름표 아래의 친구를 직접 눌러 확인한다.
 - `game/saves.js`의 `ExpeditionSlot`은 기존 본게임 키를 유지한다. 읽기 실패와 빈 슬롯을 구분하며, 자동 저장 전에 다른 탭의 변경을 확인한다. 가져오기와 훈련 전환은 저장에 성공한 뒤 화면을 전환한다. 훈련용 파일은 본게임으로 읽지 않는다.
 - `exhibitStatus`는 방문한 행성의 모든 종이 `met`에 있을 때만 전시를 허용한다. 각 집의 선택 사항 `exhibit`는 검증된 행성 ID다. 훈련과 다른 건물에서는 무시한다. 도감과 집이 같은 화면을 사용하고 그림은 `game/renderer-2d.js`에서 그린다.
 - `test/saves.test.mjs`와 `test/exhibit.test.mjs`에 회귀 검사를 추가했다. 다음에는 실제 터치 기기에서 도감과 집을 오가는 흐름, 조작 버튼의 배치와 읽기 쉬운 크기를 확인한다.
