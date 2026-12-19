@@ -421,3 +421,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .part-meter{grid-column:1/-1;width:100%;max-width:none}
   .parts-detail{grid-template-columns:35% minmax(0,1fr)}
 }
+
+/* Star Garden – the five captions sit below their matching islands. */
+.garden-sky{width:100%;height:auto;display:block;border-radius:14px;touch-action:pan-y}
+.garden-stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:clamp(11px,3vw,14px);text-align:center;color:#aab6cf;margin:9px 0 18px}
+.garden-stops small{display:block;margin-top:4px;font-size:clamp(10px,2.6vw,12px)}
+.garden-stops .found{color:var(--aqua)}
+.garden-stops .current{color:#ffe08d;font-weight:700}
+.eco-tabs .garden-tab{grid-column:1/-1;min-height:44px;background:linear-gradient(110deg,#383060,#23203b);color:#ffe2a1}
+#garden-go,#garden-back{padding:11px 6px;margin:0;word-break:keep-all}
+@media(max-width:480px){#garden-go,#garden-back{font-size:13px}}
+#garden-orbit{min-height:40px;width:100%;margin:0;padding:8px;border-radius:10px;background:#3b3453;color:#ffe2a1;font-size:13px}

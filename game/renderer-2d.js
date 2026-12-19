@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const {Game,PROBE,probePose,PLANETS,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
+  const {Game,PROBE,probePose,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   // Reuse the supplied transparent artwork for every iron deposit.
   const ironOreImage=typeof root.Image==='function'?new root.Image():null;
@@ -350,7 +350,57 @@
     c.restore();
   }
   // A field-note panorama. Draw only on opening the collection or changing tabs.
+  // Each island lines up with its planet in the itinerary. The same scene
+  // becomes the finished print in the habitat gallery.
+  function gardenScene(c,met){
+    const r=rand(6791);
+    c.save();
+    c.fillStyle=gradient(c,0,0,0,240,[[0,'#101838'],[.55,'#543775'],[1,'#101b36']]);
+    c.fillRect(0,0,720,240);
+    glow(c,231,16,235,'#3fe8f43b');glow(c,536,98,219,'#f98cbe42');
+    for(let i=0;i<180;i++){
+      const x=r()*720,y=r()*240;
+      oval(c,x,y,.4+r(),.7+r(),i%3?'#f4f6ffa1':'#fff7c5');
+      if(i%13===0){line(c,x-3,y,x+3,y,'#fffedcb0',1);line(c,x,y-4,x,y+4,'#fffedcb0',1);}
+    }
+    const orbit=i=>36+Math.abs(i-2)*10;
+    for(let i=0;i<4;i++){
+      const x=72+i*144;
+      const lit=STAR_GARDEN.species.slice(i,i+2).every(id=>met.includes(id));
+      line(c,x,orbit(i),x+144,orbit(i+1),lit?'#ffeba1':'#dce5ff54',2);
+    }
+    STAR_GARDEN.species.forEach((id,i)=>{
+      const p=PLANETS[i],x=72+i*144,y=orbit(i),floor=y+135,known=met.includes(id);
+      glow(c,x,y,62,known?'#ffe79775':p.light+'39');
+      ring(c,x,y,30,known?'#ffe596':'#f0ebff52',known?2:1);
+      drawPlanet(c,p,x,y,24);
+      for(let j=0;j<4;j++)oval(c,x,y+37+j*8,1.5,1.5,known?'#ffe9a8':'#ffffff70');
+      c.save();c.translate(x,floor);
+      glow(c,0,-25,87,known?p.light+'85':'#321f5266');
+      path(c,[[-60,0],[60,0],[39,20],[28,15],[7,36],[-7,24],[-21,32],[-41,12]],'#181b40');
+      path(c,[[-41,6],[19,8],[7,36],[-7,24]],p.dark);
+      oval(c,0,0,60,12,p.dark);oval(c,0,-3,59,10,known?p.light:'#655987');
+      oval(c,0,-5,54,7,known?p.color:'#433661');
+      for(const side of [-1,1]){
+        for(let j=0;j<3;j++){
+          const bx=side*(41+6*j),by=-8-(j===1?12:5);
+          path(c,[[bx-5,-5],[bx+side*2,by],[bx+4,-5]],known?p.light:'#8273a5');
+        }
+      }
+      if(known){
+        oval(c,0,-7,32,5,'#17153c63');
+        c.translate(0,-12);creature(c,id,.75*i,1.33);
+      }else{
+        c.translate(0,-40);
+        oval(c,0,0,26,26,'#272046b3');ring(c,0,0,26,'#c2c5ff9e',1.4);
+        path(c,[[0,-19],[5,-5],[15,0],[5,5],[0,19],[-5,5],[-15,0],[-5,-5]],'#e5dafe');
+      }
+      c.restore();
+    });
+    c.restore();
+  }
   function exhibitScene(c,p,met){
+    if(p===STAR_GARDEN)return gardenScene(c,met);
     const r=rand(p.seed+37),h=240,w=720;
     c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
     c.fillStyle=gradient(c,0,0,0,171,[[0,'#101b36'],[.49,p.dark],[.94,p.light],[1,p.accent]]);c.fillRect(0,0,w,h);
@@ -409,8 +459,16 @@
     oval(c,0,y+6,57,8,p.light+'77');oval(c,0,y+6,54,6,p.dark+'e0');
     const family=p.species.filter(id=>!SPECIES[id].home||met.includes(id)),n=family.length;
     family.forEach((id,i)=>{
-      c.save();c.translate((i-(n-1)/2)*(n===4?29:n===3?36:48),y+Math.sin(i+time*2)*3);
-      creature(c,id,time+i,n===4?.47:n===3?.54:.76);c.restore();
+      c.save();
+      if(p===STAR_GARDEN){
+        const x=i<2?(i-.5)*39:(i-3)*38,z=y+(i<2?-24:1)+Math.sin(i+time*2)*2;
+        glow(c,x,z-8,21,SPECIES[id].color+'73');
+        c.translate(x,z);creature(c,id,time+i,.48);
+      }else{
+        c.translate((i-(n-1)/2)*(n===4?29:n===3?36:48),y+Math.sin(i+time*2)*3);
+        creature(c,id,time+i,n===4?.47:n===3?.54:.76);
+      }
+      c.restore();
     });
     for(let i=0;i<7;i++){
       const x=(i%2?1:-1)*(40+13*Math.cos(i+time)),z=-60-(time*14+i*19)%81;
@@ -423,7 +481,7 @@
     if(b.type==='habitat'){
       box(c,-50,-30,100,58,9,'#d8e3cb','#70928b');box(c,-57,-52,114,34,8,'#739d91','#365967');line(c,-46,-44,45,-44,'#a3c7aa',3);
       box(c,-37,-12,24,22,4,b.lit===false?'#315169':'#edce88','#6b8a7e');line(c,-25,-12,-25,10,'#9f9c70',2);box(c,18,-9,21,36,4,'#315161');box(c,14,27,31,7,3,'#a0bb9d');
-      const theme=b.exhibit&&PLANETS.find(p=>p.id===b.exhibit);
+      const theme=b.exhibit===STAR_GARDEN.id?STAR_GARDEN:b.exhibit&&PLANETS.find(p=>p.id===b.exhibit);
       if(theme)roofExhibit(c,theme,time,met);
       else{line(c,27,-52,27,-70,'#799b90',3);oval(c,27,-72,4,4,'#d5f1ae');}
     }else if(b.type==='solar'){

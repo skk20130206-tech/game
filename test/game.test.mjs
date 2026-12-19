@@ -110,12 +110,14 @@ test('Worker serves current game, all content pages, existing ads separation and
   for(const path of ['/','/play','/guide','/about','/updates','/privacy','/terms','/contact','/robots.txt','/sitemap.xml'])assert.equal((await worker.fetch(new Request('https://game.test'+path))).status,200,path);
   const health=await (await worker.fetch(new Request('https://game.test/health'))).json();
   assert.equal(health.ok,true);assert.equal(health.creatures,16);assert.equal(health.rareSpecies,5);assert.equal(health.shipModules,4);assert.equal(health.rendering,'Canvas 2D');
-  assert.equal(health.habitatExhibits,5);assert.equal(health.expeditionImport,true);
+  assert.equal(health.habitatExhibits,5);assert.equal(health.starGarden,true);assert.equal(health.expeditionImport,true);
   const response=await worker.fetch(new Request('https://game.test/play'));
   assert.equal(response.headers.get('x-orbit-build'),health.build);
   const html=await response.text();
   assert.ok(html.includes('class ExpeditionSlot')&&html.indexOf('class ExpeditionSlot')<html.indexOf('const slot=new ExpeditionSlot'));
   assert.ok(html.includes('function showExhibits')&&html.includes('function roofBounds'));
+  assert.ok(html.includes('function showGarden')&&html.includes('id="garden-orbit"')&&html.includes('function gardenScene'));
+  assert.ok(html.includes('slot.writeTraining(session.snapshot(game))'));
   assert.ok(html.includes('orbit-share-button'));assert.ok(html.includes('orbit:start'));assert.ok(html.includes('Canvas 2D'));assert.equal(html.includes('Orbit3D'),false);assert.equal(html.includes("getContext('webgl')"),false);
   assert.equal(html.includes('pagead/js/adsbygoogle.js'),false);
   const home=await (await worker.fetch(new Request('https://game.test/'))).text();

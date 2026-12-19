@@ -150,9 +150,20 @@
   }
   // Exhibits are derived from existing expedition discoveries, never a second
   // unlock ledger. Old expeditions can display every family already greeted.
+  const STAR_GARDEN={
+    id:'star-garden',name:'별비의 정원',color:'#bc8aee',dark:'#241d4c',light:'#ffe9b6',accent:'#ffda80',
+    species:PLANETS.map(p=>p.species.find(id=>SPECIES[id].home))
+  };
   function exhibitStatus(state,id){
+    if(state.training)return null;
+    if(id===STAR_GARDEN.id){
+      if(state.probeQuest.stage!=='complete'||!SIGNALS.every(v=>state.signals.includes(v.id)))return null;
+      const missing=STAR_GARDEN.species.filter(key=>!state.visited.includes(SPECIES[key].planet)||!state.met.includes(key));
+      const required=STAR_GARDEN.species.length;
+      return {planet:STAR_GARDEN,required,count:required-missing.length,ready:!missing.length,missing};
+    }
     const planet=PLANETS.find(p=>p.id===id);
-    if(!planet||state.training)return null;
+    if(!planet)return null;
     // The original family still unlocks an exhibit. A rare friend joins on first contact.
     const residents=planet.species.filter(key=>!SPECIES[key].home),rare=planet.species.find(key=>SPECIES[key].home);
     const count=residents.filter(key=>state.met.includes(key)).length;
@@ -201,6 +212,10 @@
         if(Number.isFinite(input.creatureCare?.[id]))s.creatureCare[id]=clamp(input.creatureCare[id],0,s.time);
       }
       s.relics=[...new Set((Array.isArray(input.relics)?input.relics:[]).filter(id=>PLANETS.some(p=>[0,1,2].some(i=>id===p.id+'-relic-'+i))))];
+      // Restored signals must be validated before loading roof projections.
+      if(!s.training&&s.probeQuest.stage==='complete'&&Array.isArray(input.signals)){
+        s.signals=SIGNALS.filter(v=>s.visited.includes(v.planet)&&s.relics.includes(v.id)&&input.signals.includes(v.id)).map(v=>v.id);
+      }
       s.companion=typeof input.companion==='string'&&input.companion.length<80?input.companion:null;
       if(input.worlds&&typeof input.worlds==='object')for(const p of PLANETS){
         const old=input.worlds[p.id];if(!old)continue;
@@ -227,9 +242,6 @@
           const tier=input.toolTiers?.[id];
           if(Number.isInteger(tier)&&tier>0&&tier<TOOL_TIERS.length&&level>=TOOL_TIERS[tier].level)s.toolTiers[id]=tier;
         }
-      }
-      if(!s.training&&s.probeQuest.stage==='complete'&&Array.isArray(input.signals)){
-        s.signals=SIGNALS.filter(v=>s.visited.includes(v.planet)&&s.relics.includes(v.id)&&input.signals.includes(v.id)).map(v=>v.id);
       }
       const warp=input.travel;
       if(s.mode==='space'&&warp&&Number.isFinite(warp.age)&&typeof warp.planet==='string'
@@ -643,14 +655,14 @@
       if(action==='exhibit'){
         if(s.training||b.type!=='habitat'||this.selectedBuild||this.beam)return{ok:false,reason:'탐험 중 집에서 전시를 선택해 주세요.'};
         const status=exhibitStatus(s,theme);
-        if(theme!==null&&!status?.ready)return{ok:false,reason:'행성의 모든 친구에게 먼저 인사해 주세요.'};
+        if(theme!==null&&!status?.ready)return{ok:false,reason:theme===STAR_GARDEN.id?'별빛 신호를 모두 복원하고 희귀 친구 다섯에게 인사하세요.':'행성의 기본 친구에게 모두 인사해 주세요.'};
         if((b.exhibit??null)===theme)return{ok:false,reason:'이미 선택한 전시예요.'};
         if(theme===null)delete b.exhibit;
         else{
           b.exhibit=theme;
           this.emit('effect',{kind:'friend',x:b.x,y:b.y-65,color:status.planet.accent});
         }
-        this.emit('message',{text:status?status.planet.name+'의 친구들이 지붕 위에 나타났어요.':'생태 전시를 껐어요.'});
+        this.emit('message',{text:status?status.planet.name+' 전시를 켰어요.':'생태 전시를 껐어요.'});
       }else if(action==='upgrade'){
         if(b.type==='workbench')return{ok:false,reason:'제작대 업그레이드는 아직 준비 중이에요.'};
         if(b.level===2)return{ok:false,reason:'이미 업그레이드한 건물이에요.'};
@@ -692,12 +704,37 @@
       if(this.state.training||this.state.mode!=='surface')return null;
       return this.world().creatures.find(c=>SPECIES[c.species].home);
     }
+    rareAction(c){
+      if(this.state.discovered.includes(c.species))return 'meet';
+      return dist(this.state.player,c)<this.shipInfo().radius?'scan':'track';
+    }
+    gardenRoute(){
+      const s=this.state,status=exhibitStatus(s,STAR_GARDEN.id);
+      if(!status)return null;
+      const {count,required,missing}=status;
+      // In orbit s.planet is still the last landing site, even after a warp.
+      const surface=s.mode==='surface',here=surface?s.planet:this.nearest()?.entity.id;
+      const species=missing.find(id=>SPECIES[id].planet===here)||missing[0];
+      let planet=SPECIES[species]?.planet;
+      if(!species){
+        const homes=PLANETS.filter(p=>s.visited.includes(p.id)&&s.worlds[p.id]?.buildings.some(b=>b.type==='habitat'));
+        const displayed=homes.some(p=>s.worlds[p.id].buildings.some(b=>b.exhibit===STAR_GARDEN.id));
+        planet=(homes.find(p=>p.id===here)||homes[0])?.id;
+        if(!planet||displayed||surface&&planet===here)return {count,required,action:'exhibit'};
+      }
+      let action;
+      if(!surface)action=planet===here?'land':'map';
+      else if(planet!==here)action=Math.hypot(s.player.x,s.player.y)>190?'return':'launch';
+      else action=this.rareAction(this.rareTarget());
+      return {count,required,species,planet,action};
+    }
     seekRare(){
       const s=this.state,c=this.rareTarget();
       if(!c||this.paused||this.flight||this.travel||this.probeCinematic||this.selectedBuild||this.beam)
         return{ok:false,reason:'지표 탐험 중에 사용할 수 있어요.'};
-      if(s.discovered.includes(c.species))return{ok:this.approach(c.id),action:'meet'};
-      if(dist(s.player,c)<this.shipInfo().radius)return{...this.scan(),action:'scan'};
+      const action=this.rareAction(c);
+      if(action==='meet')return{ok:this.approach(c.id),action};
+      if(action==='scan')return{...this.scan(),action};
       // Walk to the edge of sensor range. Only a scan or real encounter records a species.
       const via=surfaceRoute(this.world(),s.player,c,this.shipInfo().radius-110);
       if(!via.length)return{ok:false,reason:'서식지 근처로 직접 이동해서 스캔해 보세요.'};
@@ -792,7 +829,7 @@
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
     nearbyState(){return{shipParts:{...this.state.shipParts},shipStats:this.shipInfo(),signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,SHIP_PARTS,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);
