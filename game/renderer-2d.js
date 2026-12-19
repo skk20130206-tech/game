@@ -303,12 +303,77 @@
     if(damaged){line(c,-7,-23,3,-11,'#244343',2);line(c,3,-11,-2,0,'#244343',2);box(c,-22,17,44,4,2,'#122b39');box(c,-22,17,44*n.hp/n.maxHp,4,2,'#d3f795');}
     c.restore();
   }
-  function building(c,b,time){
+  // A field-note panorama. Draw only on opening the collection or changing tabs.
+  function exhibitScene(c,p,met){
+    const r=rand(p.seed+37),h=240,w=720;
+    c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
+    c.fillStyle=gradient(c,0,0,0,171,[[0,'#101b36'],[.49,p.dark],[.94,p.light],[1,p.accent]]);c.fillRect(0,0,w,h);
+    glow(c,205,104,160,p.light+'55');
+    for(let i=0;i<96;i++){
+      const x=r()*w,y=r()*120,size=.35+r()*.9;
+      oval(c,x,y,size,size,i%2?p.light:'#fffada');
+      if(i%11===0){line(c,x-3,y,x+3,y,'#fffdeca8',1);line(c,x,y-5,x,y+5,'#fffdeccb',1);}
+    }
+    drawPlanet(c,p,151,58,37);oval(c,205,36,6,6,p.light);
+    for(let j=0;j<2;j++){
+      const points=[[0,h]];
+      for(let i=0;i<=20;i++)points.push([i*36,114+j*27-r()*45+17*Math.sin(i*.8)]);
+      path(c,[...points,[w,h]],j?p.dark+'cc':p.dark+'77');
+    }
+    c.fillStyle=gradient(c,0,142,0,h,[[0,p.water],[1,p.dark]]);c.fillRect(0,142,w,98);
+    for(let i=0;i<60;i++)oval(c,r()*w,143+r()*32,r()*23,.45,p.light+'66');
+    for(const [x,y,s] of [[92,159,.55],[651,151,.8],[581,147,.39]])Landscape.landmark(c,p,{x,y,s,key:x});
+    oval(c,360,243,430,89,p.light);
+    oval(c,360,245,434,88,gradient(c,0,154,0,h,[[0,p.color],[.5,p.ground[2]],[1,p.ground[0]]]));
+    for(let i=0;i<105;i++)oval(c,r()*w,181+r()*61,1+r()*7,.5+r()*1.6,i%2?p.light+'55':p.dark+'77');
+    for(const [x,y,s] of [[16,203,1.45],[691,195,1.25],[92,212,.48],[601,213,.54]])Landscape.landmark(c,p,{x,y,s,key:x});
+    const n=p.species.length;
+    p.species.forEach((id,i)=>{
+      const x=360+(i-(n-1)/2)*(n===3?146:190),y=n===3&&i===1?190:178;
+      glow(c,x,y-32,95,p.light+'77');
+      oval(c,x,y+14,61,10,'#1022354d');oval(c,x,y+12,53,7,p.accent+'66');
+      c.save();c.translate(x,y);
+      if(met.includes(id))creature(c,id,.24+i*.65,n===3?1.75:2);
+      else{
+        oval(c,0,-33,39,39,'#102639be');ring(c,0,-33,39,p.light,1.6);
+        path(c,[[0,-53],[5,-38],[17,-33],[5,-28],[0,-13],[-5,-28],[-17,-33],[-5,-38]],p.light);
+      }
+      c.restore();
+    });
+    for(let i=0;i<44;i++){
+      const x=r()*w,y=115+r()*125;
+      if(y<210&&x>136&&x<584)continue;
+      glow(c,x,y,10,p.accent+'9f');oval(c,x,y,1.6,1.6,'#fffce1');
+    }
+    c.restore();
+  }
+  function roofExhibit(c,p,time){
+    c.save();
+    const beam=gradient(c,0,-150,0,-54,[[0,p.light+'00'],[.65,p.color+'67'],[1,p.accent+'ce']]);
+    path(c,[[-12,-55],[-68,-148],[68,-148],[12,-55]],beam);
+    oval(c,0,-53,21,6,'#153341');oval(c,0,-55,17,3,p.light);
+    glow(c,0,-86,69,p.color+'61');
+    const y=-88+Math.sin(time*1.8)*3;
+    oval(c,0,y+6,57,8,p.light+'77');oval(c,0,y+6,54,6,p.dark+'e0');
+    const n=p.species.length;
+    p.species.forEach((id,i)=>{
+      c.save();c.translate((i-(n-1)/2)*(n===3?36:48),y+Math.sin(i+time*2)*3);
+      creature(c,id,time+i,n===3?.58:.76);c.restore();
+    });
+    for(let i=0;i<7;i++){
+      const x=(i%2?1:-1)*(40+13*Math.cos(i+time)),z=-60-(time*14+i*19)%81;
+      path(c,[[x,z-3],[x+1.5,z],[x,z+3],[x-1.5,z]],p.accent);
+    }
+    c.restore();
+  }
+  function building(c,b,time=0){
     const definition=BUILDINGS[b.type];oval(c,0,14,definition.radius||50,16,'#09283142');
     if(b.type==='habitat'){
       box(c,-50,-30,100,58,9,'#d8e3cb','#70928b');box(c,-57,-52,114,34,8,'#739d91','#365967');line(c,-46,-44,45,-44,'#a3c7aa',3);
       box(c,-37,-12,24,22,4,b.lit===false?'#315169':'#edce88','#6b8a7e');line(c,-25,-12,-25,10,'#9f9c70',2);box(c,18,-9,21,36,4,'#315161');box(c,14,27,31,7,3,'#a0bb9d');
-      line(c,27,-52,27,-70,'#799b90',3);oval(c,27,-72,4,4,'#d5f1ae');
+      const theme=b.exhibit&&PLANETS.find(p=>p.id===b.exhibit);
+      if(theme)roofExhibit(c,theme,time);
+      else{line(c,27,-52,27,-70,'#799b90',3);oval(c,27,-72,4,4,'#d5f1ae');}
     }else if(b.type==='solar'){
       line(c,-23,-2,-23,27,'#80938d',7);line(c,24,-2,24,27,'#80938d',7);box(c,-52,-45,104,50,4,'#2c5879','#9bbfbc');for(let x=-44;x<50;x+=23)line(c,x,-39,x,0,'#5685a0',1.5);for(let y=-29;y<0;y+=14)line(c,-49,y,49,y,'#5685a0',1.5);box(c,-16,16,32,17,4,'#d3dbc4');
     }else if(b.type==='workbench'){
@@ -467,7 +532,7 @@
         if(nearest?.entity?.id===a.id&&a.id){ring(c,0,2,a.kind==='building'?66:35,p.accent+'bb',1.5);}
         if(a.kind==='ship'){if(!g.flight)ship(c,this.time,false,false);else{const h=Motion.flightPose(g.flight.kind,g.flight.motion||Motion.DEFAULTS[g.flight.kind],g.flight.age/g.flight.duration).rise;oval(c,0,28,72-h*30,22-h*9,'#05182455');}}
         if(a.kind==='node')resource(c,a,this.time);
-        if(a.kind==='building')building(c,a,this.time);
+        if(a.kind==='building')building(c,a,this.immersive&&this.intensity>0?this.time:0);
         if(a.kind==='probe'){if(g.probeCinematic)c.scale(1.65,1.65);drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0);}
         if(a.kind==='creature')creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species));
         if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool]);
@@ -547,6 +612,6 @@
   }
   function drawPreview(canvas){const g=new Game();g.state.player={x:70,y:115,angle:0};g.world().buildings.push({type:'habitat',x:220,y:0,level:1},{type:'solar',x:270,y:120});const friend=g.world().creatures[0];friend.x=130;friend.y=150;g.state.met.push(friend.species);const r=new Renderer(canvas,null,g);r.zoom=.9;r.camera={x:80,y:60};r.time=1.2;r.draw(0);return r;}
   root.OrbitRenderer={Renderer,drawPlanet,creature,drawPreview};
-  root.Orbit2D={Renderer,starDrone,starRelic,toolPreview,drawProbe,ship,animatedShip,astronaut,building,resource,drawPreview};
+  root.Orbit2D={Renderer,exhibitScene,starDrone,starRelic,toolPreview,drawProbe,ship,animatedShip,astronaut,building,resource,drawPreview};
   if(typeof module!=='undefined')module.exports=root.Orbit2D;
 })(typeof globalThis!=='undefined'?globalThis:this);

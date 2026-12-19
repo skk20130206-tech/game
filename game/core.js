@@ -119,6 +119,14 @@
       sparks:stage==='malfunction'&&t>.25&&t<.7,online:stage==='complete'||stage==='available'||stage==='malfunction'&&t<.3,
       phase:stage==='repairing'?(t<.35?'배선 연결 · 외장 수리':t<.75?'안테나 복원 · 전력 주입':'신호 수신 · 좌표 해독'):t<.23?'탐사기 가동 · 신호 탐색':t<.43?'미확인 신호 · 전력 과부하':t<.68?'회로 파손 · 안테나 붕괴':'탐사기 정지 · 복구 필요'};
   }
+  // Exhibits are derived from existing expedition discoveries, never a second
+  // unlock ledger. Old expeditions can display every family already greeted.
+  function exhibitStatus(state,id){
+    const planet=PLANETS.find(p=>p.id===id);
+    if(!planet||state.training)return null;
+    const count=planet.species.filter(key=>state.met.includes(key)).length;
+    return {planet,count,ready:state.visited.includes(id)&&count===planet.species.length};
+  }
   class Game{
     constructor(saved,motion){
       this.motion=Motion.normalize(motion);
@@ -148,7 +156,7 @@
         const motion=Motion.normalizeGroup(input.flight.kind,input.flight.motion||{duration:input.flight.duration});
         s.flight={kind:input.flight.kind,planet:s.planet,age:clamp(input.flight.age,0,motion.duration),duration:motion.duration,motion};
       }
-      for(const key of ['discovered','met'])s[key]=[...new Set((Array.isArray(input[key])?input[key]:[]).filter(id=>SPECIES[id]))];
+      for(const key of ['discovered','met'])s[key]=[...new Set((Array.isArray(input[key])?input[key]:[]).filter(id=>typeof id==='string'&&Object.hasOwn(SPECIES,id)))];
       s.visited=[...new Set((Array.isArray(input.visited)?input.visited:[]).filter(id=>PLANETS.some(p=>p.id===id)))];if(!s.visited.includes(s.planet)&&s.flight?.kind!=='land')s.visited.push(s.planet);
       s.stats.mined=clamp(Number(input.stats?.mined)||0,0,1e9);s.stats.travel=clamp(Number(input.stats?.travel)||0,0,1e9);
       for(const r of Object.keys(s.inventory))s.stats.collected[r]=clamp(Number(input.stats?.collected?.[r])||0,0,1e9);
@@ -167,7 +175,11 @@
         const old=input.worlds[p.id];if(!old)continue;
         const w=this.makeWorld(p,s.training);
         if(Array.isArray(old.nodes))for(const n of w.nodes){const prior=old.nodes.find(v=>v.id===n.id);if(prior){n.hp=clamp(Number(prior.hp)||0,0,n.maxHp);n.respawnAt=clamp(Number(prior.respawnAt)||0,0,s.time+180);}}
-        if(Array.isArray(old.buildings))w.buildings=old.buildings.slice(0,80).filter(b=>BUILDINGS[b.type]&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&Math.abs(b.x)<WORLD_LIMIT&&Math.abs(b.y)<WORLD_LIMIT).map((b,i)=>({id:'building-'+i,type:b.type,x:b.x,y:b.y,level:b.level===2?2:1,lit:b.lit!==false}));
+        if(Array.isArray(old.buildings))w.buildings=old.buildings.slice(0,80).filter(b=>b&&typeof b.type==='string'&&Object.hasOwn(BUILDINGS,b.type)&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&Math.abs(b.x)<WORLD_LIMIT&&Math.abs(b.y)<WORLD_LIMIT).map((b,i)=>{
+          const building={id:'building-'+i,type:b.type,x:b.x,y:b.y,level:b.level===2?2:1,lit:b.lit!==false};
+          if(b.type==='habitat'&&exhibitStatus(s,b.exhibit)?.ready)building.exhibit=b.exhibit;
+          return building;
+        });
         s.worlds[p.id]=w;s.stats.buildings+=w.buildings.length;
       }
       const legacyXp=s.stats.mined*XP_REWARDS.mine+s.stats.buildings*XP_REWARDS.build+s.discovered.length*XP_REWARDS.discover+s.met.length*XP_REWARDS.befriend+s.relics.length*XP_REWARDS.relic+Math.max(0,s.visited.length-1)*XP_REWARDS.planet+(s.probeQuest.stage==='complete'?XP_REWARDS.probe:0);
@@ -543,11 +555,22 @@
       }else return{ok:false,reason:'알 수 없는 교류예요.'};
       this.emit('save');return{ok:true,bond:s.friendship[c.species]||0,companion:s.companion};
     }
-    useBuilding(id,action){
+    useBuilding(id,action,theme){
       if(this.paused||this.travel||this.flight||this.probeCinematic||this.state.mode!=='surface')return{ok:false,reason:'탐험 중에 사용할 수 있어요.'};
       const s=this.state,b=this.world().buildings.find(v=>v.id===id);
       if(!b||dist(b,s.player)>180)return{ok:false,reason:'건물 가까이로 이동하세요.'};
-      if(action==='upgrade'){
+      if(action==='exhibit'){
+        if(s.training||b.type!=='habitat'||this.selectedBuild||this.beam)return{ok:false,reason:'탐험 중 집에서 전시를 선택해 주세요.'};
+        const status=exhibitStatus(s,theme);
+        if(theme!==null&&!status?.ready)return{ok:false,reason:'행성의 모든 친구에게 먼저 인사해 주세요.'};
+        if((b.exhibit??null)===theme)return{ok:false,reason:'이미 선택한 전시예요.'};
+        if(theme===null)delete b.exhibit;
+        else{
+          b.exhibit=theme;
+          this.emit('effect',{kind:'friend',x:b.x,y:b.y-65,color:status.planet.accent});
+        }
+        this.emit('message',{text:status?status.planet.name+'의 친구들이 지붕 위에 나타났어요.':'생태 전시를 껐어요.'});
+      }else if(action==='upgrade'){
         if(b.type==='workbench')return{ok:false,reason:'제작대 업그레이드는 아직 준비 중이에요.'};
         if(b.level===2)return{ok:false,reason:'이미 업그레이드한 건물이에요.'};
         if(s.inventory.iron<6||s.inventory.crystal<4)return{ok:false,reason:'철광석 6개와 수정 4개가 필요해요.'};
@@ -669,7 +692,7 @@
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
     nearbyState(){return{signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);

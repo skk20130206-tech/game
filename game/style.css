@@ -336,3 +336,29 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .game-area .toast-stack{bottom:calc(var(--floor) + 60px);max-width:36%;text-align:center}
   .game-area .toast-stack .toast{font-size:11px;padding:5px 8px}
 }
+
+/* Save errors remain visible inside the active dialog, including on phones. */
+#modal #import-save{display:block;width:100%;min-height:44px;margin:10px 0 0;border:1px solid #7bcccc59;border-radius:10px;color:#b2ebef;font-size:13px}
+.save-error:not(:empty){margin-top:12px;color:#ffb499;font-size:13px;line-height:1.6}
+
+/* Planet exhibits · all controls remain usable from the compact menu. */
+.eco-link{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:center;text-align:left;min-height:48px;width:100%;border:1px solid #88dbc75c;color:#bffaea;border-radius:13px;padding:14px;margin:12px 0 17px;background:linear-gradient(110deg,#214e4e,#192b3b);font-size:14px}
+.eco-link span{color:#dbe9e6;font-size:13px}
+#modal[data-panel=exhibit]{width:min(654px,calc(100vw - 18px));max-height:calc(100dvh - 20px);background:linear-gradient(153deg,#193639,#10202c);border-color:#83c8c440}
+#modal[data-panel=exhibit] .modal-heading{padding:0 0 14px;margin-bottom:14px}
+.eco-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.eco-tabs button{font-weight:700;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:#101f28;color:#dce4e2;font-size:14px;min-height:48px}
+.eco-tabs button[aria-pressed=true]{border-color:var(--tint);color:var(--tint);background:#ffffff0d}
+.eco-tabs small{display:block;color:var(--tint);font-size:11px;margin-top:4px}
+#eco-landscape{display:block;width:100%;height:auto;touch-action:pan-y;border-radius:13px;margin:14px 0 16px}
+.eco-copy{font-size:14px;line-height:1.6;word-break:keep-all;color:#c6d3d7}
+.eco-copy strong{font-size:17px;color:#fffef7}
+.eco-copy p:first-of-type{color:#bcf5ce;margin:4px 0 7px}
+#eco-go,#eco-back{margin:0;padding:10px 7px;word-break:keep-all}
+@media(max-width:500px),(max-height:490px){
+  #modal[data-panel=exhibit]{padding:15px 12px}
+  .eco-tabs{gap:3px}
+  .eco-tabs button{font-size:clamp(11px,3vw,13px)}
+  .eco-copy,#eco-go,#eco-back{font-size:13px}
+  #eco-landscape{margin:11px 0}
+}

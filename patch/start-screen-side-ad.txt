@@ -29,6 +29,7 @@
  let saved=null;try{const value=JSON.parse(localStorage.getItem('orbit-frontier-save-v1')||'null');if(value&&typeof value==='object'&&value.player&&value.worlds)saved=value;}catch(e){}
  if(saved){start.textContent='내 우주로 돌아가기 ↗';const planet=window.OrbitCore?.PLANETS.find(p=>p.id===saved.planet);saveText.textContent=(saved.mode==='space'?'우주 비행 중':planet?.name||'지난 탐험')+' · 저장된 탐험에서 이어집니다';}
  if(window.OrbitEntry?.training){start.textContent=window.OrbitEntry.resuming?'튜토리얼 이어하기 ↗':'튜토리얼부터 시작하기 ↗';saveText.textContent='7단계를 직접 플레이하면 본게임이 열립니다 · 훈련 중간에도 자동 저장';}
+ if(window.OrbitEntry?.protectedSave){start.textContent='저장 기록 확인하기 ↗';saveText.textContent='원래 기록을 보호하고 있어요. 원본을 보관하거나 다른 파일을 불러올 수 있어요.';}
  window.OrbitRenderer?.drawPreview(document.getElementById('orbit-start-preview'));
  window.dispatchEvent(new Event('blur'));
  guide.addEventListener('click',()=>{manual.hidden=!manual.hidden;guide.setAttribute('aria-expanded',String(!manual.hidden));guide.textContent=manual.hidden?'조작법 보기':'조작법 접기';if(!manual.hidden)manual.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest'});});

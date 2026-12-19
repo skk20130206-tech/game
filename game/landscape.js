@@ -211,6 +211,7 @@
       return null;
     }
     class Landscape{
+      static landmark(c,p,item){landmark(c,p,item);}
       constructor(){this.tiles=new Map();this.items=[];}
       prepare(p,w){
         if(this.world===w)return;
