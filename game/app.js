@@ -266,7 +266,8 @@
   }
   function closeModal(force=false){if(motionEditor?.dirty&&force!==true){motionEditor.requestClose();return;}stopSignal();if(modal.open)modal.close();game.paused=startOpen||document.hidden;clearInput();$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');if(!startOpen)$('world').focus({preventScroll:true});}
   // The close event may arrive after a purchase has already opened its result.
-  modal.addEventListener('close',()=>{if(modal.open)return;stopSignal();if(motionEditor){motionEditor.destroy();motionEditor=null;}modal.classList.remove('motion-modal');game.paused=startOpen||document.hidden;clearInput();$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');});
+  // closeModal already cleared the old input. A fresh key or touch may now be held.
+  modal.addEventListener('close',()=>{if(modal.open)return;stopSignal();if(motionEditor){motionEditor.destroy();motionEditor=null;}modal.classList.remove('motion-modal');game.paused=startOpen||document.hidden;$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');});
   const resourceSymbols={iron:'◆',crystal:'♦',biomass:'❋'};
   const resourceDetails={iron:'곡괭이로 채굴 · 건축과 우주선 강화',crystal:'칼로 채굴 · 설비와 항법 장치',biomass:'베르단트 전용 · 도끼로 채집'};
   function progressionHero(){
