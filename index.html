@@ -990,7 +990,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const w=this.world(),s=this.state;
       const target=[...w.nodes.filter(n=>n.hp>0),...w.buildings,...w.creatures,...w.relics,...this.questEntities()].find(t=>t.id===id);
       if(!target||!id)return false;
-      this.miningTarget=w.nodes.includes(target)?target:null;
+      this.miningTarget=null;
       this.pendingInteraction=id;
       this.moveTarget={x:target.x,y:target.y,via:surfaceRoute(w,s.player,target,93)};
       return true;
@@ -1085,6 +1085,12 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(added.length){this.emit('message',{text:'탐사 도구 획득! 곡괭이 · 도끼 · 칼 — 1 / 2 / 3으로 교체하세요.'});this.emit('save');}
       return{ok:true,tools:[...this.state.tools],added};
     }
+    // Academy guidance also sets pendingInteraction directly, before the first hit.
+    gatherFocus(){
+      if(!this.pendingInteraction)return this.miningTarget;
+      if(this.state.mode!=='surface')return null;
+      return this.world().nodes.find(n=>n.id===this.pendingInteraction&&n.hp>0);
+    }
     nearest(range){
       if(this.flight||this.probeCinematic)return null;
       if(this.state.mode==='space'){
@@ -1092,7 +1098,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       const p=this.state.player,w=this.world(),items=[];
       // The ring, interaction prompt and next swing must all refer to the chosen node.
-      const focus=this.miningTarget;
+      const focus=this.gatherFocus();
       if(focus?.hp>0&&!this.selectedBuild&&w.nodes.includes(focus)){
         const d=dist(p,focus);
         if(d<Math.min(range??160,160))return {kind:'node',entity:focus,d};
@@ -1180,7 +1186,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     interact(targetId){
       if(this.paused||this.travel||this.flight||this.probeCinematic||this.cooldown>0)return{ok:false,reason:'잠시 기다려주세요.'};
       if(this.selectedBuild)return this.build(this.selectedBuild,this.state.player.x+Math.cos(this.state.player.angle)*105,this.state.player.y+Math.sin(this.state.player.angle)*105);
-      if(!targetId&&this.pendingInteraction&&this.pendingInteraction===this.miningTarget?.id)return{ok:false,reason:'채집 지점으로 이동 중입니다.'};
+      if(!targetId&&this.pendingInteraction&&this.gatherFocus())return{ok:false,reason:'채집 지점으로 이동 중입니다.'};
       let n=this.nearest();
       if(['lumi-field','lumi-probe'].includes(targetId)){const entity=this.questEntities().find(e=>e.id===targetId);if(!entity||dist(entity,this.state.player)>=160)return{ok:false,reason:'대상 가까이로 이동하세요.'};n={kind:targetId==='lumi-field'?'npc':'probe',entity};}
       if(targetId==='training-instructor'){

@@ -142,3 +142,18 @@ test('goal navigation reaches Lumi and then the ore without sticking on the ship
  const ore=g.world().nodes.find(n=>n.type==='iron');g.pendingInteraction=ore.id;g.moveTarget={x:ore.x,y:ore.y};
  for(let i=0;i<600;i++){g.tick(1/60);t.tick(g);drain(g,t);}assert.ok(ore.hp<ore.maxHp);assert.equal(g.pendingInteraction,null);
 });
+
+test('holding interact on the way out of the academy reception does not reopen Lumi',()=>{
+  const session=new TrainingSession(null,null),g=new Game(session.state),t=session.tutorial;
+  const npc=g.trainingNpc();
+  Object.assign(g.state.player,{x:npc.x-100,y:npc.y});
+  t.sync(g);g.interact(npc.id);drain(g,t);
+  assert.equal(t.step,1);
+  const info=t.guide(g);
+  g.pendingInteraction=info.targetId;g.moveTarget=info.target;
+  assert.equal(g.interact().ok,false);
+  assert.ok(!g.events.some(e=>e.type==='instructor'));
+  for(let i=0;i<600;i++){g.tick(1/60,{interact:true});t.tick(g);drain(g,t);}
+  assert.equal(g.state.stats.mined,1);
+  assert.equal(t.step,2);
+});
