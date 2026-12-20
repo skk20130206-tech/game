@@ -251,6 +251,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .app-shell{--edge:max(10px,env(safe-area-inset-left));--edge-r:max(10px,env(safe-area-inset-right));--floor:max(10px,env(safe-area-inset-bottom));--stick:clamp(100px,29vw,136px);--dock:clamp(170px,50vw,220px);background:#0d202c}
   .app-shell>.topbar,.app-shell>.statusbar,.app-shell>.player-bar,.game-area .camera-controls,.game-area .field-status,.game-area .expedition-state,.game-area .keyboard-hint,.game-area .radar-panel{display:none}
   .pocket-nav{display:flex;align-items:center;gap:6px;flex-shrink:0;padding:env(safe-area-inset-top) var(--edge-r) 0 var(--edge);background:linear-gradient(100deg,#102331,#1b3741);border-bottom:1px solid #98dae324}
+  .pocket-nav #pocket-file{flex:1;min-width:0;padding:0 2px;color:#ffe09a;background:#4a3d28;border-radius:9px}
   .pocket-nav strong{flex:1;color:#d1fa94;font-size:15px;letter-spacing:.3px}
   .pocket-nav button{font-size:13px;min-width:57px;height:44px;padding:0 9px;font-weight:700;color:#e6f5f2}
   .pocket-nav button span{color:#9be5e6;margin-right:3px}
