@@ -433,3 +433,35 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 #garden-go,#garden-back{padding:11px 6px;margin:0;word-break:keep-all}
 @media(max-width:480px){#garden-go,#garden-back{font-size:13px}}
 #garden-orbit{min-height:40px;width:100%;margin:0;padding:8px;border-radius:10px;background:#3b3453;color:#ffe2a1;font-size:13px}
+
+/* Solara's three-piece solar-glass blueprint */
+.solar-offer,.solar-sites button,.solar-sites summary{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;padding:11px 14px;text-align:left;color:#ffe8ae;font-size:14px;line-height:1.55;word-break:keep-all;cursor:pointer;touch-action:manipulation}
+.solar-offer,.solar-sites button{background:linear-gradient(112deg,#483528,#2a2d34 86%);border:1px solid #c59853a6;border-radius:12px}
+.solar-offer{margin:14px 0}
+.solar-offer span,.solar-sites button span{color:#ffd486;font-size:13px}
+.solar-offer:hover,.solar-sites button:hover{border-color:#ffdc91;background:#483827}
+.solar-plan{word-break:keep-all}
+.solar-head{display:flex;align-items:center;gap:14px;background:radial-gradient(circle at 12% 50%,#614633,#232538 62%);border-radius:16px;padding:10px 16px}
+.solar-head canvas{display:block;width:clamp(70px,21vw,108px);height:auto;flex:none}
+.solar-head strong{color:#ffe2a0;font-size:18px}
+.solar-head p,.solar-sites p{font-size:14px;line-height:1.6;margin:6px 0 0;color:#e1e6ea}
+.solar-sites{display:grid;gap:7px;margin:15px 0}
+.solar-sites details{background:#85e8da0d;border-radius:12px}
+.solar-sites summary{color:#a3e8db}
+.solar-sites summary::after{content:'기록 보기 ＋';font-size:12px}
+.solar-sites details[open] summary::after{content:'접기 −'}
+.solar-sites p{padding:0 14px 14px;margin:0}
+.solar-plan .upgrade-rule{font-size:14px;line-height:1.6;margin:12px 0}
+#solar-action,#solar-standard{width:100%;min-height:46px;margin:0;touch-action:manipulation}
+#solar-action{background:#ffdc8e;color:#392615}
+@media(max-width:500px),(max-height:510px){
+  #modal[data-panel=solar]{max-height:calc(100dvh - 16px);padding:15px}
+  #modal[data-panel=solar] .modal-heading{margin-bottom:12px;padding-bottom:10px}
+  .solar-head{gap:9px;padding:10px}
+  .solar-head strong{font-size:16px}
+  .solar-head p,.solar-sites p,.solar-plan .upgrade-rule{font-size:13px}
+  .solar-sites button,.solar-sites summary{padding:9px 11px;font-size:13px}
+  .solar-sites button span{font-size:12px}
+  .solar-plan .upgrade-costs>div{flex-direction:column;font-size:13px}
+  .solar-sites{margin:10px 0;gap:5px}
+}

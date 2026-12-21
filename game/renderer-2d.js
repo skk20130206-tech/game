@@ -59,6 +59,33 @@
     }
     c.restore();
   }
+  // Three pieces of one solar-glass tile. Each face in the blueprint belongs to a specific site.
+  function solarGlass(c,lit){
+    c.save();
+    glow(c,0,0,60,'#ff9e384d');
+    ring(c,0,0,46,'#f6c47b70',1.4);
+    for(let i=0;i<24;i++){
+      c.rotate(TAU/24);
+      line(c,0,-48,0,i%4?-51:-56,i%4?'#fadba470':'#fff2ce',i%4?1:2);
+    }
+    const tones=[['#fffbd3','#ffbc4c'],['#ffcc63','#da5729'],['#ffe596','#ec8533']];
+    for(let i=0;i<3;i++){
+      const edge=lit[i]?'#ffeda9':'#9db8be';
+      const face=lit[i]?gradient(c,0,-40,0,-2,[[0,tones[i][0]],[1,tones[i][1]]]):'#233d4e';
+      c.lineWidth=1.5;
+      path(c,[[0,-40],[33,-21],[0,-2],[-33,-21]],face,edge);
+      if(lit[i]){
+        path(c,[[0,-38],[29,-21],[0,-25],[-29,-21]],'#ffffff69');
+        line(c,-23,-21,0,-9,'#fff3bd',1.2);
+      }
+      c.rotate(TAU/3);
+    }
+    if(lit.every(Boolean)){
+      glow(c,0,0,17,'#fff5cbcc');
+      path(c,[[0,-13],[3,-3],[13,0],[3,3],[0,13],[-3,3],[-13,0],[-3,-3]],'#ffffeb');
+    }
+    c.restore();
+  }
   function starRelic(c,p,t,active,done){
     const light=done?'#cbff9b':active?'#acffff':p.light;
     oval(c,5,9,40,13,'#081b3459');
@@ -79,6 +106,10 @@
     }
     box(c,-25,-10,50,16,5,'#243954','#677c94');line(c,-18,-6,18,-6,light,2.5);
     c.translate(0,-43+Math.sin(t*2.2)*4);
+    if(p.id==='solara'&&!active&&!done){
+      c.save();c.scale(.66,.66);solarGlass(c,[true,true,true]);c.restore();
+      return;
+    }
     path(c,[[0,-26],[15,0],[0,24],[-15,0]],'#315675',light);
     path(c,[[0,-24],[14,0],[1,-4],[-14,0]],light);
     path(c,[[0,-4],[0,24],[-14,0]],p.color);
@@ -732,6 +763,6 @@
   }
   function drawPreview(canvas){const g=new Game();g.state.player={x:70,y:115,angle:0};g.world().buildings.push({type:'habitat',x:220,y:0,level:1},{type:'solar',x:270,y:120});const friend=g.world().creatures[0];friend.x=130;friend.y=150;g.state.met.push(friend.species);const r=new Renderer(canvas,null,g);r.zoom=.9;r.camera={x:80,y:60};r.time=1.2;r.draw(0);return r;}
   root.OrbitRenderer={Renderer,drawPlanet,creature,drawPreview};
-  root.Orbit2D={Renderer,roofBounds,exhibitScene,starDrone,starRelic,toolPreview,drawProbe,ship,animatedShip,astronaut,building,resource,drawPreview};
+  root.Orbit2D={Renderer,roofBounds,exhibitScene,starDrone,starRelic,solarGlass,toolPreview,drawProbe,ship,animatedShip,astronaut,building,resource,drawPreview};
   if(typeof module!=='undefined')module.exports=root.Orbit2D;
 })(typeof globalThis!=='undefined'?globalThis:this);

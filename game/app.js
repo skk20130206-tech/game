@@ -412,8 +412,7 @@
         <span>${spec.name}</span><small>${partValue(key,stats)}</small>
         <span class="part-meter" aria-label="${n}단계">${[1,2,3].map(i=>`<i class="${i<=n?'lit':''}"></i>`).join('')}</span></button>`;
     }).join('');
-    const materials=Object.entries(cost||{}).map(([k,n])=>
-      `<div class="${s.inventory[k]>=n?'ready':'missing'}"><span>${resourceSymbols[k]} ${RESOURCE_NAMES[k]}</span><strong>${s.inventory[k]} / ${n}</strong></div>`).join('');
+    const materials=upgradeMaterials(cost||{});
     const actions=installed||status.max?
       `<p role="status" class="part-result">${notice||status.reason}</p>
         <button id="part-done" class="primary-button">${status.max?'탐험으로 돌아가기':'다음 단계 보기'}</button>`:
@@ -454,17 +453,95 @@
       showParts(id,result.ok?'✓ '+part.name+' '+result.rank+'단계 장착 · '+partValue(id,stats)+' → '+partValue(id,game.shipInfo()):result.reason,result.ok);
     };
   }
+  function solarOffer(){
+    const plan=game.solarBlueprint();
+    if(!plan)return '';
+    return `<button id="solar-open" class="solar-offer"><strong>태양유리 외피 · ${plan.ready?'도면 완성':'유적 '+plan.count+'/3'}</strong>
+      <span>솔라라에서 식물 없이 MK II 만들기 →</span></button>`;
+  }
+  function startGather(node){
+    const tool=RESOURCE_TOOLS[node.type];
+    renderer.pan={x:0,y:0};
+    if(game.state.equippedTool!==tool&&!game.equipTool(tool).ok)return;
+    if(!game.approach(node.id))toast('이동할 수 없어요. 채집 지점을 다시 확인해 주세요.',true);
+  }
+  function showSolarGlass(){
+    const status=game.shipUpgradeStatus('solar'),{plan,next}=status;
+    if(!plan)return;
+    const s=game.state,cost=next.cost;
+    const sites=plan.sites.map(r=>r.found?
+      `<details><summary>✓ ${r.name}</summary><p>${r.record}</p></details>`:
+      `<button data-survey="${r.id}"><strong>${r.name}</strong><span>${Math.round(dist(s.player,r))}m · 조사하러 가기 →</span></button>`).join('');
+    const node=plan.ready&&game.missingDeposit(cost);
+    const needsKit=Object.keys(cost).some(k=>s.inventory[k]<cost[k]&&!s.tools.includes(RESOURCE_TOOLS[k]));
+    let hint='조사하러 갈 유적을 고르세요. 처음 조사한 곳마다 철광석 4개와 수정 5개를 얻어요.',action='',run;
+    if(plan.ready){
+      hint=status.reason;
+      if(status.ok){
+        hint='철광석 '+cost.iron+'개와 수정 '+cost.crystal+'개를 사용해 닉스 항로를 엽니다. 식물은 그대로 남아요.';
+        action='태양유리로 MK II 강화하기';
+        run=()=>{
+          const result=game.upgradeShip(status.tier,'solar');
+          if(result.ok)showSignals({solarBuilt:true});
+          else toast(result.reason,true);
+        };
+      }else if(node){
+        hint='자동으로 한 번 친 뒤 E나 채집 버튼을 길게 누르세요. 닉스 항로나 우주선 강화에서 도면을 다시 열 수 있어요.';
+        action=TOOLS[RESOURCE_TOOLS[node.type]].name+' 장착 · '+RESOURCE_NAMES[node.type]+' 찾기';
+        run=()=>startGather(node);
+      }else if(status.needsShip){
+        action='우주선으로 돌아가기';
+        hint='도착하면 우주선 강화에서 태양유리 외피를 다시 선택하세요.';
+        run=()=>{game.returnToShip();renderer.pan={x:0,y:0};};
+      }else if(needsKit){
+        action='우주선에서 탐사 도구 받기';
+        run=()=>game.collectStarterTools();
+      }else if(status.missing.length)hint+=' · 스캐너 범위 밖을 탐색해 보세요.';
+    }
+    showModal('태양유리 외피','솔라라 · MK II 선택 제작법',`
+      <div class="solar-plan">
+        <div class="solar-head"><canvas id="solar-tile" width="240" height="240" aria-hidden="true"></canvas>
+          <div><strong>${plan.ready?'도면 완성':'도면 복원 · '+plan.count+' / 3'}</strong>
+          <p>솔라라 유적 세 곳의 기록을 모으면 이곳에서 식물 대신 수정을 더 써서 선체를 강화할 수 있어요.</p></div></div>
+        <div class="solar-sites">${sites}</div>
+        <div class="craft-label">MK II · Lv.${next.level} <span>보유 / 필요</span></div>
+        <div class="upgrade-costs">${upgradeMaterials(cost)}</div>
+        <p class="upgrade-rule">${hint}</p>
+        ${action?`<button class="primary-button" id="solar-action">${action}</button>`:''}
+        <button class="subtle-button" id="solar-standard">기본 강화 보기</button>
+      </div>`);
+    modal.dataset.panel='solar';
+    const c=$('solar-tile').getContext('2d');
+    c.translate(120,120);c.scale(2,2);window.Orbit2D.solarGlass(c,plan.sites.map(r=>r.found));
+    modal.querySelectorAll('[data-survey]').forEach(b=>b.onclick=()=>{
+      const site=plan.sites.find(r=>r.id===b.dataset.survey);
+      closeModal();renderer.pan={x:0,y:0};
+      if(game.approach(site.id))game.waypoint={x:site.x,y:site.y,label:site.name};
+      else toast('유적에 접근할 수 없어요. 잠시 후 다시 시도하세요.',true);
+    });
+    if(run)$('solar-action').onclick=()=>{closeModal();run();processEvents();hud(true);};
+    $('solar-standard').onclick=()=>showShipUpgrade();
+  }
+  function upgradeMaterials(cost){
+    return Object.entries(cost).map(([k,n])=>
+      `<div class="${game.state.inventory[k]>=n?'ready':'missing'}"><span>${resourceSymbols[k]} ${RESOURCE_NAMES[k]}</span><strong>${game.state.inventory[k]} / ${n}</strong></div>`).join('');
+  }
   function showShipUpgrade(notice=''){
     if(startOpen||game.flight||game.travel||game.probeCinematic)return;
     if(buildOpen)toggleBuild(false);
     const s=game.state,current=game.shipInfo(),status=game.shipUpgradeStatus(),next=status.next&&game.shipInfo(status.tier),level=game.levelInfo().level;
+    const alternative=solarOffer();
+    const plantHint=next&&!session.active&&s.inventory.biomass<next.cost.biomass&&s.planet!=='verdant'?
+      ' 기본 강화에 쓸 식물은 베르단트에서만 채집할 수 있어요.':'';
     showModal('우주선 강화','SHIPYARD / UPGRADE',(session.active?'':dockTabs(false))+
       '<div class="ship-overview"><div class="ship-blueprint"><canvas id="upgrade-ship-preview" width="320" height="230" aria-label="현재 우주선 '+current.name+'"></canvas><span>'+current.name+' / '+current.title+'</span></div><div class="ship-overview-copy"><span class="eyebrow">YOUR NEXT FRONTIER</span><h3>'+current.name+' <small>'+current.title+'</small></h3><p>자원을 모으고 우주선을 강화해 더 먼 행성으로 떠나세요.</p><dl><div><dt>탐험가</dt><dd>Lv.'+level+'</dd></div><div><dt>비행 속도</dt><dd>'+current.speed+'배</dd></div><div><dt>워프 연료</dt><dd>'+current.warpCost+'</dd></div></dl></div></div>'+
       (notice?'<p class="upgrade-notice" role="status">'+notice+'</p>':'')+
-      (next?'<section class="next-upgrade"><div class="inventory-section-title"><h3>다음 강화 · '+next.name+'</h3><span>필요 레벨 '+next.level+'</span></div><div class="upgrade-benefits"><div><span>비행 속도</span><strong>'+current.speed+' → '+next.speed+'배</strong></div><div><span>워프 연료</span><strong>'+current.warpCost+' → '+next.warpCost+'</strong></div><div><span>새 항로</span><strong>'+planetName(next.planet)+'</strong></div></div><div class="upgrade-costs">'+Object.entries(next.cost).map(([id,n])=>'<div class="'+(s.inventory[id]>=n?'ready':'missing')+'"><span>'+resourceSymbols[id]+' '+RESOURCE_NAMES[id]+'</span><strong>'+s.inventory[id]+' / '+n+'</strong></div>').join('')+'</div><p class="upgrade-rule">'+(status.ok?'강화를 실행하면 표시된 재료를 사용합니다.':status.reason)+'</p><button id="ship-upgrade-confirm" class="primary-button" '+(!status.ok?'disabled':'')+'>'+next.name+'로 강화하기</button>'+(status.needsShip?'<button id="upgrade-go-ship" class="subtle-button">우주선으로 이동 →</button>':'')+'</section>':'<p class="upgrade-notice">최고 단계 강화 완료 · 모든 행성 항로가 열렸어요.</p>')+
+      alternative+
+      (next?'<section class="next-upgrade"><div class="inventory-section-title"><h3>다음 강화 · '+next.name+'</h3><span>필요 레벨 '+next.level+'</span></div><div class="upgrade-benefits"><div><span>비행 속도</span><strong>'+current.speed+' → '+next.speed+'배</strong></div><div><span>워프 연료</span><strong>'+current.warpCost+' → '+next.warpCost+'</strong></div><div><span>새 항로</span><strong>'+planetName(next.planet)+'</strong></div></div><div class="upgrade-costs">'+upgradeMaterials(next.cost)+'</div><p class="upgrade-rule">'+(status.ok?'강화를 실행하면 표시된 재료를 사용합니다.':status.reason+plantHint)+'</p><button id="ship-upgrade-confirm" class="primary-button" '+(!status.ok?'disabled':'')+'>'+next.name+'로 강화하기</button>'+(status.needsShip?'<button id="upgrade-go-ship" class="subtle-button">우주선으로 이동 →</button>':'')+'</section>':'<p class="upgrade-notice">최고 단계 강화 완료 · 모든 행성 항로가 열렸어요.</p>')+
       '<div class="ship-route-list" aria-label="우주선 강화 단계">'+SHIP_TIERS.map((t,i)=>'<div class="'+(i===s.progression.shipTier?'current':i<s.progression.shipTier?'complete':'')+'"><span>'+t.name+'</span><strong>'+planetName(t.planet)+'</strong><small>'+(i===0?'기본 항로':'Lv.'+t.level)+'</small></div>').join('')+'</div><p class="shipyard-note">강화는 행성에 착륙한 뒤 우주선 가까이에서 진행해요. 기존에 방문한 행성은 계속 갈 수 있어요.</p><button id="ship-bag" class="subtle-button">인벤토리로 돌아가기 →</button>');
     modal.classList.add('progression-modal');modal.dataset.panel='upgrade';
     drawFittedShip($('upgrade-ship-preview'),s.shipParts);
+    if(alternative)$('solar-open').onclick=showSolarGlass;
     if(!session.active)$('dock-parts').onclick=()=>showParts();
     if($('ship-upgrade-confirm'))$('ship-upgrade-confirm').onclick=()=>{closeModal();const result=game.upgradeShip(status.tier);processEvents();hud(true);showShipUpgrade(result.ok?SHIP_TIERS[result.tier].name+' 강화 완료 · '+planetName(SHIP_TIERS[result.tier].planet)+' 항로 해금':result.reason);};
     if($('upgrade-go-ship'))$('upgrade-go-ship').onclick=dockReturn;
@@ -549,20 +626,21 @@
   function updateSignalHud(){
     const s=game.state,next=nextSignal(),count=s.signals.length;
     if(!next)return updateGardenHud(game.gardenRoute());
-    const signature=['signals',s.planet,count,next.id,s.progression.shipTier,game.oxygenSaving()].join('/');
+    const signature=['signals',s.planet,count,next.id,s.progression.shipTier,s.relics.length,game.oxygenSaving(),!!game.flight].join('/');
     if(missionSignature===signature)return;
     missionSignature=signature;
     const access=game.planetAccess(next.planet);
-    const goal=!access.ok?access.reason:
+    const solar=!access.ok&&game.solarBlueprint();
+    const goal=solar?(solar.ready?'태양유리 도면 완성 · 선체 강화하기':'태양유리 도면 · 유적 '+solar.count+'/3'):!access.ok?access.reason:
       next.planet===s.planet?'빛나는 유적으로 이동하기':planetName(next.planet)+' 궤도로 이동하기';
     setText('mission-title','별빛의 메아리 · '+count+'/4');
     setText('mission-description',planetName(next.planet)+' · '+next.title);
     $('mission-list').innerHTML='<li>'+goal+'</li>';
     $('mission-progress-bar').style.width=count*25+'%';
     setText('mission-note',count?'별비 동행 · 총 산소 소모 −'+game.oxygenSaving()+'%':'첫 복원 보상 · 탐사 드론 별비');
-    setText('probe-mission-open',planetName(next.planet)+' 신호 추적 · '+count+'/4 →');
+    setText('probe-mission-open',solar?'닉스 항로 · 강화 방법 →':planetName(next.planet)+' 신호 추적 · '+count+'/4 →');
   }
-  function showSignals(){
+  function showSignals({solarBuilt=false}={}){
     if(buildOpen)toggleBuild(false);
     const s=game.state,next=nextSignal(),count=s.signals.length,local=game.signalTarget();
     const stories=SIGNALS.filter(v=>s.signals.includes(v.id)).map(v=>
@@ -571,6 +649,7 @@
       <ul>${game.goals().map(v=>'<li>'+(v.done?'✓ ':'○ ')+v.text+'</li>').join('')}</ul></details></div>`;
     if(!next)return showGarden(game.gardenRoute(),log);
     const locked=!game.planetAccess(next.planet).ok;
+    const alternative=locked?solarOffer():'';
     const near=local&&dist(s.player,local)<150;
     const action=local?(near?'신호 해독하기':'유적까지 자동 이동'):
       locked?'우주선 강화 보기':s.mode==='space'?'성계 지도 열기':dist(s.player,{x:0,y:0})>190?'우주선으로 돌아가기':'이륙하기';
@@ -583,11 +662,11 @@
         <canvas id="orbit-${v.planet}" width="120" height="120" aria-hidden="true"></canvas>
         <strong>${planetName(v.planet)}</strong><small>${done?'✓ 복원':access.ok?v.tones.length+'음':'강화 필요'}</small></div>`;
     }).join('');
-    showModal('별빛의 메아리','LUMI / 신호 복원 '+count+' / 4',`
+    showModal(solarBuilt?'MK II 강화 완료 · 닉스 항로 개방':'별빛의 메아리','LUMI / 신호 복원 '+count+' / 4',`
       <div class="echo-map">${chart}</div>
       <div class="echo-lead"><strong>${next.title}</strong><p>${text}</p></div>
-      <div class="echo-gift">${count?'별비 동행 · 총 산소 소모 −'+game.oxygenSaving()+'%':'첫 번째 신호를 복원하면 탐사 드론 별비가 깨어나요.'}
-      <br>신호마다 최대 ${XP_REWARDS.signal} XP · 산소 소모 15%p 추가 감소</div>
+      ${alternative||`<div class="echo-gift">${count?'별비 동행 · 총 산소 소모 −'+game.oxygenSaving()+'%':'첫 번째 신호를 복원하면 탐사 드론 별비가 깨어나요.'}
+      <br>신호마다 최대 ${XP_REWARDS.signal} XP · 산소 소모 15%p 추가 감소</div>`}
       <div class="echo-actions"><button class="primary-button" id="echo-go">${action}</button>
         <button class="subtle-button" id="echo-back">나중에</button></div>
       ${log}`);
@@ -596,6 +675,7 @@
       const c=$('orbit-'+v.planet).getContext('2d');
       drawPlanet(c,PLANETS.find(p=>p.id===v.planet),60,60,43);
     }
+    if(alternative)$('solar-open').onclick=showSolarGlass;
     $('echo-back').onclick=closeModal;
     $('echo-go').onclick=()=>{
       if(locked){showShipUpgrade();return;}
@@ -740,9 +820,12 @@
         const result=available?game.startProbeQuest():game.repairProbe();
         if(!result.ok)toast(result.reason,true);
       }else if(node||ready){
-        toggleBuild(false);renderer.pan={x:0,y:0};
-        if(node&&s.equippedTool!==tool)game.equipTool(tool);
-        if(!game.approach(node?node.id:PROBE.id))toast('이동할 수 없어요. 임무를 다시 확인해 주세요.',true);
+        toggleBuild(false);
+        if(node)startGather(node);
+        else{
+          renderer.pan={x:0,y:0};
+          if(!game.approach(PROBE.id))toast('이동할 수 없어요. 임무를 다시 확인해 주세요.',true);
+        }
       }else game.collectStarterTools();
       processEvents();hud(true);
     };
@@ -1057,7 +1140,13 @@
       else if(e.type==='building-menu')showBuilding(e.id);
       else if(e.type==='signal-puzzle'){showSignalPuzzle(e.id);}
       else if(e.type==='relic-story'&&game.signalTarget()?.id===e.id){showSignalPuzzle(e.id,true);}
-      else if(e.type==='relic-story'){showModal(e.name,'ANCIENT SIGNAL / 별빛 기록','<p class="relic-story">'+e.text+'</p><div class="reward">수정 +5 · 철광석 +4</div><button id="relic-close" class="primary-button">다음 기록을 찾아서</button>');$('relic-close').onclick=closeModal;}
+      else if(e.type==='relic-story'){
+        const alternative=solarOffer();
+        showModal(e.name,'ANCIENT SIGNAL / 별빛 기록','<p class="relic-story">'+e.text+'</p><div class="reward">수정 +5 · 철광석 +4</div>'+
+          alternative+'<button id="relic-close" class="subtle-button">탐험 계속하기</button>');
+        if(alternative)$('solar-open').onclick=showSolarGlass;
+        $('relic-close').onclick=closeModal;
+      }
       else if(e.type==='discovery'){discovery(SPECIES[e.species].name,SPECIES[e.species].kind+' · 도감에 기록했어요');}
       else if(e.type==='planet-discovery'){const p=PLANETS.find(p=>p.id===e.planet);discovery(p.name,p.kind+' · 새로운 세계에 온 걸 환영해요');}
       else if(e.type==='flight-start'){clearInput();clearTutorialWaypoint();renderer.pan={x:0,y:0};if(buildOpen)toggleBuild(false);sound('launch');hud(true);}

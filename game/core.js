@@ -66,6 +66,15 @@
     {name:'MK III',title:'극한 환경 탐사선',level:6,cost:{iron:48,crystal:16,biomass:16},speed:1.3,warpCost:14,planet:'ember'},
     {name:'MK IV',title:'심우주 탐사선',level:10,cost:{iron:84,crystal:32,biomass:24},speed:1.5,warpCost:12,planet:'prisma'}
   ];
+  // An alternative MK II hull made at Solara. Survey progress uses the existing relic IDs.
+  const SOLAR_GLASS={
+    cost:{iron:24,crystal:16},
+    records:{
+      'solara-relic-0':'기록석 속 유리 조각에 오래된 탐사선의 윤곽이 비쳤다. 선체를 감싼 육각형 무늬 사이로 햇빛이 흘렀다.',
+      'solara-relic-1':'모래에 닳은 표식 뒤에 작은 거울들이 숨어 있었다. 거울이 모은 햇빛으로 수정을 녹여 얇은 유리판을 만들던 곳이다.',
+      'solara-relic-2':'수정에 손을 얹자 유리판이 비늘처럼 포개지는 모습이 떠올랐다. 틈새에 열을 가두는 구조라 식물 섬유 없이도 닉스의 추위를 견딜 수 있다.'
+    }
+  };
   // Independent of flight clearance. MK I/II/III enable ranks 1/2/3.
   const SHIP_PARTS={
     engine:{name:'추진 엔진',tint:'#7ce7ff',benefit:'비행 속도',step:'우주 비행과 가속 속도가 단계마다 10%씩 빨라져요.',
@@ -300,22 +309,37 @@
       if(this.state.training||this.state.visited.includes(id)||this.state.progression.shipTier>=required)return{ok:true};
       return{ok:false,reason:SHIP_TIERS[required].name+' 강화 필요 · Lv.'+SHIP_TIERS[required].level,required};
     }
-    shipUpgradeStatus(){
-      const s=this.state,next=SHIP_TIERS[s.progression.shipTier+1];
+    solarBlueprint(){
+      const s=this.state;
+      if(s.training||s.mode!=='surface'||s.planet!=='solara'||s.progression.shipTier!==0||
+        this.flight||this.travel||s.probeQuest.stage!=='complete'||!s.signals.includes('solara-relic-0'))return null;
+      const sites=this.world().relics.map(r=>({...r,found:s.relics.includes(r.id),record:SOLAR_GLASS.records[r.id]}));
+      const count=sites.filter(r=>r.found).length;
+      return {sites,count,ready:count===3};
+    }
+    shipUpgradeStatus(recipe='standard'){
+      const s=this.state,hull=SHIP_TIERS[s.progression.shipTier+1];
+      if(recipe!=='standard'&&recipe!=='solar')return{ok:false,reason:'알 수 없는 선체 제작법이에요.'};
+      const plan=recipe==='solar'?this.solarBlueprint():null;
+      if(recipe==='solar'&&!plan)return{ok:false,reason:'솔라라 신호를 복원한 뒤 현지에서 MK II를 제작할 수 있어요.'};
+      const next=plan?{...hull,cost:SOLAR_GLASS.cost}:hull;
       if(!next)return{ok:false,reason:'최고 단계의 우주선이에요.',max:true};
       const missing=Object.entries(next.cost).filter(([r,n])=>s.inventory[r]<n).map(([r,n])=>RESOURCE_NAMES[r]+' '+(n-s.inventory[r])+'개');
       const base={next,tier:s.progression.shipTier+1,missing};
+      if(plan)base.plan=plan;
       if(s.training)return{...base,ok:false,reason:'훈련을 마친 뒤 본게임에서 강화할 수 있어요.'};
       if(this.flight||this.travel||this.probeCinematic)return{...base,ok:false,reason:'이동이나 이야기 장면을 마친 뒤 강화하세요.'};
       if(s.mode!=='surface')return{...base,ok:false,reason:'행성에 착륙한 뒤 우주선 가까이에서 강화하세요.'};
+      if(plan&&!plan.ready)return{...base,ok:false,reason:'솔라라 유적 세 곳을 모두 조사하세요.'};
+      if(plan&&(this.selectedBuild||this.beam))return{...base,ok:false,reason:'채집이나 건설을 마친 뒤 강화하세요.'};
       if(dist(s.player,{x:0,y:0})>190)return{...base,ok:false,reason:'우주선 가까이로 이동하세요.',needsShip:true};
       if(this.levelInfo().level<next.level)return{...base,ok:false,reason:'탐험가 Lv.'+next.level+'에 강화가 열려요.'};
       if(missing.length)return{...base,ok:false,reason:'부족한 재료 · '+missing.join(' · ')};
       return{...base,ok:true};
     }
-    upgradeShip(expectedTier){
+    upgradeShip(expectedTier,recipe='standard'){
       if(this.paused)return{ok:false,reason:'강화 화면에서 강화를 실행하세요.'};
-      const status=this.shipUpgradeStatus();if(!status.ok)return status;
+      const status=this.shipUpgradeStatus(recipe);if(!status.ok)return status;
       if(expectedTier!==status.tier)return{ok:false,reason:'강화 단계가 바뀌었어요. 다시 확인해 주세요.'};
       for(const [r,n]of Object.entries(status.next.cost))this.state.inventory[r]-=n;
       this.state.progression.shipTier=status.tier;
@@ -352,13 +376,18 @@
       for(const [r,n]of Object.entries(PROBE.cost))this.state.inventory[r]-=n;
       this.state.probeQuest={stage:'repairing',age:0};this.beginProbeScene();return{ok:true};
     }
-    // Look for missing materials within scanner range. The usual tool, range and impact checks still apply.
     probeGatherTarget(){
       const s=this.state;
       if(!this.questNpc()||s.probeQuest.stage!=='collecting'||this.flight||this.travel)return null;
+      return this.missingDeposit(PROBE.cost);
+    }
+    // Look for missing materials within scanner range. Tool and impact checks still apply.
+    missingDeposit(cost){
+      const s=this.state;
+      if(s.training||s.mode!=='surface'||this.flight||this.travel||this.probeCinematic)return null;
       let best=null,limit=this.shipInfo().radius;
       for(const n of this.world().nodes){
-        if(n.hp<=0||s.inventory[n.type]>=PROBE.cost[n.type]||!s.tools.includes(RESOURCE_TOOLS[n.type]))continue;
+        if(n.hp<=0||s.inventory[n.type]>=(cost[n.type]||0)||!s.tools.includes(RESOURCE_TOOLS[n.type]))continue;
         const d=dist(n,s.player);
         if(d<limit){best=n;limit=d;}
       }
@@ -739,7 +768,7 @@
       if(this.waypoint&&dist(this.waypoint,r)<2&&this.signalTarget()?.id!==id)this.waypoint=null;
       this.emit('effect',{kind:'relic',x:r.x,y:r.y,color:this.planet().accent});
       this.emit('message',{text:r.name+' 조사 완료 · 수정 +5 · 철광석 +4'});
-      this.emit('relic-story',{id:r.id,name:r.name,text:this.planet().name+'의 오래된 탐험가들은 별빛을 모아 길을 남겼습니다. 이 행성의 생명체들도 그 길을 기억하고 있어요.'});
+      this.emit('relic-story',{id:r.id,name:r.name,text:SOLAR_GLASS.records[id]||this.planet().name+'의 오래된 탐험가들은 별빛을 모아 길을 남겼습니다. 이 행성의 생명체들도 그 길을 기억하고 있어요.'});
       this.emit('save');return{ok:true,type:'relic',id};
     }
     rareTarget(){
