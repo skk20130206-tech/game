@@ -188,3 +188,25 @@ test('a ready house takes priority over a closer order and a full bag keeps its 
   assert.equal(g.productionRoute('verdant').job.remaining,40);
   assert.equal(reload(g).state.inventory.crystal,99999);
 });
+
+test('low frame rates preserve the 60-second production clock without simulating a long physics step',()=>{
+  const g=settlement();
+  assert.ok(g.equipTool('axe').ok);
+  assert.ok(g.useBuilding(home(g).id,'produce','biomass').ok);
+  const frame=()=>{
+    const budget=g.frameTime(.25);
+    assert.ok(budget<=.1);
+    for(let i=0;i<Math.round(budget*60);i++)g.tick(1/60);
+  };
+  for(let i=0;i<120;i++)frame();
+  assert.equal(g.productionRoute('verdant').job.remaining,30);
+  g.paused=true;assert.equal(g.frameTime(3600),0);
+  assert.equal(g.productionRoute('verdant').job.remaining,30);
+  g.paused=false;
+  for(let i=0;i<119;i++)frame();
+  assert.equal(g.productionRoute('verdant').ready,0);
+  frame();
+  assert.equal(g.productionRoute('verdant').ready,1);
+  assert.ok(g.useBuilding(home(g).id,'claim').ok);
+  assert.equal(g.state.inventory.biomass,5);
+});

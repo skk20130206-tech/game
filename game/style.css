@@ -46,14 +46,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 .tutorial-route{display:flex;gap:7px;margin:15px 0 12px}.tutorial-route span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:11px;color:#839fac;border:1px solid #496476;background:#142c3c}.tutorial-route .current{background:#96eee2;color:#153542;border-color:#c4fff4;box-shadow:0 0 15px #74dfcf35;font-weight:800}.tutorial-route .done{color:#baf3b1;background:#2b4e44;border-color:#8bc99477}
 .lumi-guidance{display:flex;gap:9px;margin-bottom:13px;padding:11px;border:1px solid #80cfd42b;border-radius:10px;background:#81c5dd0c}.lumi-guidance>span{flex-shrink:0;width:32px;height:27px;border-radius:8px;background:#b0eae3;color:#163d4c;display:grid;place-items:center;font-size:10px;letter-spacing:2px}.tutorial-card .lumi-guidance p{font-size:11px;line-height:1.65;color:#aad4db}.training-active #instructor-radio{font-size:11px;margin-top:10px;padding:10px;border-radius:8px}
 .academy-welcome{display:flex;align-items:center;gap:32px;padding:24px 0 30px}.academy-welcome h3{font-size:32px;line-height:1.25;letter-spacing:-1px;margin:14px 0}.academy-welcome p{font-size:14px;color:#aac8d0;line-height:1.7;margin:0}.academy-tag{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#97dcd7}.academy-course{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}.academy-course span{padding:9px 13px;border-radius:20px;border:1px solid #88cbd63b;color:#d0e2e6;font-size:12px;background:#20425144}
-.lumi-face{position:relative;display:flex;justify-content:center;align-items:center;gap:24px;flex-shrink:0;width:130px;height:110px;border:9px solid #c5e9e8;border-radius:34px;background:#0c3348;box-shadow:0 0 0 2px #68acbd,0 0 50px #86eee120;animation:lumi-hover 3s ease-in-out infinite}.lumi-face:before{content:'';position:absolute;width:3px;height:22px;background:#a2d9dc;left:50%;top:-31px}.lumi-face:after{content:'';position:absolute;width:11px;height:11px;border-radius:50%;background:#ffcb79;left:calc(50% - 4px);top:-38px;box-shadow:0 0 18px #ffcf8180}.lumi-face i{width:14px;height:20px;background:#a5fff0;border-radius:12px;box-shadow:0 0 15px #95ffed80;animation:lumi-blink 5s infinite}
 .instructor-chat{display:flex;gap:32px;align-items:center;margin:38px 0 30px}.instructor-chat blockquote{margin:0;font-size:20px;line-height:1.8;color:#e0eeed}.instructor-task{padding:22px;background:#91d6eb0b;border:1px solid #84d4e02b;border-radius:14px;margin-bottom:22px}.instructor-task h3{font-size:21px;margin:10px 0}.instructor-task p{font-size:14px;line-height:1.8;color:#bcd2d9;margin:0}#instructor-continue.subtle-button{display:block;margin:13px auto 0}
 .academy-graduate{text-align:center;padding:15px 0 25px}.academy-graduate>span{display:block;color:#d3ff97;font-size:70px;text-shadow:0 0 50px #b6fd9977}.academy-graduate h3{font-size:24px}.academy-graduate p{font-size:15px;line-height:1.9;color:#bfd7d6}
 .training-transfer{position:absolute;z-index:40;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#071727f5;animation:academy-arrival 1.35s both}.training-transfer>span{font-size:58px;color:#a2f4e7}.training-transfer strong{font-size:30px;letter-spacing:-1px;color:#e8fff9}.training-transfer small{font-size:13px;color:#96c6d1}
-@keyframes lumi-hover{50%{transform:translateY(-4px)}}@keyframes lumi-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.13)}}@keyframes academy-arrival{0%,55%{opacity:1}100%{opacity:0}}
-@media(max-width:600px){.training-active .location h1{font-size:18px}.training-active .tutorial-card{width:188px;max-height:calc(100% - 365px)}.tutorial-route{gap:4px;margin:10px 0}.tutorial-route span{width:19px;height:19px;font-size:9px}.lumi-guidance{display:none}.academy-welcome{gap:20px;align-items:flex-start;padding-top:30px}.academy-welcome h3{font-size:23px}.academy-welcome p{font-size:12px}.lumi-face{width:78px;height:70px;border-width:6px;border-radius:22px;gap:15px}.lumi-face i{width:10px;height:14px}.instructor-chat{gap:22px}.instructor-chat blockquote{font-size:15px}.academy-course span{font-size:10px;padding:7px 9px}.training-transfer strong{font-size:24px}.instructor-task{padding:16px}}
+@keyframes academy-arrival{0%,55%{opacity:1}100%{opacity:0}}
+@media(max-width:600px){.training-active .location h1{font-size:18px}.training-active .tutorial-card{width:188px;max-height:calc(100% - 365px)}.tutorial-route{gap:4px;margin:10px 0}.tutorial-route span{width:19px;height:19px;font-size:9px}.lumi-guidance{display:none}.academy-welcome{gap:20px;align-items:flex-start;padding-top:30px}.academy-welcome h3{font-size:23px}.academy-welcome p{font-size:12px}.instructor-chat{gap:22px}.instructor-chat blockquote{font-size:15px}.academy-course span{font-size:10px;padding:7px 9px}.training-transfer strong{font-size:24px}.instructor-task{padding:16px}}
 @media(max-height:650px){.lumi-guidance{display:none}.tutorial-route{margin:8px 0}.training-active .tutorial-card{max-height:calc(100% - 300px)}}
-@media(prefers-reduced-motion:reduce){.lumi-face,.lumi-face i{animation:none}.training-transfer{animation:none}}
+@media(prefers-reduced-motion:reduce){.training-transfer{animation:none}}
 
 /* Equipment stays accessible above the main actions on keyboard and touch. */
 .tool-rack{pointer-events:auto;display:flex;flex-direction:column;align-items:stretch;gap:5px;margin-bottom:8px}.tool-belt{display:flex;gap:4px;padding:4px;border-radius:12px}.equipment-slot{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid transparent;border-radius:8px;min-width:119px;text-align:left;color:#c2d8d3}.equipment-slot svg{width:25px;height:29px;fill:#80aeb344;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.equipment-slot strong{display:block;font-size:12px;font-weight:650}.equipment-slot small{display:block;font-size:10px;line-height:1.5;color:#94aca8}.equipment-slot kbd{margin-left:auto;font-size:10px}.equipment-slot[aria-pressed="true"]{background:#b7e87920;border-color:#c3f3799c;color:#d9ffae}.equipment-slot[aria-pressed="true"] small{color:#d1edb3}.equipment-slot:disabled{opacity:.42}.starter-tools{border:1px solid #e7b77588;border-radius:8px;padding:8px 12px;background:#293b3ded;color:#ffdb9a;font-size:12px}.flight-status{position:absolute;left:28px;top:204px;width:270px;padding:17px 23px;border-radius:14px;text-align:center;pointer-events:none;z-index:3;background:#112b3af0}.flight-status>span{display:block;color:#99dfe7;font-size:10px;letter-spacing:2px;margin-bottom:6px}.flight-status strong{display:block;font-size:21px;letter-spacing:-.4px}.flight-status p{font-size:11px;color:#aacacb;margin:8px 0 14px}.flight-meter{height:3px;overflow:hidden;background:#4c727866;border-radius:3px}.flight-meter i{display:block;width:0;height:100%;background:#acede8}.game-area.in-flight .interaction-hint,.game-area.in-flight .touch-pad,.game-area.in-flight .tutorial-card{display:none!important}.game-area.in-flight .toolbar{opacity:.5}
@@ -307,7 +306,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .game-area #starter-tools:not([hidden])+.tool-belt{display:none}
   .game-area.in-orbit .toolbar{grid-template-columns:1fr 1fr}
   .game-area.in-orbit #build-button,.game-area.in-orbit #ship-button{display:none}
-  .game-area.in-orbit #scan-button{grid-column:1/-1;flex-direction:row;gap:5px}
+  .game-area.in-orbit #interact-button,.game-area.in-orbit #scan-button{grid-column:auto;flex-direction:column;gap:2px;height:47px;font-size:12px}
   .game-area .toast-stack{top:auto;bottom:calc(var(--floor) + 177px);left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92%;pointer-events:none}
   .game-area .toast-stack .toast{font-size:12px;line-height:1.4;max-width:100%;padding:8px 12px}
   .game-area .toast-stack .toast:not(:last-child){display:none}
@@ -483,3 +482,22 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 .production-choices .iron{color:#ffbb87}.production-choices .crystal{color:#9be7ff}.production-choices .biomass{color:#c4f394}
 #inventory-button.production-ready,#pocket-bag.production-ready{box-shadow:inset 0 0 0 2px #ffdc80;color:#ffdc80}
 @media(max-width:480px){.production-panel{padding:12px}.production-choices{grid-template-columns:1fr}.production-choices button{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:10px 12px}.production-choices small{margin:0}}
+
+
+/* The vertical axis is relative to the star chart, including on touch screens. */
+.flight-height{align-self:center;white-space:nowrap;margin-bottom:6px;padding:5px 12px;border-radius:20px;color:#c5fafd;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none}
+.altitude{touch-action:none;user-select:none;-webkit-touch-callout:none}
+.altitude .tool-icon{color:#96e9ff}
+.altitude:active{background:#245579;color:white}
+
+
+.contact{display:flex;align-items:center;gap:22px;margin-bottom:22px}
+.contact blockquote{margin:0}
+.guide-portrait,#friend-portrait,.species-card canvas{flex:none;border-radius:23%;border:1px solid #b4ebda42;width:132px;height:132px;background:#132938}
+.species-card canvas{width:80px;height:80px;border-radius:18%}
+@media(max-width:600px){
+  .guide-portrait,#friend-portrait{width:clamp(68px,22vw,100px);height:auto}
+  .contact,.academy-welcome,.instructor-chat{gap:14px}
+  .contact blockquote{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+  .species-card canvas{width:64px;height:64px}
+}

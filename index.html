@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101b23">
-  <meta name="description" content="우주선을 타고 새로운 행성을 발견하세요. 자원을 채굴하고 나만의 기지를 짓고 별빛 신호를 복원하세요. Justgame은 휴대폰과 PC에서 즐기는 2D 우주 탐험 게임입니다.">
-  <title>justgame — 2D 우주 탐험</title>
+  <meta name="description" content="우주선을 타고 새로운 행성을 발견하세요. 자원을 채굴하고 나만의 기지를 짓고 별빛 신호를 복원하세요. Justgame은 휴대폰과 PC에서 즐기는 3D 우주 비행과 2D 행성 탐험 게임입니다.">
+  <title>justgame — 3D 우주 비행과 2D 행성 탐험</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23101b23'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23bef264'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='8' transform='rotate(-35 32 32)' fill='none' stroke='%23f1f7ed' stroke-width='4'/%3E%3C/svg%3E">
   <style>:root{color-scheme:dark;--ink:#101b23;--panel:rgba(16,29,35,.89);--line:rgba(216,238,230,.14);--text:#f0f5ec;--muted:#a6b8b6;--accent:#c3f379;--green:#84d8b9;--blue:#88c8ee;--radius:14px;font-family:Inter,"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:16px}
 *{box-sizing:border-box}body{margin:0;background:#0a151d;color:var(--text);overflow:hidden}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}button:hover:not(:disabled){filter:brightness(1.13)}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}button,canvas{touch-action:none}button{touch-action:manipulation}[hidden]{display:none!important}.app-shell{height:100vh;height:100dvh;display:flex;flex-direction:column}.topbar{height:88px;flex-shrink:0;display:flex;align-items:center;padding:0 32px;border-bottom:1px solid var(--line);background:#101b23;gap:35px;z-index:4}.brand{display:flex;align-items:center;gap:13px;width:245px;flex-shrink:0}.brand svg{width:41px;height:41px;color:var(--accent)}.brand>span{font-size:25px;letter-spacing:5px;font-weight:800;line-height:1}.brand-sub{display:block;font-size:12px;letter-spacing:1.3px;font-weight:400;margin-top:8px;color:var(--muted)}.main-nav{display:flex;align-self:stretch;gap:28px;align-items:stretch}.nav-item{position:relative;white-space:nowrap;font-size:14px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:9px;padding:0 4px}.nav-item.active{color:var(--accent)}.nav-item.active:after{content:"";position:absolute;bottom:0;height:3px;background:var(--accent);left:0;right:0}.nav-symbol{font-size:22px;font-weight:400}.count{background:#2c3c41;min-width:22px;padding:2px 5px;border-radius:5px;font-size:12px}.header-actions{margin-left:auto;display:flex;gap:10px;align-items:center}.icon-button{height:36px;min-width:36px;border:1px solid var(--line);border-radius:9px;font-size:20px;display:grid;place-content:center}.pause-icon{font-size:18px}.save-indicator{font-size:12px;color:#93a5a8;margin-right:10px;white-space:nowrap}.game-area{flex:1;min-height:0;position:relative;overflow:hidden;background:#163c3c}#world{display:block;width:100%;height:100%;outline:none}.vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,16,25,.14),transparent 22%,transparent 65%,rgba(6,20,26,.5))}.glass{background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 30px #07191b20;backdrop-filter:blur(16px)}.top-hud{position:absolute;top:26px;left:28px;right:28px;display:flex;align-items:flex-start;gap:16px;pointer-events:none}.top-hud>*{pointer-events:auto}.location{padding:19px 23px;border-radius:var(--radius);min-width:253px}.eyebrow{font-size:12px;letter-spacing:1.6px;font-weight:600;color:#aabdbc}.location h1{font-size:28px;letter-spacing:-1px;font-weight:750;margin:8px 0;display:flex;align-items:center;gap:11px}.planet-tag{font-size:12px;letter-spacing:0;font-weight:500;padding:4px 7px;border:1px solid #c3f37940;color:var(--accent);border-radius:5px}.location p{font-size:13px;color:#bbcecb}.location p span{margin:0 7px;color:#75928b}.inventory{display:flex;border-radius:12px;margin-left:auto;padding:15px 5px}.resource{display:flex;align-items:center;gap:11px;padding:0 22px;border-right:1px solid var(--line)}.resource:last-child{border:0}.resource small{display:block;font-size:12px;color:#c1cfc9;margin-bottom:4px}.resource strong{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}.resource-icon{display:grid;place-content:center;font-size:30px;font-style:normal;text-shadow:0 0 15px currentColor;width:25px}.iron{color:#becbd7}.crystal{color:#94b7fc}.biomass{color:#c3f379}.vitals{border-radius:12px;padding:15px 18px;width:195px;flex-shrink:0}.vitals>div:not(.meter){display:flex;justify-content:space-between;align-items:center;font-size:13px}.vitals small{margin-left:6px;font-size:12px;color:var(--muted)}.vitals strong{font-size:12px;font-variant-numeric:tabular-nums}.meter{height:4px;background:#42514f;border-radius:2px;margin-top:7px;overflow:hidden}.meter i{display:block;height:100%;width:100%;background:#a4dcd3;transition:width .3s}.fuel-line{margin-top:14px}.meter.fuel i{background:var(--accent)}.mission-card{position:absolute;top:204px;left:28px;width:270px;border-radius:var(--radius);padding:18px 20px}.mission-heading{display:flex;align-items:center;justify-content:space-between}.mission-heading .eyebrow{font-size:11px;letter-spacing:1.9px;color:var(--accent)}.mission-heading button{font-size:24px;line-height:16px;color:#aac1b7}.mission-card h2{font-size:17px;letter-spacing:-.4px;margin:15px 0 9px}.mission-card p{font-size:13px;line-height:1.7;color:#acc0ba}.mission-card ol{list-style:none;padding:0;margin:20px 0}.mission-card li{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.6;margin:13px 0;color:#d9e6de}.mission-card li:before{content:"";height:15px;width:15px;flex-shrink:0;border:1px solid #6d8980;border-radius:50%}.mission-card li.done{color:#96c9a8}.mission-card li.done:before{content:"✓";background:#a8db7b;border-color:#a8db7b;color:#18342b;font-size:11px;display:grid;place-content:center}.mission-progress{height:3px;background:#4c625b;border-radius:2px;margin-top:8px}.mission-progress i{display:block;width:0;height:100%;background:var(--accent);transition:width .4s}.mission-note{display:block;font-size:11px;line-height:1.6;color:#90a99f;margin-top:12px}.bottom-hud{position:absolute;left:28px;right:28px;bottom:25px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;pointer-events:none}.bottom-hud>*{pointer-events:auto}.expedition-state{font-size:11px;color:#b6cdc5;display:flex;flex-direction:column;gap:9px;letter-spacing:1px;width:250px;pointer-events:none}.compass{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:5px}.center-controls{display:flex;flex-direction:column;align-items:center;max-width:100%;pointer-events:none}.toolbar{border-radius:16px;display:flex;padding:7px;gap:6px;pointer-events:auto}.tool-button{min-width:99px;height:85px;padding:9px 11px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;border-radius:10px;color:#becfc8;position:relative;font-size:12px;transition:background .16s,color .16s}.tool-button.selected{background:#c3f379;color:#1a3324}.tool-button:hover{background:#294039}.tool-button.selected:hover{background:#d4fc97}.tool-button kbd{position:absolute;right:6px;top:6px;font-size:10px;min-width:16px;padding:2px 4px;color:inherit;border-color:currentColor;opacity:.65}.tool-icon{font-size:27px;line-height:1;font-family:system-ui,sans-serif}.interaction-hint{display:flex;align-items:center;gap:10px;border-radius:10px;padding:10px 15px;margin-bottom:16px;font-size:13px;min-height:41px;pointer-events:none;color:#e5eee2}.interaction-hint kbd{color:var(--accent);border-color:#819d70}.keyboard-hint{font-size:11px;display:flex;align-items:center;gap:5px;margin-top:13px;color:#bbd0c6;text-shadow:0 1px 4px #0b281f}.keyboard-hint span{margin:0 5px}kbd{font-family:inherit;font-size:11px;border:1px solid #7c918655;border-radius:4px;line-height:1;display:inline-block;padding:4px 5px;min-width:21px;text-align:center;font-weight:400}.radar-panel{border-radius:var(--radius);padding:13px 15px 11px;width:192px;text-align:left}.radar-title{display:flex;justify-content:space-between;font-size:12px;color:#cfdbd2}.radar-title span{color:var(--accent)}#radar{display:block;width:160px;height:126px;margin:4px auto}.radar-caption{font-size:10px;letter-spacing:.2px;color:#8ba89d}.statusbar{height:34px;background:#0e1920;display:flex;align-items:center;justify-content:space-between;padding:0 31px;font-size:10px;letter-spacing:.8px;color:#7e9997;border-top:1px solid #ffffff0b;flex-shrink:0}.statusbar>span:first-child{display:flex;align-items:center;gap:7px;letter-spacing:0}.statusbar button{font-size:11px;color:#a5b8b6}.statusbar>span:nth-child(2){letter-spacing:2px}.status-light{display:inline-block;background:#9cdb7b;border-radius:50%;width:5px;height:5px}.version{color:#bed1c7}.footer-divider{margin:0 14px;color:#57706c}.world-label{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font-size:12px;font-weight:600;border-radius:6px;background:#102821ed;border:1px solid #b6ed7f80;padding:6px 10px;white-space:nowrap;box-shadow:0 4px 14px #07141130}.toast-stack{position:absolute;right:28px;top:163px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:320px;pointer-events:none;z-index:6}.toast{font-size:13px;padding:13px 17px;background:#142925f2;border:1px solid #accd7c45;border-radius:10px;box-shadow:0 6px 20px #08181125;animation:toast-in .2s ease-out;color:#e7f5d9}.toast.error{border-color:#ecb79260;color:#ffd6ad}.toast.fade-out{opacity:0;transition:opacity .3s}@keyframes toast-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}.build-panel{position:absolute;right:28px;top:164px;width:290px;border-radius:var(--radius);padding:20px;z-index:5}.panel-heading,.modal-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}.panel-heading h2{font-size:19px;margin-top:6px}.panel-heading .eyebrow{font-size:10px;letter-spacing:1.5px}.build-option{display:flex;align-items:center;text-align:left;width:100%;gap:12px;padding:14px 11px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#20352f80}.build-option.active{border-color:var(--accent);background:#c3f37916}.building-icon{font-size:30px;color:var(--accent);width:36px;text-align:center}.build-option strong{display:block;font-size:14px;margin-bottom:4px}.build-option small{display:block;font-size:11px;color:#b5c8bd;line-height:1.7}.build-option .cost{color:#e0e8ce}.muted{font-size:12px;color:#99b3a7;line-height:1.7;margin:16px 0}.primary-button{background:var(--accent);color:#21371f;border-radius:9px;padding:13px 19px;font-size:14px;font-weight:700;width:100%;border:1px solid transparent}.subtle-button{padding:12px 10px;color:#c6d6c9;text-align:center;font-size:12px;width:100%}.discovery-banner{position:absolute;top:28%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:linear-gradient(90deg,transparent,#132b27e8 22%,#132b27e8 78%,transparent);padding:20px 70px;min-width:400px;z-index:3}.discovery-banner>span{font-size:12px;color:var(--accent);letter-spacing:3px}.discovery-banner strong{font-size:28px;display:block;margin:10px 0}.discovery-banner p{font-size:13px;color:#d1e2d3}.space-action{position:absolute;left:28px;top:200px;padding:21px;border-radius:var(--radius);width:270px}.space-action strong{font-size:17px}.space-action p{font-size:13px;color:var(--muted);line-height:1.7;margin:11px 0 18px}.touch-pad{display:none}.noscript{position:absolute;top:40%;left:10%;background:#183c31;padding:40px;border-radius:15px}
@@ -55,14 +55,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 .tutorial-route{display:flex;gap:7px;margin:15px 0 12px}.tutorial-route span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:11px;color:#839fac;border:1px solid #496476;background:#142c3c}.tutorial-route .current{background:#96eee2;color:#153542;border-color:#c4fff4;box-shadow:0 0 15px #74dfcf35;font-weight:800}.tutorial-route .done{color:#baf3b1;background:#2b4e44;border-color:#8bc99477}
 .lumi-guidance{display:flex;gap:9px;margin-bottom:13px;padding:11px;border:1px solid #80cfd42b;border-radius:10px;background:#81c5dd0c}.lumi-guidance>span{flex-shrink:0;width:32px;height:27px;border-radius:8px;background:#b0eae3;color:#163d4c;display:grid;place-items:center;font-size:10px;letter-spacing:2px}.tutorial-card .lumi-guidance p{font-size:11px;line-height:1.65;color:#aad4db}.training-active #instructor-radio{font-size:11px;margin-top:10px;padding:10px;border-radius:8px}
 .academy-welcome{display:flex;align-items:center;gap:32px;padding:24px 0 30px}.academy-welcome h3{font-size:32px;line-height:1.25;letter-spacing:-1px;margin:14px 0}.academy-welcome p{font-size:14px;color:#aac8d0;line-height:1.7;margin:0}.academy-tag{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#97dcd7}.academy-course{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}.academy-course span{padding:9px 13px;border-radius:20px;border:1px solid #88cbd63b;color:#d0e2e6;font-size:12px;background:#20425144}
-.lumi-face{position:relative;display:flex;justify-content:center;align-items:center;gap:24px;flex-shrink:0;width:130px;height:110px;border:9px solid #c5e9e8;border-radius:34px;background:#0c3348;box-shadow:0 0 0 2px #68acbd,0 0 50px #86eee120;animation:lumi-hover 3s ease-in-out infinite}.lumi-face:before{content:'';position:absolute;width:3px;height:22px;background:#a2d9dc;left:50%;top:-31px}.lumi-face:after{content:'';position:absolute;width:11px;height:11px;border-radius:50%;background:#ffcb79;left:calc(50% - 4px);top:-38px;box-shadow:0 0 18px #ffcf8180}.lumi-face i{width:14px;height:20px;background:#a5fff0;border-radius:12px;box-shadow:0 0 15px #95ffed80;animation:lumi-blink 5s infinite}
 .instructor-chat{display:flex;gap:32px;align-items:center;margin:38px 0 30px}.instructor-chat blockquote{margin:0;font-size:20px;line-height:1.8;color:#e0eeed}.instructor-task{padding:22px;background:#91d6eb0b;border:1px solid #84d4e02b;border-radius:14px;margin-bottom:22px}.instructor-task h3{font-size:21px;margin:10px 0}.instructor-task p{font-size:14px;line-height:1.8;color:#bcd2d9;margin:0}#instructor-continue.subtle-button{display:block;margin:13px auto 0}
 .academy-graduate{text-align:center;padding:15px 0 25px}.academy-graduate>span{display:block;color:#d3ff97;font-size:70px;text-shadow:0 0 50px #b6fd9977}.academy-graduate h3{font-size:24px}.academy-graduate p{font-size:15px;line-height:1.9;color:#bfd7d6}
 .training-transfer{position:absolute;z-index:40;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#071727f5;animation:academy-arrival 1.35s both}.training-transfer>span{font-size:58px;color:#a2f4e7}.training-transfer strong{font-size:30px;letter-spacing:-1px;color:#e8fff9}.training-transfer small{font-size:13px;color:#96c6d1}
-@keyframes lumi-hover{50%{transform:translateY(-4px)}}@keyframes lumi-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.13)}}@keyframes academy-arrival{0%,55%{opacity:1}100%{opacity:0}}
-@media(max-width:600px){.training-active .location h1{font-size:18px}.training-active .tutorial-card{width:188px;max-height:calc(100% - 365px)}.tutorial-route{gap:4px;margin:10px 0}.tutorial-route span{width:19px;height:19px;font-size:9px}.lumi-guidance{display:none}.academy-welcome{gap:20px;align-items:flex-start;padding-top:30px}.academy-welcome h3{font-size:23px}.academy-welcome p{font-size:12px}.lumi-face{width:78px;height:70px;border-width:6px;border-radius:22px;gap:15px}.lumi-face i{width:10px;height:14px}.instructor-chat{gap:22px}.instructor-chat blockquote{font-size:15px}.academy-course span{font-size:10px;padding:7px 9px}.training-transfer strong{font-size:24px}.instructor-task{padding:16px}}
+@keyframes academy-arrival{0%,55%{opacity:1}100%{opacity:0}}
+@media(max-width:600px){.training-active .location h1{font-size:18px}.training-active .tutorial-card{width:188px;max-height:calc(100% - 365px)}.tutorial-route{gap:4px;margin:10px 0}.tutorial-route span{width:19px;height:19px;font-size:9px}.lumi-guidance{display:none}.academy-welcome{gap:20px;align-items:flex-start;padding-top:30px}.academy-welcome h3{font-size:23px}.academy-welcome p{font-size:12px}.instructor-chat{gap:22px}.instructor-chat blockquote{font-size:15px}.academy-course span{font-size:10px;padding:7px 9px}.training-transfer strong{font-size:24px}.instructor-task{padding:16px}}
 @media(max-height:650px){.lumi-guidance{display:none}.tutorial-route{margin:8px 0}.training-active .tutorial-card{max-height:calc(100% - 300px)}}
-@media(prefers-reduced-motion:reduce){.lumi-face,.lumi-face i{animation:none}.training-transfer{animation:none}}
+@media(prefers-reduced-motion:reduce){.training-transfer{animation:none}}
 
 /* Equipment stays accessible above the main actions on keyboard and touch. */
 .tool-rack{pointer-events:auto;display:flex;flex-direction:column;align-items:stretch;gap:5px;margin-bottom:8px}.tool-belt{display:flex;gap:4px;padding:4px;border-radius:12px}.equipment-slot{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid transparent;border-radius:8px;min-width:119px;text-align:left;color:#c2d8d3}.equipment-slot svg{width:25px;height:29px;fill:#80aeb344;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.equipment-slot strong{display:block;font-size:12px;font-weight:650}.equipment-slot small{display:block;font-size:10px;line-height:1.5;color:#94aca8}.equipment-slot kbd{margin-left:auto;font-size:10px}.equipment-slot[aria-pressed="true"]{background:#b7e87920;border-color:#c3f3799c;color:#d9ffae}.equipment-slot[aria-pressed="true"] small{color:#d1edb3}.equipment-slot:disabled{opacity:.42}.starter-tools{border:1px solid #e7b77588;border-radius:8px;padding:8px 12px;background:#293b3ded;color:#ffdb9a;font-size:12px}.flight-status{position:absolute;left:28px;top:204px;width:270px;padding:17px 23px;border-radius:14px;text-align:center;pointer-events:none;z-index:3;background:#112b3af0}.flight-status>span{display:block;color:#99dfe7;font-size:10px;letter-spacing:2px;margin-bottom:6px}.flight-status strong{display:block;font-size:21px;letter-spacing:-.4px}.flight-status p{font-size:11px;color:#aacacb;margin:8px 0 14px}.flight-meter{height:3px;overflow:hidden;background:#4c727866;border-radius:3px}.flight-meter i{display:block;width:0;height:100%;background:#acede8}.game-area.in-flight .interaction-hint,.game-area.in-flight .touch-pad,.game-area.in-flight .tutorial-card{display:none!important}.game-area.in-flight .toolbar{opacity:.5}
@@ -316,7 +315,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .game-area #starter-tools:not([hidden])+.tool-belt{display:none}
   .game-area.in-orbit .toolbar{grid-template-columns:1fr 1fr}
   .game-area.in-orbit #build-button,.game-area.in-orbit #ship-button{display:none}
-  .game-area.in-orbit #scan-button{grid-column:1/-1;flex-direction:row;gap:5px}
+  .game-area.in-orbit #interact-button,.game-area.in-orbit #scan-button{grid-column:auto;flex-direction:column;gap:2px;height:47px;font-size:12px}
   .game-area .toast-stack{top:auto;bottom:calc(var(--floor) + 177px);left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92%;pointer-events:none}
   .game-area .toast-stack .toast{font-size:12px;line-height:1.4;max-width:100%;padding:8px 12px}
   .game-area .toast-stack .toast:not(:last-child){display:none}
@@ -492,6 +491,25 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 .production-choices .iron{color:#ffbb87}.production-choices .crystal{color:#9be7ff}.production-choices .biomass{color:#c4f394}
 #inventory-button.production-ready,#pocket-bag.production-ready{box-shadow:inset 0 0 0 2px #ffdc80;color:#ffdc80}
 @media(max-width:480px){.production-panel{padding:12px}.production-choices{grid-template-columns:1fr}.production-choices button{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:10px 12px}.production-choices small{margin:0}}
+
+
+/* The vertical axis is relative to the star chart, including on touch screens. */
+.flight-height{align-self:center;white-space:nowrap;margin-bottom:6px;padding:5px 12px;border-radius:20px;color:#c5fafd;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none}
+.altitude{touch-action:none;user-select:none;-webkit-touch-callout:none}
+.altitude .tool-icon{color:#96e9ff}
+.altitude:active{background:#245579;color:white}
+
+
+.contact{display:flex;align-items:center;gap:22px;margin-bottom:22px}
+.contact blockquote{margin:0}
+.guide-portrait,#friend-portrait,.species-card canvas{flex:none;border-radius:23%;border:1px solid #b4ebda42;width:132px;height:132px;background:#132938}
+.species-card canvas{width:80px;height:80px;border-radius:18%}
+@media(max-width:600px){
+  .guide-portrait,#friend-portrait{width:clamp(68px,22vw,100px);height:auto}
+  .contact,.academy-welcome,.instructor-chat{gap:14px}
+  .contact blockquote{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+  .species-card canvas{width:64px;height:64px}
+}
 </style>
 </head>
 <body>
@@ -504,7 +522,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       <button id="pocket-menu"><span aria-hidden="true">☰</span> 메뉴</button>
     </nav>
     <header class="topbar">
-      <a class="brand" href="#game-area" aria-label="오르빗 홈"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor"/><ellipse cx="22" cy="22" rx="21" ry="7" transform="rotate(-35 22 22)" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>justgame<span class="brand-sub">2D 우주 개척 일지</span></span></a>
+      <a class="brand" href="#game-area" aria-label="오르빗 홈"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor"/><ellipse cx="22" cy="22" rx="21" ry="7" transform="rotate(-35 22 22)" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>justgame<span class="brand-sub">우주 개척 일지</span></span></a>
       <nav class="main-nav" aria-label="게임 메뉴">
         <button id="explore-tab" class="nav-item active" aria-current="page"><span class="nav-symbol">⌖</span> 탐험</button>
         <button id="map-tab" class="nav-item"><span class="nav-symbol">◎</span> 성계 지도 <kbd>M</kbd></button>
@@ -518,7 +536,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       <div class="player-actions"><button id="inventory-button" aria-label="인벤토리 I">인벤토리 <kbd>I</kbd></button><button id="upgrade-button" aria-label="우주선 강화 U">우주선 강화 <kbd>U</kbd></button></div>
     </section>
     <main id="game-area" class="game-area">
-      <canvas id="world" tabindex="0" aria-label="2D 행성 탐험 게임. 빈 땅 클릭으로 이동하고 드래그로 지도를 둘러보세요. WASD 또는 방향키로 이동하고 E로 채굴·교류하세요. M은 지도, B는 건설, I는 인벤토리, U는 우주선 강화입니다."></canvas>
+      <canvas id="world" tabindex="0" aria-label="우주에서는 드래그로 시점을 돌리고 Space로 상승, C로 하강하세요. 2D 행성 탐험 게임. 빈 땅 클릭으로 이동하고 드래그로 지도를 둘러보세요. WASD 또는 방향키로 이동하고 E로 채굴·교류하세요. M은 지도, B는 건설, I는 인벤토리, U는 우주선 강화입니다."></canvas>
       <div class="field-status glass" id="field-status"></div><div class="camera-controls"><button id="view-button" title="V: 확대 / 전체 보기">확대 보기 <kbd>V</kbd></button><button id="immersion-button" aria-label="화면 효과 설정">화면 효과</button><button id="fullscreen-button" aria-label="전체 화면">⛶</button></div>
       <div class="vignette" aria-hidden="true"></div>
       <div class="top-hud">
@@ -552,13 +570,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       <div class="discovery-banner" id="discovery-banner" hidden><span>새로운 발견</span><strong id="discovery-title"></strong><p id="discovery-detail"></p></div>
       <div class="bottom-hud">
         <div class="expedition-state"><span class="compass">N ↑</span><span id="coordinate-label">X 0000 / Y 0000</span><span id="day-label">탐험 1일째</span></div>
-        <div class="center-controls"><div id="tool-rack" class="tool-rack"><button id="starter-tools" class="starter-tools">탐사 도구 받기 · 우주선 / 루미</button><div class="tool-belt glass" role="group" aria-label="보유 도구 및 장착"><button class="equipment-slot" data-tool="pickaxe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 8v14M3 10l4-6 5-1 6 2 4 5-8-3-4 1z"/></svg><span><strong>곡괭이</strong><small>철광석</small></span><kbd>1</kbd></button><button class="equipment-slot" data-tool="axe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M8 3v20M9 5l9-3 4 5v8l-8-1-5-4"/></svg><span><strong>도끼</strong><small>식물</small></span><kbd>2</kbd></button><button class="equipment-slot" data-tool="sword" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 22v-8M7 15h10M10 14V5l2-3 2 3v9"/></svg><span><strong>칼</strong><small>수정</small></span><kbd>3</kbd></button></div></div><div class="interaction-hint glass" id="interaction-hint"><kbd>E</kbd><span>가까운 자원을 채굴하세요</span></div><div class="toolbar glass" role="group" aria-label="탐험 도구"><button id="interact-button" class="tool-button selected"><span class="tool-icon">⛏</span><span id="interact-label">채굴 / 교류</span><kbd>E</kbd></button><button id="scan-button" class="tool-button"><span class="tool-icon">⌾</span><span>스캔</span><kbd>Q</kbd></button><button id="build-button" class="tool-button"><span class="tool-icon">⌂</span><span>건설</span><kbd>B</kbd></button><button id="ship-button" class="tool-button"><span class="tool-icon">↑</span><span id="ship-label">우주선</span><kbd>F</kbd></button></div><p class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 <span>·</span> <kbd>Shift</kbd> 가속 <span>·</span> 드래그 지도 <span>·</span> <kbd>V</kbd> 확대</p></div>
+        <div class="center-controls"><div id="tool-rack" class="tool-rack"><button id="starter-tools" class="starter-tools">탐사 도구 받기 · 우주선 / 루미</button><div class="tool-belt glass" role="group" aria-label="보유 도구 및 장착"><button class="equipment-slot" data-tool="pickaxe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 8v14M3 10l4-6 5-1 6 2 4 5-8-3-4 1z"/></svg><span><strong>곡괭이</strong><small>철광석</small></span><kbd>1</kbd></button><button class="equipment-slot" data-tool="axe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M8 3v20M9 5l9-3 4 5v8l-8-1-5-4"/></svg><span><strong>도끼</strong><small>식물</small></span><kbd>2</kbd></button><button class="equipment-slot" data-tool="sword" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 22v-8M7 15h10M10 14V5l2-3 2 3v9"/></svg><span><strong>칼</strong><small>수정</small></span><kbd>3</kbd></button></div></div><div class="interaction-hint glass" id="interaction-hint"><kbd>E</kbd><span>가까운 자원을 채굴하세요</span></div><div id="flight-height" class="flight-height glass" hidden></div><div class="toolbar glass" role="group" aria-label="탐험 도구"><button id="interact-button" class="tool-button selected"><span class="tool-icon">⛏</span><span id="interact-label">채굴 / 교류</span><kbd>E</kbd></button><button id="scan-button" class="tool-button"><span class="tool-icon">⌾</span><span>스캔</span><kbd>Q</kbd></button><button id="ascend-button" class="tool-button altitude" hidden><span class="tool-icon" aria-hidden="true">↑</span><span>상승</span><kbd>Space</kbd></button><button id="descend-button" class="tool-button altitude" hidden><span class="tool-icon" aria-hidden="true">↓</span><span>하강</span><kbd>C</kbd></button><button id="build-button" class="tool-button"><span class="tool-icon">⌂</span><span>건설</span><kbd>B</kbd></button><button id="ship-button" class="tool-button"><span class="tool-icon">↑</span><span id="ship-label">우주선</span><kbd>F</kbd></button></div><p class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 <span>·</span> <kbd>Shift</kbd> 가속 <span>·</span> <span id="drag-hint">드래그 지도</span> <span>·</span> <kbd>V</kbd> 확대</p></div>
         <button class="radar-panel glass" id="radar-button" aria-label="성계 지도 열기"><span class="radar-title">주변 탐색 <span>↗</span></span><canvas id="radar" width="160" height="126" aria-hidden="true"></canvas><span class="radar-caption">시그마 성계 · 개척 가능</span></button>
       </div>
       <div class="touch-pad" id="touch-pad" role="group" aria-label="가상 조이스틱. 밀어서 이동하고 끝까지 밀면 가속합니다.">
         <span class="stick-face" id="stick-face" aria-hidden="true"></span>
       </div>
-      <div class="space-action glass" id="space-action" hidden><button class="subtle-button" id="garden-orbit" hidden></button><strong id="space-target-name">다음 목적지를 찾아보세요</strong><p id="space-target-help">방향키로 비행하거나 성계 지도에서 항로를 설정하세요.</p><button id="land-button" class="primary-button" disabled>행성 가까이에서 착륙</button><button id="refuel-button" class="subtle-button">연료 합성 · 식물 3개</button></div>
+      <div class="space-action glass" id="space-action" hidden><button class="subtle-button" id="garden-orbit" hidden></button><strong id="space-target-name">다음 목적지를 찾아보세요</strong><p id="space-target-help">드래그로 시점 회전 · 행성을 누르면 자동 접근</p><button id="land-button" class="primary-button" disabled>행성 가까이에서 착륙</button><button id="refuel-button" class="subtle-button">연료 합성 · 식물 3개</button></div>
     </main>
     <footer class="statusbar"><span><span class="status-light"></span> <span id="status-label">탐사 장비 정상</span></span><span id="phase-status">튜토리얼 · 완료 후 본게임</span><button id="settings-button">저장 관리</button></footer>
   </div>
@@ -643,6 +661,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const VERSION=1, SURFACE_MAP_SCALE=1.5, WORLD_LIMIT=Math.round(1320*SURFACE_MAP_SCALE), TERRAIN_LIMIT=Math.round(1750*SURFACE_MAP_SCALE), TAU=Math.PI*2;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const SPACE_CEILING=650;
+  const orbitDistance=(ship,p)=>Math.hypot(ship.x-p.x,ship.y-p.y,ship.z||0)-p.r;
   function rand(seed){let s=seed>>>0;return()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
   const PLANETS=[
     {id:'verdant',name:'베르단트',code:'VERDANT–01',kind:'온화한 숲 행성',temp:'21°C',gravity:1.0,seed:4201,x:-480,y:70,r:130,color:'#73bc91',light:'#b2ddb3',dark:'#245c57',ground:['#315f53','#356658','#3d7060','#497d63','#558668'],water:'#1e5055',flora:'#73b18c',accent:'#c3f379',species:['mossling','lumi','mistmoth','leafspine'],resource:'식물 · 베르단트 전용',description:'별빛을 머금은 숲, 느릿하게 걷는 작은 생명들과 안개 날개 요정이 머무는 곳. 당신의 첫 보금자리로 완벽한 행성입니다.',oxygen:.11},
@@ -845,7 +865,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       this.travel=this.state.travel||null;delete this.state.travel;
       this.markSignal();
     }
-    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],toolTiers:{pickaxe:0,axe:0,sword:0},equippedTool:null,flight:null,signals:[],worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},shipParts:emptyParts(),probeQuest:{stage:'available',age:0}};}
+    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,z:0,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],toolTiers:{pickaxe:0,axe:0,sword:0},equippedTool:null,flight:null,signals:[],worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},shipParts:emptyParts(),probeQuest:{stage:'available',age:0}};}
     validate(input){
       if(!input||input.version!==VERSION||!['surface','space'].includes(input.mode)||!PLANETS.some(p=>p.id===input.planet))throw Error('Invalid save');
       const s=this.fresh();s.training=input.training===true;if(s.training)s.trainingLayout=2;
@@ -854,6 +874,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         const limit=key==='player'?WORLD_LIMIT:2600;
         s[key]={x:clamp(input[key].x,-limit,limit),y:clamp(input[key].y,-limit,limit),angle:Number.isFinite(input[key].angle)?input[key].angle:0};
       }
+      // Earlier versions used a different altitude datum. Their ships start in the orbital plane.
+      s.ship.z=input.mode==='space'&&Number.isFinite(input.ship.z)?clamp(input.ship.z,-SPACE_CEILING,SPACE_CEILING):0;
       s.ship.altitude=0;s.mode=input.mode;s.planet=input.planet;s.oxygen=clamp(Number(input.oxygen)||100,1,100);s.fuel=clamp(Number(input.fuel)||0,0,100);s.time=clamp(Number(input.time)||0,0,1e9);
       for(const r of Object.keys(s.inventory))s.inventory[r]=clamp(Math.floor(Number(input.inventory?.[r])||0),0,99999);
       // Older expeditions receive their starter equipment once; explicit empty bags stay empty.
@@ -1195,7 +1217,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     nearest(range){
       if(this.flight||this.probeCinematic)return null;
       if(this.state.mode==='space'){
-        const p=PLANETS.map(p=>({kind:'planet',entity:p,d:Math.hypot(this.state.ship.x-p.x,this.state.ship.y-p.y)-p.r})).sort((a,b)=>a.d-b.d)[0];return p.d<105?p:null;
+        const p=PLANETS.map(p=>({kind:'planet',entity:p,d:orbitDistance(this.state.ship,p)})).sort((a,b)=>a.d-b.d)[0];return p.d<=105?p:null;
       }
       const p=this.state.player,w=this.world(),items=[];
       // The ring, interaction prompt and next swing must all refer to the chosen node.
@@ -1214,6 +1236,21 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       items.push({kind:'ship',entity:{x:0,y:0},d:dist(p,{x:0,y:0})-30});
       return items.filter(i=>i.d<(range??140)).sort((a,b)=>a.d-b.d)[0]||null;
     }
+    // Keep expedition timers on active play time while limiting physics catch-up to six ticks.
+    frameTime(seconds){
+      if(this.paused||!Number.isFinite(seconds)||seconds<=0)return 0;
+      const physics=Math.min(.1,seconds);
+      if(!this.state.training)this.state.time+=seconds-physics;
+      return physics;
+    }
+    flyToPlanet(id){
+      const p=PLANETS.find(q=>q.id===id);
+      if(!p||this.paused||this.travel||this.flight||this.state.mode!=='space')return {ok:false,reason:'우주 비행 중 행성을 선택하세요.'};
+      const access=this.planetAccess(id);
+      if(!access.ok)return access;
+      this.moveTarget={x:p.x,y:p.y,z:0,planet:id};
+      return {ok:true};
+    }
     tick(dt,input={}){
       if(this.paused)return;
       dt=clamp(dt,0,.05);const s=this.state;s.time+=dt;this.pulse+=dt;
@@ -1225,14 +1262,27 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(this.travel){this.travel.age+=dt;if(this.travel.age>2.4)this.finishTravel();return;}
       if(this.solarCharge>0){this.solarCharge-=dt;if(this.solarCharge<=0){s.fuel=clamp(s.fuel+22,0,100);this.emit('message',{text:'비상 태양광 충전 완료! 연료 +22'});this.emit('save');}}
       const actor=s.mode==='surface'?s.player:s.ship;
+      const space=s.mode==='space';
       let dx=Number.isFinite(input.dx)?input.dx:(input.right?1:0)-(input.left?1:0),dy=Number.isFinite(input.dy)?input.dy:(input.down?1:0)-(input.up?1:0);
-      if(dx||dy){this.moveTarget=null;this.pendingInteraction=null;this.miningTarget=null;}
+      let dz=space?Number(!!input.ascend)-Number(!!input.descend):0;
+      if(space&&Number.isFinite(input.yaw)){
+        const c=Math.cos(input.yaw),sn=Math.sin(input.yaw);
+        [dx,dy]=[dx*c-dy*sn,dx*sn+dy*c];
+      }
+      if(dx||dy||dz){this.moveTarget=null;this.pendingInteraction=null;this.miningTarget=null;}
       if(this.selectedBuild||(this.moveTarget&&!this.pendingInteraction))this.miningTarget=null;
       if(this.moveTarget&&!dx&&!dy){
         const via=this.moveTarget.via;
         while(via?.length&&dist(actor,via[via.length-1])<16)via.pop();
-        const aim=via?.length?via[via.length-1]:this.moveTarget,d=dist(actor,aim);
-        if(d>7){dx=(aim.x-actor.x)/d;dy=(aim.y-actor.y)/d;}else{
+        const aim=via?.length?via[via.length-1]:this.moveTarget;
+        const destination=space&&PLANETS.find(p=>p.id===aim.planet);
+        const lift=space&&Number.isFinite(aim.z)?aim.z-(actor.z||0):0;
+        const d=Math.hypot(aim.x-actor.x,aim.y-actor.y,lift);
+        if(d>(destination?destination.r+70:7)){dx=(aim.x-actor.x)/d;dy=(aim.y-actor.y)/d;dz=lift/d;}else{
+          if(space){
+            this.velocity={x:0,y:0,z:0};
+            if(destination)this.emit('message',{text:destination.name+' 궤도 도착 · 착륙을 선택하세요.'});
+          }
           if(this.moveTarget.survey&&this.waypoint?.rare===this.moveTarget.survey){
             const c=this.rareTarget();
             this.emit('message',{text:c&&dist(s.player,c)<this.shipInfo().radius?'희귀 신호 포착! 스캔한 뒤 도감을 열어 보세요.':'신호 쪽으로 조금 더 가까이 이동해 보세요.'});
@@ -1240,21 +1290,38 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
           this.moveTarget=null;
         }
       }
-      const len=Math.hypot(dx,dy),moving=len>.01;
+      const len=Math.hypot(dx,dy,dz),moving=len>.01;
       if(this.motionMode!==s.mode){this.motionMode=s.mode;this.velocity={x:0,y:0,z:0};this.pendingInteraction=null;this.waypoint=null;}
       const tier=s.training?0:s.progression.shipTier;
       const speed=s.mode==='surface'?(input.run?218:144)*surfaceSpeedMultiplier(this.planet()):(s.fuel>0?(input.run?540:250)*speedFor(tier,s.training?0:s.shipParts.engine):95);
       const response=1-Math.exp(-dt*(s.mode==='surface'?15:6));
       this.velocity.x+=((moving?dx/len*speed:0)-this.velocity.x)*response;
       this.velocity.y+=((moving?dy/len*speed:0)-this.velocity.y)*response;
+      if(space)this.velocity.z+=((moving?dz/len*speed:0)-this.velocity.z)*response;
       if(Math.hypot(this.velocity.x,this.velocity.y)<.2&&!moving){this.velocity.x=0;this.velocity.y=0;}
       actor.x+=this.velocity.x*dt;actor.y+=this.velocity.y*dt;
-      if(moving){const difference=Math.atan2(Math.sin(Math.atan2(dy,dx)-actor.angle),Math.cos(Math.atan2(dy,dx)-actor.angle));actor.angle+=difference*(1-Math.exp(-dt*13));}
+      if(dx||dy){const difference=Math.atan2(Math.sin(Math.atan2(dy,dx)-actor.angle),Math.cos(Math.atan2(dy,dx)-actor.angle));actor.angle+=difference*(1-Math.exp(-dt*13));}
       const limit=s.mode==='surface'?WORLD_LIMIT:2300;actor.x=clamp(actor.x,-limit,limit);actor.y=clamp(actor.y,-limit,limit);
       if(s.training&&s.mode==='surface'){actor.x=clamp(actor.x,-720,740);actor.y=clamp(actor.y,-270,660);}
-      this.moving=Math.hypot(this.velocity.x,this.velocity.y)>2;this.boosting=this.moving&&!!input.run;
-      if(s.mode==='space'){
-        s.ship.altitude=0;this.velocity.z=0;
+      if(space){
+        if(!moving&&Math.abs(this.velocity.z)<.2)this.velocity.z=0;
+        actor.z=clamp((actor.z||0)+this.velocity.z*dt,-SPACE_CEILING,SPACE_CEILING);
+        if(Math.abs(actor.z)===SPACE_CEILING)this.velocity.z=0;
+        // Slide across the flight boundary instead of crossing a planet or auto-landing.
+        for(const p of PLANETS){
+          if(orbitDistance(actor,p)>=24)continue;
+          const nx=actor.x-p.x,ny=actor.y-p.y,nz=actor.z,d=Math.hypot(nx,ny,nz);
+          const normal=d?[nx/d,ny/d,nz/d]:[0,1,0],v=this.velocity;
+          const inward=Math.min(0,v.x*normal[0]+v.y*normal[1]+v.z*normal[2]);
+          for(const [i,axis] of ['x','y','z'].entries()){
+            actor[axis]=(p[axis]||0)+normal[i]*(p.r+24);
+            v[axis]-=normal[i]*inward;
+          }
+          if(this.moveTarget){this.moveTarget=null;this.emit('message',{text:p.name+' 궤도예요. 상승하거나 방향을 바꾸세요.'});}
+        }
+      }
+      this.moving=Math.hypot(this.velocity.x,this.velocity.y,this.velocity.z)>2;this.boosting=this.moving&&!!input.run;
+      if(space){
         if(this.moving)s.fuel=clamp(s.fuel-dt*(input.run?.8:.28)*(warpFor(tier,s.training?0:s.shipParts.recycler)/18),0,100);
       }
       if(s.mode==='surface'){
@@ -1523,7 +1590,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const locked=this.trainingGate(2,'먼저 루미를 만나고 철광석 하나를 끝까지 채굴하세요.');if(locked)return locked;
       if(this.scanCooldown>0){this.emit('message',{text:'스캐너 충전 중 · '+Math.ceil(this.scanCooldown)+'초'});return{ok:false,reason:'스캐너 충전 중'};}
       const {radius,recharge}=this.shipInfo();
-      this.scanCooldown=recharge;const pos=this.state.mode==='surface'?this.state.player:this.state.ship;this.scanRing={x:pos.x,y:pos.y,age:0,radius};this.emit('effect',{kind:'scan',scanAction:true});
+      this.scanCooldown=recharge;const pos=this.state.mode==='surface'?this.state.player:this.state.ship;this.scanRing={x:pos.x,y:pos.y,z:pos.z||0,age:0,radius};this.emit('effect',{kind:'scan',scanAction:true});
       if(this.state.mode==='space'){this.emit('message',{text:'행성 5개 감지. M 키로 성계 지도를 열어보세요.'});return{ok:true,planets:PLANETS.length};}
       const nearby=this.world().creatures.filter(c=>dist(c,pos)<radius);let found=0;for(const c of nearby)if(this.discover(c.species))found++;
       const nodes=this.world().nodes.filter(n=>n.hp>0&&dist(n,pos)<radius).length;
@@ -1567,7 +1634,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(this.paused||this.travel||this.flight||this.probeCinematic)return{ok:false,reason:'잠시 기다려주세요.'};
       if(this.state.mode!=='space')return{ok:false,reason:'이미 행성에 착륙해 있어요.'};
       const target=id?PLANETS.find(p=>p.id===id):this.nearest()?.entity;
-      if(!target||Math.hypot(target.x-this.state.ship.x,target.y-this.state.ship.y)>target.r+105){this.emit('message',{text:'행성에 더 가까이 다가가거나 M으로 항로를 설정하세요.'});return{ok:false,reason:'착륙 범위 밖입니다.'};}
+      if(!target||orbitDistance(this.state.ship,target)>105){this.emit('message',{text:'행성에 더 가까이 다가가거나 M으로 항로를 설정하세요.'});return{ok:false,reason:'착륙 범위 밖입니다.'};}
       const access=this.planetAccess(target.id);if(!access.ok){this.emit('message',{text:access.reason,error:true});return access;}
       this.state.planet=target.id;this.state.mode='surface';this.state.player={x:90,y:100,angle:0};this.state.oxygen=100;this.ensureWorld(target.id);this.moveTarget=null;
       this.startFlight('land');return{ok:true,phase:'landing',planet:target.id};
@@ -1578,7 +1645,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     finishFlight(){
       if(!this.flight)return;const {kind}=this.flight,p=this.planet();this.state.flight=null;this.state.oxygen=100;
-      if(kind==='launch'){this.state.mode='space';this.state.ship={x:p.x,y:p.y+p.r+155,angle:-Math.PI/2,altitude:0};this.emit('message',{text:'이륙 완료! 방향키로 비행하거나 M 키로 성계 지도를 열어보세요.'});}
+      if(kind==='launch'){this.state.mode='space';this.state.ship={x:p.x,y:p.y+p.r+155,angle:-Math.PI/2,z:0,altitude:0};this.emit('message',{text:'이륙 완료! 드래그로 둘러보고 행성을 눌러 접근하세요. 지도에서 워프할 수도 있어요.'});}
       else{if(!this.state.visited.includes(p.id)){this.state.visited.push(p.id);this.awardXp(XP_REWARDS.planet,'새 행성 착륙');this.emit('planet-discovery',{planet:p.id});}this.emit('message',{text:p.name+'에 착륙했어요. 새로운 탐험을 시작하세요!'});}
       this.motionMode=this.state.mode;
       if(kind==='land')this.markSignal();
@@ -1591,9 +1658,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const access=this.planetAccess(id);if(!access.ok){this.emit('message',{text:access.reason,error:true});return access;}
       const cost=this.shipInfo().warpCost;
       if(this.state.fuel<cost){this.emit('message',{text:'연료가 '+cost+' 필요해요. 연료 합성 또는 비상 충전을 이용하세요.',error:true});return{ok:false,reason:'연료 부족'};}
-      this.state.fuel-=cost;this.state.stats.travel++;this.travel={planet:id,age:0};this.moveTarget=null;this.emit('save');this.emit('effect',{kind:'warp'});this.emit('message',{text:target.name+' 궤도로 이동 중…'});return{ok:true,planet:id,cost};
+      this.velocity={x:0,y:0,z:0};this.moving=this.boosting=false;this.state.fuel-=cost;this.state.stats.travel++;this.travel={planet:id,age:0};this.moveTarget=null;this.emit('save');this.emit('effect',{kind:'warp'});this.emit('message',{text:target.name+' 궤도로 이동 중…'});return{ok:true,planet:id,cost};
     }
-    finishTravel(){if(!this.travel)return;const target=PLANETS.find(p=>p.id===this.travel.planet);this.state.ship={x:target.x,y:target.y+target.r+65,angle:-Math.PI/2,altitude:0};this.travel=null;this.emit('message',{text:target.name+' 궤도 도착. E 또는 착륙 버튼을 눌러주세요.'});this.emit('save');}
+    finishTravel(){if(!this.travel)return;const target=PLANETS.find(p=>p.id===this.travel.planet);this.state.ship={x:target.x,y:target.y+target.r+65,angle:-Math.PI/2,z:0,altitude:0};this.travel=null;this.emit('message',{text:target.name+' 궤도 도착. E 또는 착륙 버튼을 눌러주세요.'});this.emit('save');}
     refuel(){
       if(this.paused||this.travel||this.flight||this.probeCinematic)return{ok:false,reason:'잠시 기다려주세요.'};
       if(this.state.fuel>=99){this.emit('message',{text:'연료가 충분해요!'});return{ok:false,reason:'연료 가득'};}
@@ -1604,7 +1671,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
     nearbyState(){return{shipParts:{...this.state.shipParts},shipStats:this.shipInfo(),signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,SPACE_CEILING,orbitDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);
@@ -1686,22 +1753,53 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   function line(c,points,color,width=1){c.beginPath();points.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle=color;c.lineWidth=width;c.stroke();}
   function rounded(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
   function glow(c,x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');ellipse(c,x,y,r,r,g);}
-  function creature(c,id,t=0,scale=1,met=false){
+  const habitat=id=>PLANETS.find(p=>p.id===SPECIES[id]?.planet)||PLANETS[0];
+  function shades(gradient,stops){
+    for(const [position,color] of stops)gradient.addColorStop(position,color);
+    return gradient;
+  }
+  // Light comes from the same upper-left sky as the terrain. Keep each species' base hue.
+  function creature(c,id,t=0,scale=1,met=false,planet=habitat(id)){
     const sp=SPECIES[id];if(!sp)return;c.save();c.scale(scale,scale);
-    const bob=Math.sin(t*2.6)*2,blink=Math.sin(t*1.7+id.length)>.92;
-    const eye=(x,y,w=2.6,h=4)=>{ellipse(c,x,y,w,blink?1.1:h,'#1d3b3e');if(!blink)ellipse(c,x-.6,y-1,1,1.3,'#fffff2');};
+    const bob=Math.sin(t*2.6)*2,blink=Math.sin(t*1.7+id.length)>.989;
+    const coat=shades(c.createRadialGradient(-10,-32,1,-7,-24,34),
+      [[0,'#fffde6'],[.36,sp.color],[.61,sp.color],[.92,sp.dark],[1,planet.light]]);
+    const eye=(x,y,w=2.6,h=4)=>{
+      ellipse(c,x,y+.45,w+.45,blink?1.1:h+.5,'#ffffff6b');
+      ellipse(c,x,y,w,blink?1:h,'#142e3a');
+      if(!blink){
+        ellipse(c,x+.25*w,y+.48*h,w*.55,h*.28,planet.light+'ab');
+        ellipse(c,x-.3*w,y-.32*h,w*.4,h*.34,'#fffff2');
+      }
+    };
     const cheek=(x,y,col='#efac8c55')=>ellipse(c,x,y,4,2,col);
-    ellipse(c,2,5,22,8,'#15252530');c.translate(0,-Math.abs(bob));
+    ellipse(c,3,6,23,8,'#13213044');ellipse(c,1,5,15,5,planet.dark+'99');
+    c.translate(0,-Math.abs(bob));glow(c,-8,-21,37,planet.accent+'35');
     if(id==='mossling'){
-      ellipse(c,0,-12,24,25,sp.dark);ellipse(c,-2,-17,22,23,sp.color);ellipse(c,-8,-23,10,13,'#f7ffef1f');
+      ellipse(c,0,-12,24,25,sp.dark);ellipse(c,-2,-17,22,23,coat);ellipse(c,-8,-23,10,13,'#f7ffef1f');
       ellipse(c,-13,5,7,4,sp.dark);ellipse(c,12,5,7,4,sp.dark);ellipse(c,0,-2,12,8,'#d9efb9');
-      line(c,[[0,-34],[0,-52]],'#699b73',3.2);ellipse(c,-9,-48,10,6,'#7dbc6b');ellipse(c,10,-54,12,7,'#c5ef86');
-      ellipse(c,-15,-33,5,7,'#8cd08d');ellipse(c,17,-30,6,8,'#9be29c');
+      c.save();c.translate(0,-35);c.rotate(Math.sin(t*2.5)*.12);
+      line(c,[[0,0],[0,-15]],'#467959',3);
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);c.translate(0,side===1?-15:-10);
+        c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(5,-15,23,-11);
+        c.quadraticCurveTo(17,7,0,0);c.fillStyle=side===1?'#b9ea68':'#85c768';c.fill();
+        polygon(c,[[0,0],[13,-5],[23,-11],[17,-1],[9,2]],'#44785282');
+        line(c,[[0,0],[10,-5],[20,-10]],'#e2ffa6',1);
+        ellipse(c,10,-8,2,1,'#ffffe9ac');c.restore();
+      }
+      c.restore();
+      for(const side of [-1,1]){
+        polygon(c,[[side*10,-31],[side*22,-40],[side*22,-29],[side*17,-24]],'#53966b');
+        polygon(c,[[side*11,-32],[side*21,-38],[side*17,-28]],'#c4ef95');
+        ellipse(c,side*16,-6,4.6,5,'#a6d47c');
+      }
+      for(const x of [-5,0,5])ellipse(c,x,-30+Math.abs(x)*.45,1.5,2,'#fffcc3');
       for(const x of[-8,-2,4,10])ellipse(c,x,-9,1.5,1.2,'#6c8b59aa');
       eye(-8,-18);eye(9,-18);line(c,[[-4,-9],[0,-6],[5,-9]],'#4a6656',1.5);cheek(-15,-11,'#f3d59c44');cheek(14,-11,'#f3d59c44');
     }else if(id==='lumi'){
       c.translate(0,-15-bob*2.3);glow(c,0,-18,52,'#b1f7fd1f');
-      ellipse(c,0,-13,18,22,'#4e8b97');ellipse(c,0,-18,17,20,sp.color);ellipse(c,-5,-25,7,9,'#ffffff26');
+      ellipse(c,0,-13,18,22,'#4e8b97');ellipse(c,0,-18,17,20,coat);ellipse(c,-5,-25,7,9,'#ffffff26');
       ellipse(c,0,-10,8,9,'#dfffff88');polygon(c,[[-7,-35],[0,-43],[7,-35],[0,-29]],'#eaffff88');
       for(const side of[-1,1])line(c,[[side*8,0],[side*13,12+Math.sin(t*3+side)*3]],'#b9f2e8aa',2.8);
       for(let i=0;i<2;i++)line(c,[[-2+i*5,2],[-4+i*6,15+Math.sin(t*4+i)*4]],'#b9f2e8aa',2.6);
@@ -1709,22 +1807,29 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       eye(-6,-18,2.2,3.6);eye(6,-18,2.2,3.6);line(c,[[-3,-8],[0,-6],[3,-8]],'#48737b',1.4);
     }else if(id==='mistmoth'){
       c.translate(0,-5-bob*.6);glow(c,0,-18,58,'#d8fff425');
-      for(const side of[-1,1]){ellipse(c,side*13,-20,16,12,'#7fa8a2');ellipse(c,side*11,-20,14,10,sp.color);ellipse(c,side*18,-12,11,8,'#bdf5debb');ellipse(c,side*6,-11,9,7,'#f7fff5aa');}
+      for(const side of[-1,1]){
+        c.save();c.scale(side,1);c.translate(2,-18);c.rotate(.19*Math.sin(t*6)-.34);
+        c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(13,-21,33,-12);
+        c.quadraticCurveTo(25,12,0,0);c.fillStyle=coat;c.fill();c.strokeStyle='#b5f7d4';c.stroke();
+        ellipse(c,14,7,12,7,'#a1e6cfcc');
+        line(c,[[2,0],[18,-4],[30,-11]],'#71aba8',1.1);
+        line(c,[[4,1],[15,6],[23,6]],'#f2ffdf',1.1);
+        ellipse(c,21,-8,3,2,'#fffad0');ellipse(c,14,8,2,2,'#ffffff');c.restore();
+      }
       ellipse(c,0,-16,10,20,'#5c7f7d');ellipse(c,0,-17,8,18,'#e8fff5');
       line(c,[[-2,-28],[-8,-36]],'#8fcdb6',2);line(c,[[2,-28],[8,-36]],'#8fcdb6',2);ellipse(c,-9,-37,3,2,'#f7fff5');ellipse(c,9,-37,3,2,'#f7fff5');
       for(const side of[-1,1]){line(c,[[side*3,-7],[side*6,6+Math.sin(t*3+side)]],'#7fa8a2',2);line(c,[[side*2,-2],[side*5,12+Math.sin(t*4+side)]],'#7fa8a2',2);}
       eye(-3,-18,1.9,3.1);eye(3,-18,1.9,3.1);line(c,[[-2,-9],[0,-7],[2,-9]],'#658b86',1.2);
-      for(const p of[[-22,-18],[-15,-26],[21,-15],[16,-27]])ellipse(c,p[0],p[1],1.8,1.8,'#f9ffd9aa');
     }else if(id==='dunecrab'){
       for(const side of[-1,1])for(let j=0;j<3;j++)line(c,[[side*12,-4+j*3],[side*(24+j*2),-5+j*6],[side*(31+j*2),2+j*4+Math.sin(t*3+j)]],sp.dark,4);
-      ellipse(c,0,-12,24,17,sp.dark);ellipse(c,0,-18,22,14,sp.color);ellipse(c,0,-17,13,7,'#ffd8a8');
+      ellipse(c,0,-12,24,17,sp.dark);ellipse(c,0,-18,22,14,coat);ellipse(c,0,-17,13,7,'#ffd8a8');
       for(const side of[-1,1]){line(c,[[side*8,-21],[side*10,-33]],sp.dark,3);ellipse(c,side*11,-35,4,6,'#f7dfb4');eye(side*11,-36,1.5,2.4);}
-      for(const side of[-1,1]){line(c,[[side*17,-15],[side*28,-25]],sp.dark,4);polygon(c,[[side*28,-25],[side*38,-29],[side*36,-18],[side*24,-14]],sp.color);polygon(c,[[side*33,-25],[side*42,-30],[side*36,-34]],'#ffe2b5');}
+      for(const side of[-1,1]){line(c,[[side*17,-15],[side*28,-25]],sp.dark,4);polygon(c,[[side*28,-25],[side*38,-29],[side*36,-18],[side*24,-14]],coat);polygon(c,[[side*33,-25],[side*42,-30],[side*36,-34]],'#ffe2b5');}
       for(const x of[-10,-4,3,10])ellipse(c,x,-18,1.6,1.2,'#c98c67');
       line(c,[[-6,-8],[0,-5],[6,-8]],'#7d5a45',1.6);
     }else if(id==='sunwhorl'){
       c.translate(0,-10-bob*1.4);glow(c,0,-20,54,'#ffd78924');
-      ellipse(c,0,-18,18,19,sp.dark);ellipse(c,0,-20,15,16,sp.color);ellipse(c,0,-20,7,8,'#fff2be88');
+      ellipse(c,0,-18,18,19,sp.dark);ellipse(c,0,-20,15,16,coat);ellipse(c,0,-20,7,8,'#fff2be88');
       ellipse(c,0,-20,28,10,'#f3bf6d22');line(c,[[-22,-20],[-15,-20]],'#f9df9e88',2);line(c,[[15,-20],[22,-20]],'#f9df9e88',2);
       for(const side of[-1,1])line(c,[[side*10,-8],[side*16,6+Math.sin(t*2+side)*3]],'#e8bf72aa',3);
       for(const side of[-1,1])line(c,[[side*4,-3],[side*7,14+Math.sin(t*3+side)*4]],'#e8bf72aa',2.5);
@@ -1733,14 +1838,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       eye(-5,-20,2.1,3.2);eye(5,-20,2.1,3.2);line(c,[[-3,-12],[0,-10],[3,-12]],'#976942',1.3);
     }else if(id==='snowpuff'){
       glow(c,0,-14,45,'#d8f4ff18');
-      for(const x of[-15,-5,5,15])ellipse(c,x,-10-Math.abs(x)/6,10,9,sp.color);
-      ellipse(c,0,-12,25,21,sp.dark);ellipse(c,0,-16,23,20,sp.color);ellipse(c,-8,-23,10,11,'#ffffff30');
-      ellipse(c,-14,-33,8,21,sp.dark);ellipse(c,13,-34,8,22,sp.color);ellipse(c,-15,-39,5,10,'#eef7ff');ellipse(c,14,-40,5,10,'#eef7ff');
+      for(const x of[-15,-5,5,15])ellipse(c,x,-10-Math.abs(x)/6,10,9,coat);
+      ellipse(c,0,-12,25,21,sp.dark);ellipse(c,0,-16,23,20,coat);ellipse(c,-8,-23,10,11,'#ffffff30');
+      ellipse(c,-14,-33,8,21,sp.dark);ellipse(c,13,-34,8,22,coat);ellipse(c,-15,-39,5,10,'#eef7ff');ellipse(c,14,-40,5,10,'#eef7ff');
       ellipse(c,-12,4,7,4,sp.dark);ellipse(c,11,4,7,4,sp.dark);polygon(c,[[0,-12],[-3,-6],[0,-2],[3,-6]],'#b6dfff');
       eye(-8,-18);eye(8,-18);line(c,[[-3,-9],[0,-6],[3,-9]],'#516e85',1.4);cheek(-14,-11,'#d3ecff77');cheek(14,-11,'#d3ecff77');
     }else if(id==='aurorayne'){
       glow(c,0,-16,58,'#b7f8ff1d');
-      ellipse(c,0,-12,23,24,sp.dark);ellipse(c,0,-16,21,22,sp.color);ellipse(c,0,-2,10,7,'#eaffff88');
+      ellipse(c,0,-12,23,24,sp.dark);ellipse(c,0,-16,21,22,coat);ellipse(c,0,-2,10,7,'#eaffff88');
       for(const side of[-1,1]){ellipse(c,side*14,-32,7,20,sp.dark);polygon(c,[[side*10,-39],[side*15,-55],[side*20,-39]],'#dffeffaa');}
       polygon(c,[[-6,-46],[-2,-60],[3,-48],[7,-61],[12,-45],[4,-43]],'#aaf5ff88');
       line(c,[[-10,-44],[-14,-58]],'#bffaffaa',2);line(c,[[10,-44],[14,-58]],'#bffaffaa',2);
@@ -1748,7 +1853,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       for(const p of[[-18,-24],[18,-24],[-23,-10],[23,-11]])ellipse(c,p[0],p[1],2,2,'#dfffffaa');
       eye(-7,-18,2.4,3.8);eye(7,-18,2.4,3.8);line(c,[[-3,-9],[0,-6],[3,-9]],'#62839d',1.4);
     }else if(id==='emberling'){
-      glow(c,0,-15,48,'#ff9f6d25');ellipse(c,0,-12,23,25,sp.dark);ellipse(c,-2,-17,21,22,sp.color);
+      glow(c,0,-15,48,'#ff9f6d25');ellipse(c,0,-12,23,25,sp.dark);ellipse(c,-2,-17,21,22,coat);
       polygon(c,[[-13,-26],[-10,-47],[-2,-36],[5,-57],[11,-40],[16,-26],[8,-29],[2,-21],[-4,-29]],'#ff934f');polygon(c,[[-4,-27],[2,-43],[8,-25]],'#ffe6a3');
       ellipse(c,0,-11,7,10,'#ffd08caa');ellipse(c,-13,5,7,4,sp.dark);ellipse(c,12,5,7,4,sp.dark);
       line(c,[[14,-3],[22,4],[18,12]],'#d46a4d',3);polygon(c,[[18,12],[24,14],[20,18]],'#ffb066');
@@ -1756,7 +1861,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       eye(-8,-18);eye(8,-18);line(c,[[-4,-9],[0,-4],[5,-9]],'#7f514c',1.5);cheek(-14,-11,'#ffb39a55');cheek(13,-11,'#ffb39a55');
     }else if(id==='cinderwisp'){
       c.translate(0,-14-bob*2.1);glow(c,0,-18,56,'#ffbb7a2a');
-      ellipse(c,0,-15,16,18,sp.dark);ellipse(c,0,-18,14,16,sp.color);polygon(c,[[-8,-22],[-2,-38],[4,-24],[9,-40],[14,-18],[4,-13],[-4,-11]],'#ffb16c');
+      ellipse(c,0,-15,16,18,sp.dark);ellipse(c,0,-18,14,16,coat);polygon(c,[[-8,-22],[-2,-38],[4,-24],[9,-40],[14,-18],[4,-13],[-4,-11]],'#ffb16c');
       ellipse(c,0,-14,6,7,'#ffe0b0aa');
       for(const ring of[-24,-18,-12])ellipse(c,0,ring,20+(ring+24),6,'#ffd39322');
       for(const side of[-1,1])line(c,[[side*7,-5],[side*11,7+Math.sin(t*3+side)*2]],'#d87a54aa',2.8);
@@ -1765,7 +1870,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       eye(-5,-18,2,3.1);eye(5,-18,2,3.1);line(c,[[-3,-10],[0,-7],[3,-10]],'#87504a',1.3);
     }else if(id==='prismite'){
       glow(c,0,-18,54,'#e7b6fd1f');
-      polygon(c,[[-23,-15],[-12,-37],[1,-44],[21,-27],[23,-4],[8,7],[-17,3]],sp.color);polygon(c,[[1,-44],[21,-27],[23,-4],[6,-13]],sp.dark);
+      polygon(c,[[-23,-15],[-12,-37],[1,-44],[21,-27],[23,-4],[8,7],[-17,3]],coat);polygon(c,[[1,-44],[21,-27],[23,-4],[6,-13]],sp.dark);
       polygon(c,[[-8,-20],[2,-30],[10,-20],[0,-8]],'#ffffff26');
       for(const shard of[[-28,-28,-20,-20],[24,-35,31,-26],[-24,4,-15,12]]){polygon(c,[[shard[0],shard[1]],[shard[2],shard[3]],[shard[2]-4,shard[3]+7],[shard[0]-5,shard[1]+5]],'#f0d7ff88');}
       line(c,[[-5,4],[-9,14]],'#8a70ac',3);line(c,[[8,5],[11,14]],'#8a70ac',3);line(c,[[0,6],[0,18]],'#8a70ac',3);
@@ -1773,7 +1878,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       eye(-7,-17,2.2,3.6);eye(7,-17,2.2,3.6);line(c,[[-3,-8],[0,-5],[3,-8]],'#635173',1.4);
     }else if(id==='veilfox'){
       glow(c,0,-18,60,'#efe4ff1f');
-      ellipse(c,0,-12,24,18,sp.dark);ellipse(c,0,-16,22,17,sp.color);ellipse(c,-8,-21,7,8,'#ffffff2a');
+      ellipse(c,0,-12,24,18,sp.dark);ellipse(c,0,-16,22,17,coat);ellipse(c,-8,-21,7,8,'#ffffff2a');
       polygon(c,[[-15,-24],[-10,-43],[-2,-28]],sp.dark);polygon(c,[[15,-24],[10,-43],[2,-28]],sp.dark);polygon(c,[[-12,-29],[-9,-39],[-4,-30]],'#f8f0ff');polygon(c,[[12,-29],[9,-39],[4,-30]],'#f8f0ff');
       ellipse(c,-12,1,7,4,sp.dark);ellipse(c,12,1,7,4,sp.dark);
       for(const tail of[-16,-6,6,16]){line(c,[[tail>0?10:-10,-5],[tail,-18],[tail+(tail>0?4:-4),-31+Math.sin(t*2+tail)*2]],'#bda8e4aa',3);ellipse(c,tail+(tail>0?4:-4),-33+Math.sin(t*2+tail)*2,8,5,'#f7f0ff88');}
@@ -1811,7 +1916,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         polygon(c,[[13,-23],[38,-34+wing],[22,-17+wing*.2],[14,-13]],'#ffdf89');
         line(c,[[18,-13],[27,-15],[34,-23+wing*.6]],'#fff2bd',2);c.restore();
       }
-      ellipse(c,0,-18,20,20,sp.dark);ellipse(c,0,-20,19,18,sp.color);
+      ellipse(c,0,-18,20,20,sp.dark);ellipse(c,0,-20,19,18,coat);
       ellipse(c,0,-12,15,11,'#fff0c6');polygon(c,[[0,-35],[6,-29],[0,-24],[-6,-29]],'#fff8cf');
       for(const d of [-1,1]){eye(9*d,-17);cheek(13*d,-11);ellipse(c,d*9,-30,1.8,1.8,'#c46954');}
       line(c,[[-4,-10],[0,-7],[4,-10]],sp.dark,1.7);
@@ -1823,7 +1928,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       ellipse(c,0,-12,17,18,'#daeefc');
       for(const d of [-1,1]){
         ellipse(c,d*7,-26,11,13,'#f4fcff');
-        polygon(c,[[d*6,-41],[d*11,-56],[d*16,-41]],sp.color);
+        polygon(c,[[d*6,-41],[d*11,-56],[d*16,-41]],coat);
         polygon(c,[[d*11,-56],[d*12,-42],[d*16,-41]],'#ddffff');
         eye(d*10,-26,2.5,3.6);cheek(d*14,-20);
       }
@@ -1841,9 +1946,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       for(const d of [-1,1]){
         line(c,[[d*7,-44],[d*5,-36],[d*18,-28],[d*22,-12]],'#ff8852',3);
         line(c,[[d*18,-28],[d*26,-25],[d*29,-19]],'#ffc460',2);
-        ellipse(c,22*d,1,8,6,'#8f4d52');ellipse(c,22*d,0,6,4,sp.color);
+        ellipse(c,22*d,1,8,6,'#8f4d52');ellipse(c,22*d,0,6,4,coat);
       }
-      ellipse(c,0,-10,19,16,'#e86d43');ellipse(c,0,-10,17,14,sp.color);
+      ellipse(c,0,-10,19,16,'#e86d43');ellipse(c,0,-10,17,14,coat);
       ellipse(c,0,-4,13,8,'#ffda88');eye(-10,-12);eye(10,-12);
       line(c,[[-5,-5],[0,-3],[5,-5]],sp.dark,1.5);glow(c,0,-40,19,'#ff8f3e55');
     }else if(id==='bellnova'){
@@ -1853,7 +1958,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         line(c,[[x,-23],[x+Math.sin(t*3+j)*4,-7],[tip,y]],j%2?'#fbccfc':'#8ff6f8',2);
         polygon(c,[[tip,y-4],[tip+2.5,y],[tip,y+4],[tip-2.5,y]],'#fff3c2');
       }
-      ellipse(c,0,-27,24,21,sp.dark);ellipse(c,0,-30,24,21,sp.color);
+      ellipse(c,0,-27,24,21,sp.dark);ellipse(c,0,-30,24,21,coat);
       ellipse(c,0,-22,22,14,'#f8e6ff');ellipse(c,-9,-43,6,3,'#fff8fcbb');
       for(const d of [-1,1]){eye(d*9,-24);cheek(d*13,-18,'#fe96bb88');}
       line(c,[[-3,-17],[0,-15],[3,-17]],sp.dark,1.6);
@@ -1861,7 +1966,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       polygon(c,[[0,-61],[6,-52],[0,-45],[-6,-52]],'#96faff');polygon(c,[[0,-61],[0,-46],[-6,-52]],'#fffbd5');
     }else{
       const floating=sp.shape==='float';if(floating)c.translate(0,-13-bob*2);
-      ellipse(c,0,-13,23,25,sp.dark);ellipse(c,-2,-17,22,23,sp.color);ellipse(c,-10,-23,9,12,'#ffffff14');
+      ellipse(c,0,-13,23,25,sp.dark);ellipse(c,-2,-17,22,23,coat);ellipse(c,-10,-23,9,12,'#ffffff14');
       if(sp.shape==='sprout'){line(c,[[0,-34],[0,-51]],'#699b73',3);ellipse(c,-7,-48,9,5,'#89c57b');ellipse(c,8,-54,11,6,'#c3ec83');}
       if(!floating){ellipse(c,-13,5,7,4,sp.dark);ellipse(c,12,5,7,4,sp.dark);}else{for(let i=0;i<3;i++)line(c,[[-10+i*10,4],[-11+i*10,15+Math.sin(t*3+i)*4]],'#b9f2e899',3);glow(c,0,-15,47,'#b1f7fd17');}
       eye(-9,-19);eye(8,-19);line(c,[[-3,-9],[0,-7],[3,-9]],'#415c58',1.5);cheek(-15,-11);cheek(13,-11);
@@ -1869,6 +1974,106 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     if(met){c.fillStyle='#d7f2ac';c.font='11px sans-serif';c.textAlign='center';c.fillText('♥',0,-68-bob);}
     c.restore();
   }
+  // The field guide, academy and radio use the same hoverbot rig as the ground scene.
+  function guide(c,t=0,p=PLANETS[0],training=false){
+    const sky=training?'#b3f2ff':p.light,ink='#17374a';
+    const shell=shades(c.createLinearGradient(-14,-60,8,-24),
+      [[0,'#ffffef'],[.42,'#eaf7ed'],[.73,'#a4c2c2'],[.94,'#5b838f'],[1,sky]]);
+    const face=shades(c.createLinearGradient(0,-58,5,-32),[[0,'#387c8f'],[.48,'#123d54'],[1,'#071b35']]);
+    c.save();c.lineWidth=1.3;c.lineCap='round';c.lineJoin='round';
+    ellipse(c,2,8,20,6,'#10283a5c');
+    ellipse(c,1,7,11,3,'#78ffea77');
+    c.translate(0,Math.sin(t*2.2)*2);
+    const flame=3+Math.sin(t*7)*1.6;
+    glow(c,0,-1,24,'#7cfff599');ellipse(c,0,-3,8,flame+2,'#c1ffffc9');
+    rounded(c,-11,-11,22,9,4,ink);rounded(c,-7,-6,14,3,1,'#79ffec');
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);c.translate(13,-22);
+      c.rotate(side===1?-.68+.25*Math.sin(t*3):.92+.1*Math.cos(t*3));
+      line(c,[[0,0],[16,0]],ink,7);rounded(c,2,-4,9,8,3,'#d8e9db');
+      ellipse(c,15,0,5,5,'#355562');
+      for(const d of [-1,1])line(c,[[15,d*2],[20,d*4],[22,d*2]],'#def6eb',3);
+      c.restore();
+    }
+    rounded(c,-15,-31,30,26,10,shades(c.createLinearGradient(-13,-26,14,-10),
+      [[0,'#ffffec'],[.5,'#cfddd3'],[.84,'#81a4a7'],[1,sky]]),ink);
+    rounded(c,-7,-22,14,12,5,ink);ellipse(c,0,-16,3.8,3.8,'#8cfbef');
+    polygon(c,[[0,-20],[1,-17],[4,-16],[1,-15],[0,-12],[-1,-15],[-4,-16],[-1,-17]],'#fffcea');
+    polygon(c,[[-12,-27],[-20,-12],[-14,-14],[-11,-11],[-6,-24]],'#e78c41');
+    rounded(c,-17,-31,34,7,3,'#fcbe51','#b66631');
+    c.rotate(.043*Math.sin(t*1.3));
+    line(c,[[6,-62],[10,-73]],ink,2.8);ellipse(c,10,-73,4,4,'#e49948');
+    glow(c,10,-73,11,'#ffc46899');ellipse(c,9,-74,2.6,2.6,'#ffef99');
+    for(const d of [-1,1]){
+      rounded(c,d*25-4,-53,8,15,4,ink);rounded(c,d*26-2,-50,4,9,2,sky);
+    }
+    rounded(c,-26,-66,52,38,15,shell,ink);
+    rounded(c,-22,-60,44,26,11,face,'#436c74');
+    polygon(c,[[-20,-54],[-14,-59],[7,-59],[-6,-53],[-20,-49]],'#c7feff26');
+    for(const d of [-1,1]){
+      glow(c,d*10,-47,9,'#23fafa50');
+      ellipse(c,d*10,-47,3,Math.sin(t*1.72)>.985?1:4.6,'#92fff4');
+      line(c,[[d*16,-42],[d*13,-42]],'#f69d75',1.6);
+    }
+    line(c,[[-3,-44],[0,-42],[3,-44]],'#9cfdf2',1.4);
+    line(c,[[-13,-63],[-3,-64],[5,-64]],'#fffef6',1.5);
+    c.restore();
+  }
+
+  // A small slice of the home biome behind each discovered friend. Never draw a hidden species.
+  function portrait(canvas,id=null,training=false,met=false){
+    if(!canvas?.getContext)return;
+    const c=canvas.getContext('2d'),p=habitat(id),random=rand(p.seed);
+    c.save();c.scale(canvas.width/160,canvas.height/160);
+    const sky=shades(c.createLinearGradient(0,0,0,145),[[0,'#18354b'],[.46,training?'#65b5c4':p.color],[.8,p.light],[1,p.dark]]);
+    c.fillStyle=sky;c.fillRect(0,0,160,160);
+    glow(c,40,42,52,p.light+'b0');ellipse(c,40,42,11,11,'#fff6caaf');
+    for(let i=0;i<24;i++)ellipse(c,random()*160,random()*84,1,1,'#fff8d580');
+    for(let layer=0;layer<2;layer++){
+      const base=92+layer*22,shade=p.dark+(layer?'dc':'95');
+      for(let x=-4;x<190;x+=18){
+        const h=14+random()*40;
+        if(training){
+          rounded(c,x,base-h,15,h+9,2,'#18395999');
+          rounded(c,x+3,base-h+5,9,2,1,'#87ece6');
+        }else if(p.id==='verdant'){
+          rounded(c,x,base-h,5,h+12,2,shade);ellipse(c,x,base-h,18,14,shade);
+        }else if(p.id==='solara'){
+          ellipse(c,x,base+8,48,h*.65,shade);
+        }else if(p.id==='ember'){
+          polygon(c,[[x-26,base+14],[x-5,base-h],[x+6,base-h],[x+25,base+14]],shade);
+          line(c,[[x-5,base-h],[x+5,base-h],[x+8,base-h+10],[x+13,base-h+14]],'#ffb669',1.2);
+          ellipse(c,x,base-h-4,1.6,1.6,'#ffcb67');
+        }else if(p.id==='prisma'){
+          polygon(c,[[x-8,base+14],[x-7,base-h+12],[x+7,base-h],[x+13,base-h+13],[x+6,base+14]],shade);
+          polygon(c,[[x-8,base+14],[x-7,base-h+12],[x+7,base-h]],p.accent+'af');
+          polygon(c,[[x-7,base-h+12],[x+7,base-h],[x+13,base-h+13]],p.light+'88');
+        }else{
+          polygon(c,[[x-24,base+14],[x+3,base-h],[x+21,base+14]],shade);
+          polygon(c,[[x-24,base+14],[x+3,base-h],[x-5,base+14]],p.accent+'5c');
+        }
+      }
+    }
+    ellipse(c,80,151,130,47,training?'#286070':p.ground[1]);
+    ellipse(c,80,155,110,40,training?'#397a85':p.dark);
+    for(let i=0;i<38;i++){
+      const x=random()*160,y=113+random()*46;
+      ellipse(c,x,y,1+random()*5,1.2,p.light+'55');
+      if(Math.abs(x-80)>50)polygon(c,[[x-5,y],[x-8,y-random()*21],[x+4,y]],p.accent+'75');
+    }
+    glow(c,76,80,78,p.light+'74');
+    c.translate(80,121);
+    if(id){
+      creature(c,id,.22,SPECIES[id].home?1.32:1.58);
+      if(met){
+        ellipse(c,58,-99,14,14,'#0d2b38db');
+        c.fillStyle='#d7f2ac';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText('♥',58,-92);
+      }
+    }
+    else{c.scale(1.27,1.27);guide(c,.55,p,training);}
+    c.restore();
+  }
+
   function drawPlanet(c,p,x,y,r,time=0){
     c.save();glow(c,x,y,r*1.32,p.color+'20');
     c.beginPath();c.arc(x,y,r,0,TAU);c.clip();
@@ -1884,7 +2089,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     if(p.id==='prisma'){c.save();c.translate(x,y);c.rotate(-.3);c.strokeStyle='#cfb9e267';c.lineWidth=r*.11;c.beginPath();c.ellipse(0,0,r*1.6,r*.4,0,0,Math.PI);c.stroke();c.restore();}
   }
 
-  root.OrbitPortraits={drawPlanet,creature};
+  root.OrbitPortraits={drawPlanet,creature,guide,portrait};
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
@@ -2161,6 +2366,484 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 <script>
 (function(root){
   'use strict';
+  const {clamp,rand}=root.OrbitCore;
+  const TAU=Math.PI*2;
+  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=t=>t*t*(3-2*t);
+  const ramp=(a,b,x)=>smooth(clamp((x-a)/(b-a),0,1));
+  const palettes={
+    verdant:['#0c4578','#138fa8','#a6e4c5','#65b768','#347d5a','#9cc474','#f4fff4'],
+    solara: ['#833e45','#b85734','#da763a','#f79747','#ffd283','#ffd68f','#fff0c4'],
+    nix:    ['#122f5a','#14628c','#278db8','#73d1e8','#b8e2f8','#92bce5','#f6fffe'],
+    ember:  ['#292338','#463042','#62414b','#86505a','#af6553','#e99562','#fff4b7'],
+    prisma: ['#2a2264','#5444b3','#8763d3','#cd81d6','#8e73ee','#62e2e9','#fde7ff']
+  };
+  // Periodic longitude, with finer octaves for mountain chains, ice and cloud fronts.
+  function* atlas(p,w){
+    const h=w/2,texels=new Uint8ClampedArray(w*h*4),rng=rand(p.seed);
+    const values=Float32Array.from({length:256*256},rng),colors=palettes[p.id].map(rgb);
+    function noise(u,v,n){
+      const x=u*n,y=v*n,ix=Math.floor(x),iy=Math.floor(y);
+      const a=ix&(n-1),b=(ix+1)&(n-1),c=(iy&255)*256,d=((iy+1)&255)*256;
+      const f=smooth(x-ix);
+      return mix(mix(values[c+a],values[c+b],f),mix(values[d+a],values[d+b],f),smooth(y-iy));
+    }
+    const ridges=(x,y)=>noise(x,y,8)*.45+noise(x,y,16)*.26+noise(x,y,32)*.16+noise(x,y,64)*.09+noise(x,y,128)*.04;
+    for(let i=0;i<w*h;i++){
+      if(w>128&&i&&i%4096===0)yield;
+      const u=(i%w)/w,v=(i/w|0)/h,pole=Math.abs(v*2-1);
+      const bend=noise(u,v,4)-.5,fine=noise(u,v,128)-.5,y=v+bend*.15+fine*.009;
+      const base=ridges(u+.14*bend,y),cloud=ridges(u+.05*base,y*1.5+.24*base+8);
+      const edge=Math.abs(base-.5),grit=(rng()-.5)*9;
+      let index,ice=0,hot=0;
+      switch(p.id){
+        case 'verdant':
+          index=base<.49?clamp((base-.22)*5,0,1.5):base<.51?2:clamp(3+(.57-base)*7+noise(u,v,64),3,5);
+          ice=Math.max(ramp(.7,.91,pole+fine*.06+base*.14),ramp(.53,.76,cloud)*.92);
+          break;
+        case 'solara':
+          index=clamp(base*6+Math.sin(y*51+base*5)*.8+Math.sin(y*157+base*22)*.3,0,5);
+          ice=ramp(.48,.82,cloud)*.45;break;
+        case 'nix':
+          index=clamp(1+base*6-3.8*Math.exp(-edge*65),0,5);
+          ice=Math.max(ramp(.47,.82,cloud),ramp(.58,.86,pole+base*.16));break;
+        case 'ember':
+          index=clamp(base*5+fine*1.5,0,4.8);
+          hot=Math.max(1-ramp(.001,.023,edge),.7*ramp(.68,.88,cloud));break;
+        case 'prisma':
+          index=clamp(2.3+Math.sin(26*y+9*base)*1.5+1.8*(cloud-.45),0,4.7);
+          ice=ramp(.54,.78,cloud)*.7;hot=.52*Math.exp(-edge*95);break;
+      }
+      const j=Math.floor(index);
+      for(let k=0;k<3;k++){
+        const rock=mix(colors[j][k],colors[j+1][k],index-j);
+        const lava=p.id==='ember'?[255,76+hot*104,26][k]:colors[5][k];
+        texels[i*4+k]=mix(mix(rock,colors[6][k],ice),lava,hot)+grit;
+      }
+      texels[i*4+3]=hot*230;
+    }
+    return {texels,w,h};
+  }
+  function makeCanvas(size){
+    if(!root.OffscreenCanvas&&!root.document)return null;
+    const canvas=root.OffscreenCanvas?new root.OffscreenCanvas(size,size):root.document.createElement('canvas');
+    canvas.width=canvas.height=size;return canvas;
+  }
+  // A software sphere shader. Inverse-map the visible hemisphere to latitude/longitude.
+  // Cache longitude, latitude and diffuse light; spin by sampling a different texel column.
+  function sphere(size,tilt,texture,p){
+    const canvas=makeCanvas(size),ctx=canvas?.getContext('2d');
+    if(!ctx?.createImageData)return null;
+    const image=ctx.createImageData(size,size),data=image.data,light=rgb(p.light);
+    const lookup=new Int32Array(size*size),shade=new Float32Array(size*size),rim=new Uint8ClampedArray(size*size);
+    const cs=Math.cos(tilt),sn=Math.sin(tilt),{w,h}=texture;
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const i=y*size+x,a=(x+.5)*2/size-1,b=1-(y+.5)*2/size;
+      const z2=1-a*a-b*b;
+      if(z2<0){lookup[i]=-1;continue;}
+      const z=Math.sqrt(z2),ny=b*cs+z*sn,nz=z*cs-b*sn;
+      const lon=Math.atan2(a,nz)/TAU+.5,lat=.5-Math.asin(clamp(ny,-1,1))/Math.PI;
+      lookup[i]=Math.min(h-1,Math.floor(lat*h))*w+(Math.floor(lon*w)&(w-1));
+      const diffuse=-.65*a+.62*b+.43*z,day=ramp(-.12,.7,diffuse);
+      shade[i]=.105+.55*day+.48*Math.max(0,diffuse);
+      rim[i]=255*(1-z)**3*(.51+.49*day);
+      data[i*4+3]=255*Math.min(1,z2*size*.36);
+    }
+    return {image,canvas,tilt,offset:-1,paint(offset){
+      if(offset===this.offset)return;
+      this.offset=offset;
+      const tex=texture.texels;
+      for(let i=0;i<lookup.length;i++){
+        const uv=lookup[i];if(uv<0)continue;
+        const j=((uv&~(w-1))+((uv+offset)&(w-1)))*4;
+        const f=Math.max(shade[i],tex[j+3]/224),r=rim[i]/255;
+        data[i*4]=tex[j]*f+light[0]*r+4;
+        data[i*4+1]=tex[j+1]*f+light[1]*r+7;
+        data[i*4+2]=tex[j+2]*f+light[2]*r+18;
+      }
+      ctx.putImageData(image,0,0);
+    }};
+  }
+  // Budget one texture strip per frame, starting during takeoff or warp.
+  // The same seed supplies a small, immediately available map on a cold load.
+  function prepare(cache,p){
+    if(!root.OffscreenCanvas&&!root.document)return;
+    let material=cache.get(p.id);
+    if(!material){material={};cache.set(p.id,material);}
+    if(material.tex?.w===512)return;
+    material.builder??=atlas(p,512);
+    const step=material.builder.next();
+    if(step.done){
+      material.tex=step.value;
+      material.surface=material.builder=null;
+    }
+  }
+  function globe(cache,p,r,heading,tilt,time){
+    if(!root.OffscreenCanvas&&!root.document)return null;
+    if(r>70)prepare(cache,p);
+    let material=cache.get(p.id);
+    if(!material){material={};cache.set(p.id,material);}
+    material.tex??=atlas(p,128).next().value;
+    const size=material.tex.w===512&&r>70?384:128;
+    if(!material.surface||Math.abs(tilt-material.surface.tilt)>.095||material.surface.canvas.width<size)
+      material.surface=sphere(size,tilt,material.tex,p);
+    if(!material.surface)return null;
+    material.surface.paint(Math.round((heading/TAU+time*.008)*material.tex.w)&(material.tex.w-1));
+    return material.surface.canvas;
+  }
+  globe.prepare=prepare;
+  root.OrbitGlobe=globe;
+  if(typeof module!=='undefined'&&module.exports)module.exports=globe;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const {clamp}=root.OrbitCore;
+  // Ship-local axes: starboard, nose, dorsal. Each loft joins bevelled cross sections.
+  function buildHull(parts){
+    const faces=[];
+    const plate=(points,color)=>faces.push({points,color});
+    const ivory='#e8efdb',mint='#8ebeb5',metal='#567588',navy='#1c334e',gold='#ffac4f';
+    function loft(x,rows){
+      let last;
+      for(const [y,w,h,z,color] of rows){
+        const loop=[[-.62,1],[.62,1],[1,.38],[1,-.44],[.55,-1],[-.55,-1],[-1,-.44],[-1,.38]]
+          .map(([a,b])=>[x+a*w,y,z+b*h]);
+        if(last){
+          for(let i=0;i<8;i++){
+            const n=(i+1)%8;
+            plate([last[i],last[n],loop[n],loop[i]],color);
+          }
+        }else plate([...loop].reverse(),color);
+        last=loop;
+      }
+      plate(last,rows.at(-1)[4]);
+    }
+    // Swept delta wings, raised fins, nose strip and recessed engine bells.
+    for(const side of [-1,1]){
+      function panel(points,color){
+        const v=points.map(([x,y,z])=>[x*side,y,z]);
+        plate(v,color);plate([...v].reverse(),color);
+      }
+      panel([[10,22,1],[37,8,0],[65,-28,-3],[12,-21,0]],mint);
+      panel([[15,15,2],[36,5,1],[58,-23,-1],[15,-18,1]],ivory);
+      panel([[14,-19,.5],[63,-27,-2],[62,-28,-6],[12,-23,-4]],metal);
+      panel([[40,-1,1],[46,-8,0],[28,-11,1],[26,-5,1]],gold);
+      panel([[45,-23,0],[53,-16,0],[60,-29,14],[54,-30,15]],navy);
+      panel([[53,-21,6],[59,-29,14],[55,-30,15],[50,-22,7]],gold);
+      const x=side*30;
+      loft(x,[[-39,8,8,0,navy],[-35,10,10,0,metal],[-29,11,11,0,navy],
+        [-25,12,12,0,metal],[-20,12,12,0,ivory],[-13,12,12,0,gold],
+        [11,11,11,0,ivory],[26,8,8,0,mint],[31,5,5,0,metal]]);
+      loft(x,[[-40,5.9,5.9,0,'#84f9ff'],[-39.5,6.3,6.3,0,'#32cde9']]);
+      panel([[28,7,11.6],[32,7,11.6],[32,-9,11.95],[28,-9,11.95]],metal);
+      for(let i=0;i<(parts.engine||0);i++){
+        const y=-23+3*i;
+        panel([[24,y,12.5],[36,y,12.5],[36,y+1.6,12.5],[24,y+1.6,12.5]],'#9effff');
+      }
+      for(let i=0;i<(parts.recycler||0);i++){
+        const x=39+4*i;
+        panel([[x,-20,1],[x+2,-20,1],[x+1,-13,1],[x-1,-13,1]],'#297e76');
+      }
+    }
+    loft(0,[[-30,15,9,0,navy],[-24,20,13,0,metal],[-15,22,14,0,mint],
+      [13,21,13,1,ivory],[34,15,10,2,ivory],[48,8,6,1,mint],[54,6,4,1,ivory]]);
+    loft(0,[[1,10,3,14,metal],[8,13,6,14,navy],[21,12,7,13,'#164366'],
+      [32,8,4,12,'#288496'],[36,6,1,11,'#9cfff7']]);
+    loft(0,[[-25,9,3,12,metal],[-20,11,3,14,ivory],[-4,11,3,14,ivory],[-1,9,2,14,mint]]);
+    for(let j=0;j<4;j++){
+      const y=-19+4*j;
+      plate([[-7,y,17.25],[7,y,17.25],[7,y+2,17.25],[-7,y+2,17.25]],j<(parts.support||0)?'#adffac':navy);
+    }
+    for(let i=0;i<(parts.scanner||0);i++){
+      const y=38+3*i,z=12-(y-34)*.36;
+      plate([[-5,y,z],[5,y,z],[5,y+1.5,z-.5],[-5,y+1.5,z-.5]],'#ffbf48');
+    }
+    return faces;
+  }
+  function drawHull(c,view,cam,helpers){
+    const {path,glow,oval}=helpers;
+    const g=view.game,s=g.state,a=s.ship,v=g.velocity,parts=s.shipParts;
+    const rank=[parts.engine,parts.recycler,parts.scanner,parts.support].join('');
+    if(view.mesh?.rank!==rank)view.mesh={rank,faces:buildHull(parts)};
+    const sin=Math.sin(a.angle),cos=Math.cos(a.angle);
+    const pitch=clamp(Math.atan2(v.z,Math.hypot(v.x,v.y)+68),-1.22,1.22);
+    const roll=clamp((v.y*cos-v.x*sin)*.002,-.48,.48);
+    const cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
+    const point=([x,y,z])=>{
+      const across=x*cr-z*sr,up=z*cr+x*sr,forward=y*cp-up*sp;
+      return cam.project(a.x+cos*forward-sin*across,a.y+sin*forward+cos*across,(a.z||0)+up*cp+y*sp);
+    };
+    const visible=[];
+    for(const face of view.mesh.faces){
+      const p=face.points.map(point),b=p[0],d=p[1],e=p[2];
+      const area=(d.x-b.x)*(e.y-b.y)-(d.y-b.y)*(e.x-b.x);
+      if(area>=0)continue;
+      const depth=p.reduce((sum,k)=>sum+k.depth,0)/p.length;
+      // Flat lighting per facet, with cool bounce light beneath the hull.
+      const u=face.points[0],v=face.points[1],w=face.points[2];
+      const ax=v[0]-u[0],ay=v[1]-u[1],az=v[2]-u[2],bx=w[0]-u[0],by=w[1]-u[1],bz=w[2]-u[2];
+      const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
+      const azimuth=a.angle-cam.yaw;
+      const light=(.64*(nx*Math.sin(azimuth)-ny*Math.cos(azimuth))+.76*nz)/(Math.hypot(nx,ny,nz)||1);
+      const f=.69+.43*light;
+      const code=parseInt(face.color.slice(1),16);
+      const color='rgb('+Math.round((code>>16)*f)+','+Math.round((code>>8&255)*f+5)+','+Math.round((code&255)*f+15)+')';
+      visible.push({p:p.map(k=>[k.x,k.y]),depth,color});
+    }
+    const effects=view.immersive&&view.intensity>0,t=effects?view.time:0;
+    const power=g.travel?1:g.boosting?.85:g.moving?.55:.09;
+    const length=power*(43+Math.sin(t*39)*3);
+    // The plumes use the same transformed engine sockets as the mesh.
+    for(const side of [-1,1]){
+      const engine=point([side*30,-40,0]),tip=point([side*30,-40-length,0]);
+      const size=cam.focal/engine.depth;
+      const a=Math.atan2(tip.y-engine.y,tip.x-engine.x);
+      c.save();c.translate(engine.x,engine.y);c.rotate(a);
+      const h=Math.hypot(tip.x-engine.x,tip.y-engine.y);
+      if(effects)glow(c,h*.3,0,17*size,'#42ceff91');
+      path(c,[[0,-6*size],[h*.65,-3*size],[h,0],[h*.65,3*size],[0,6*size]],'#45d7ffab');
+      path(c,[[0,-3.6*size],[h*.78,0],[0,3.6*size]],'#eaffff');
+      c.restore();
+    }
+    c.save();c.lineWidth=.8;c.lineJoin='round';
+    visible.sort((a,b)=>b.depth-a.depth);
+    for(const face of visible)path(c,face.p,face.color,face.color);
+    for(const side of [-1,1]){
+      const tip=point([side*60,-29,14]),color=side===1?'#8effcc':'#ff9c74';
+      glow(c,tip.x,tip.y,9,color+'bb');oval(c,tip.x,tip.y,1.8,1.8,color);
+      const engine=point([side*30,-40,0]);
+      if(engine.depth<point([side*30,-23,0]).depth){
+        const size=cam.focal/engine.depth;
+        glow(c,engine.x,engine.y,(11+power*9)*size,'#5aeaffbd');
+        oval(c,engine.x,engine.y,3.9*size,2.8*size,'#eaffff');
+      }
+    }
+    c.restore();
+  }
+  root.OrbitHull=drawHull;
+  if(typeof module!=='undefined'&&module.exports)module.exports=drawHull;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const {PLANETS,rand,clamp,orbitDistance}=root.OrbitCore;
+  const globe=root.OrbitGlobe||require('./planet-surface.js');
+  const drawHull=root.OrbitHull||require('./flight-model.js');
+  const TAU=Math.PI*2;
+  // Horizontal coordinates match the original star chart. +Z is above its orbital plane.
+  class Camera{
+    constructor(view){
+      const {width:w,height:h,yaw,pitch,zoom}=view;
+      const ship=view.game.state.ship;
+      this.x=ship.x;this.y=ship.y;this.z=ship.z||0;
+      this.width=w;this.height=h;this.yaw=yaw;this.pitch=pitch;
+      this.s=Math.sin(yaw);this.c=Math.cos(yaw);
+      this.sp=Math.sin(pitch);this.cp=Math.cos(pitch);
+      this.focal=Math.min(h*1.06,w*1.24);
+      this.cx=w*.5;this.cy=h*(h>w?.61:.62);
+      this.range=315/zoom;
+    }
+    project(x,y,z=this.z){
+      const dx=x-this.x,dy=y-this.y,dz=z-this.z;
+      const right=dx*this.c+dy*this.s,forward=dx*this.s-dy*this.c;
+      const depth=this.range+forward*this.cp-dz*this.sp;
+      const k=this.focal/(depth||.001);
+      const px=this.cx+right*k,py=this.cy-(forward*this.sp+dz*this.cp)*k;
+      return {x:px,y:py,depth,visible:depth>12&&px>=0&&px<=this.width&&py>=0&&py<=this.height};
+    }
+    unproject(x,y){
+      // Intersect the pointer ray with the ship's horizontal plane. The sky has no intersection.
+      const v=(this.cy-y)/this.focal,d=this.sp-v*this.cp;
+      if(Math.abs(d)<.001||this.sp*this.range/d<=12)return null;
+      const forward=v*this.range/d,right=(x-this.cx)*(this.range+forward*this.cp)/this.focal;
+      return {x:this.x+right*this.c+forward*this.s,y:this.y+right*this.s-forward*this.c,z:this.z};
+    }
+    planets(){
+      return PLANETS.map(p=>{
+        const q=this.project(p.x,p.y,0);
+        const radius=p.r*this.focal/Math.sqrt(Math.max(1,q.depth*q.depth-p.r*p.r));
+        return {...q,p,radius};
+      }).filter(q=>q.depth>q.p.r+8&&q.x+q.radius>=0&&q.x-q.radius<=this.width&&q.y+q.radius>=0&&q.y-q.radius<=this.height)
+        .sort((a,b)=>b.depth-a.depth);
+    }
+    pick(x,y){
+      for(const q of this.planets().reverse()){
+        if(Math.hypot(x-q.x,y-q.y)<=Math.max(20,q.radius))return q.p;
+      }
+      return null;
+    }
+    bearing(p){
+      const dx=p.x-this.x,dy=p.y-this.y;
+      const across=dx*this.c+dy*this.s,forward=dx*this.s-dy*this.c;
+      const down=this.z*this.cp-forward*this.sp;
+      return Math.atan2(down||1e-6,across);
+    }
+  }
+  const rng=rand(37227);
+  const stars=Array.from({length:900},()=>{
+    const a=rng()*TAU,z=rng()*2-1,d=Math.sqrt(1-z*z);
+    return [Math.sin(a)*d,Math.cos(a)*d,z,rng()];
+  });
+  const belt=Array.from({length:310},()=>{
+    const a=rng()*TAU,d=690+(rng()+rng()-1)*105;
+    return {x:Math.cos(a)*d,y:Math.sin(a)*d,z:Math.sin(a*3)*64+(rng()-.5)*70,r:1+rng()**3*6};
+  });
+  function starscape(c,view,cam,helpers){
+    const {drawCluster,oval,glow,line}=helpers,w=cam.width,h=cam.height;
+    const sky=c.createLinearGradient(0,0,w*.35,h);
+    sky.addColorStop(0,'#050e22');sky.addColorStop(.42,'#141835');sky.addColorStop(1,'#040b1c');
+    c.fillStyle=sky;c.fillRect(0,0,w,h);
+    const offset=Math.sin(cam.yaw)*.1*w;
+    glow(c,w*.16-offset,h*.77,w*.67,'#0e767e49');glow(c,w*.86-offset,h*.2,w*.56,'#6140b445');
+    c.save();c.translate(w*.5,h*.5);c.rotate(.24*Math.sin(cam.yaw));c.translate(-w*.5,-h*.5);drawCluster(c,view);c.restore();
+    const warp=view.game.travel&&view.immersive?Math.sin(Math.PI*view.game.travel.age/2.4)*view.intensity:0;
+    for(const [x,y,z,size] of stars){
+      const q=cam.project(x*12000,y*12000,z*12000);
+      if(!q.visible)continue;
+      const r=.45+size**4*1.4;
+      if(warp>0)line(c,q.x,q.y,q.x+(q.x-cam.cx)*warp,q.y+(q.y-h*.42)*warp,'#9ddaffb5',r);
+      if(size>.93){glow(c,q.x,q.y,11,'#93c6ff77');line(c,q.x,q.y-4,q.x,q.y+4,'#ccf5ff77',.8);}
+      oval(c,q.x,q.y,r,r,size>.7?'#fff9d5':'#c5e4ff9e');
+    }
+    // Short-range motes make translations and climbing visible even between planets.
+    const local=(n,a)=>((n*1500-a+5500)%1000)-500;
+    for(let i=0;i<145;i++){
+      const [x,y,z]=stars[i];
+      const q=cam.project(cam.x+local(x,cam.x),cam.y+local(y,cam.y),cam.z+local(z,cam.z));
+      if(!q.visible||q.depth<40)continue;
+      const r=clamp(cam.focal/q.depth*.45,.25,1.6);
+      oval(c,q.x,q.y,r,r,'#e3fcff92');
+    }
+  }
+  function orbit(c,cam,p,r,front,color,width,tilt=0){
+    // Split the ring into the far and near arcs to occlude it correctly at the limb.
+    const middle=cam.project(p.x,p.y,p.z||0);
+    c.beginPath();let drawing=false;
+    for(let i=0;i<=80;i++){
+      const a=i/80*TAU,x=Math.cos(a)*r,y=Math.sin(a)*r;
+      const q=cam.project(p.x+x*Math.cos(tilt),p.y+y,(p.z||0)+x*Math.sin(tilt));
+      if(q.depth<20||front!==(q.depth<=middle.depth)){drawing=false;continue;}
+      if(drawing)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y);
+      drawing=true;
+    }
+    c.strokeStyle=color;c.lineWidth=width;c.stroke();
+  }
+  function planet(c,view,cam,q,helpers){
+    const {glow,ring,drawPlanet}=helpers,{x,y,radius:r,p}=q;
+    const near=orbitDistance(view.game.state.ship,p)<=105;
+    const tilt=-.23;
+    const rings=front=>{
+      if(p.id==='prisma'){
+        for(const [k,width,color] of [[1.43,.18,'#cbabff60'],[1.58,.06,'#fff3cf92'],[1.7,.024,'#bba3f7ab']])
+          orbit(c,cam,p,k*p.r,front,color,Math.max(1,r*width),tilt);
+      }
+    };
+    c.save();
+    if(q.depth<cam.range&&Math.hypot(x-cam.cx,y-cam.cy)<r+50)c.globalAlpha=.28;
+    glow(c,x,y,r*1.47,p.color+'82');glow(c,x,y,r*1.2,p.light+'ad');
+    rings(false);
+    const eyeX=cam.x-cam.s*cam.cp*cam.range-p.x,eyeY=cam.y+cam.c*cam.cp*cam.range-p.y;
+    const elevation=Math.atan2(cam.z+cam.sp*cam.range,Math.hypot(eyeX,eyeY));
+    const tex=globe(view.globes,p,r,Math.atan2(eyeX,eyeY),elevation,view.immersive&&view.intensity?view.time:0);
+    if(tex)c.drawImage(tex,x-r,y-r,r*2,r*2);else drawPlanet(c,p,x,y,r,view.time);
+    ring(c,x,y,r,p.light+'92',Math.min(2,r*.014));rings(true);
+    if(near||view.game.moveTarget?.planet===p.id){
+      c.setLineDash([4,9]);ring(c,x,y,r+7,near?'#d8ffa6af':'#bbf3ffb0',1.35);c.setLineDash([]);
+    }
+    c.restore();
+  }
+  function label(c,view,cam,q,helpers){
+    const {box,line,oval}=helpers,{x,y,radius:r,p}=q;
+    const g=view.game,d=Math.round(orbitDistance(g.state.ship,p)),access=g.planetAccess(p.id);
+    if(!q.visible||q.depth<cam.range&&Math.hypot(x-cam.cx,y-cam.cy)<r+50)return;
+    const target=g.moveTarget?.planet===p.id;
+    const text=p.name+'  ·  '+(!access.ok?'잠김':d<=105?'착륙':d+' m');
+    const width=116,right=x+r+width+25<cam.width;
+    const tx=clamp(right?x+r+24:x-r-width-24,6,Math.max(6,cam.width-width-6));
+    const ty=clamp(y-r*.32,32,cam.height-34);
+    const sx=x+(right?1:-1)*r*.9,sy=y-r*.42;
+    c.save();
+    line(c,sx,sy,right?tx:tx+width,ty,p.light+'aa',1.25);oval(c,sx,sy,2.7,2.7,p.light);
+    box(c,tx,ty-13,width,26,9,'#06152bdb',target?'#f4ffaa':p.light+'8c');
+    c.font='bold 12px sans-serif';c.textAlign='center';c.fillStyle=access.ok?'#ecffff':'#bac4d3';
+    c.fillText(text,tx+width/2,ty+4);
+    c.restore();
+    view.planetTags.push({x:tx,y:ty-13,width,height:26,p});
+  }
+  function bearingMarker(c,view,cam,helpers){
+    const {box,path}=helpers,g=view.game,ship=g.state.ship,id=g.moveTarget?.planet;
+    if(g.travel||view.planetTags.some(tag=>id?tag.p.id===id:g.planetAccess(tag.p.id).ok))return;
+    // A mobile pilot has no radar. Always leave a reachable destination in view.
+    const p=PLANETS.filter(p=>id?p.id===id:g.planetAccess(p.id).ok)
+      .sort((a,b)=>orbitDistance(ship,a)-orbitDistance(ship,b))[0];
+    if(!p)return;
+    const angle=cam.bearing(p),dx=Math.cos(angle),dy=Math.sin(angle);
+    const w=116,h=34;
+    const x=cam.cx+dx*Math.max(0,cam.cx-w/2-18);
+    const y=cam.height*(.47+dy*.21);
+    c.save();c.translate(x,y);
+    box(c,-w/2,-h/2,w,h,12,'#06152bea',p.light);
+    c.translate(-41,0);c.rotate(angle);
+    path(c,[[9,0],[-6,7],[-3,0],[-6,-7]],p.accent);
+    c.rotate(-angle);
+    c.textAlign='center';c.font='bold 12px sans-serif';c.fillStyle='#efffff';
+    c.fillText(p.name+' 접근',53,4);
+    c.restore();
+    view.planetTags.push({x:x-w/2,y:y-h/2,width:w,height:h,p});
+  }
+  function render(c,view,helpers){
+    const {path,ring}=helpers,g=view.game,s=g.state;
+    const cam=view.spaceCamera=new Camera(view);
+    view.planetTags=[];view.globes??=new Map();
+    starscape(c,view,cam,helpers);
+    const planets=cam.planets(),objects=[...planets];
+    for(const rock of belt){
+      const q=cam.project(rock.x,rock.y,rock.z);
+      if(q.visible&&q.depth>65)objects.push({...q,rock});
+    }
+    objects.sort((a,b)=>b.depth-a.depth);
+    for(const q of objects){
+      if(q.p){planet(c,view,cam,q,helpers);continue;}
+      const {x,y,depth,rock}=q,r=Math.min(20,rock.r*cam.focal/depth);
+      if(r<.7)continue;
+      path(c,[[x-r,y],[x-.3*r,y-r],[x+r,y-.55*r],[x+r*.72,y+r*.54],[x-r*.36,y+r]],'#45506b');
+      path(c,[[x-r,y],[x-.3*r,y-r],[x+r,y-.55*r],[x+r*.26,y-.22*r]],'#9aa4b7');
+    }
+    const scan=g.scanRing;
+    if(scan&&view.immersive)for(const front of [false,true]){
+      c.save();c.globalAlpha=Math.max(0,1-scan.age/2);
+      orbit(c,cam,scan,scan.radius*scan.age/2,front,'#95feef',2);c.restore();
+    }
+    const target=g.moveTarget;
+    if(target&&!target.planet){
+      const q=cam.project(target.x,target.y,target.z);
+      if(q.visible)ring(c,q.x,q.y,10,'#d9ffb0',1.6);
+    }
+    drawHull(c,view,cam,helpers);
+    for(const q of planets)label(c,view,cam,q,helpers);
+    bearingMarker(c,view,cam,helpers);
+    if(g.travel){
+      const t=g.travel.age/2.4,planet=PLANETS.find(p=>p.id===g.travel.planet);
+      c.save();c.fillStyle='#91ebff';c.globalAlpha=Math.sin(t*Math.PI)*.35*(view.immersive?view.intensity:0);
+      c.fillRect(0,0,cam.width,cam.height);c.globalAlpha=1;c.textAlign='center';c.fillStyle='#efffff';
+      c.font='bold 16px sans-serif';c.fillText(planet.name+' 궤도로 이동 중',cam.cx,cam.height*.44);
+      c.fillRect(cam.cx-84,cam.height*.46,168*t,3);c.restore();
+    }
+  }
+  root.OrbitFlight={Camera,render,prepare:globe.prepare};
+  if(typeof module!=='undefined'&&module.exports)module.exports=root.OrbitFlight;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
   const {Game,productionStatus,PROBE,probePose,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   // Reuse the supplied transparent artwork for every iron deposit.
@@ -2173,6 +2856,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const ring=(c,x,y,r,color,width=2)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle=color;c.lineWidth=width;c.stroke();};
   const glow=(c,x,y,r,color)=>{const g=c.createRadialGradient(x,y,0,x,y,Math.max(1,r));g.addColorStop(0,color);g.addColorStop(1,'transparent');c.fillStyle=g;c.beginPath();c.arc(x,y,Math.max(1,r),0,TAU);c.fill();};
   const gradient=(c,x1,y1,x2,y2,stops)=>{const g=c.createLinearGradient(x1,y1,x2,y2);for(const [at,color] of stops)g.addColorStop(at,color);return g;};
+  const Flight=root.OrbitFlight||require('./space-flight.js');
   const Landscape=(root.OrbitLandscape||require('./landscape.js'))({oval,path,line,glow,box,gradient});
   function landingPad(c,p,time){
     c.save();c.scale(1,.78);
@@ -2201,16 +2885,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       box(c,x-5,y-12,10,8,3,'#71fff3');glow(c,x,y-8,15+Math.sin(time*3)*2,'#7afefb80');
     }
   }
-  function starDrone(c,t,rank){
+  function starDrone(c,t,rank,planet=PLANETS[0]){
     const a=rank===4?'#ffed97':'#8ef3ff';
     c.save();c.translate(0,Math.sin(t*3)*3);
     glow(c,0,0,29,a+'44');
     for(const side of [-1,1]){
       c.save();c.scale(side,1);c.rotate(.14*Math.sin(t*4));
-      path(c,[[7,-2],[18,-9],[17,-1],[10,6]],'#d3edf0','#203e5a');
+      path(c,[[7,-2],[21,-10],[17,-1],[10,6]],planet.light,'#203e5a');
+      path(c,[[7,-2],[21,-10],[12,1]],'#faffeb');
+      path(c,[[12,1],[21,-10],[17,-1],[10,6]],'#5c858b');
       line(c,12,2,17,-3,a,2);line(c,13,6,13,9,a,1.6);c.restore();
     }
-    oval(c,0,0,12,12,'#193c50');oval(c,0,-1,11,10,'#ebf2d8');
+    oval(c,0,0,12,12,'#193c50');oval(c,0,-1,11,10,gradient(c,-4,-10,6,9,[[0,'#fffde2'],[.7,planet.light],[1,'#557486']]));
     box(c,-10,-6,20,12,6,'#11405b');
     for(const x of [-4,4])oval(c,x,-1,1.7,2.7,a);
     line(c,-3,8,3,8,'#ed8650',2);
@@ -2372,7 +3058,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     drawTool(c,id,tier);
     oval(c,0,0,5,5,'#355362');c.restore();
   }
-  function astronaut(c,time,moving,angle,action,equipped,tier=0){
+  function astronaut(c,time,moving,angle,action,equipped,tier=0,planet=PLANETS[0]){
     const walk=moving?Math.sin(time*12)*5:0,breath=Math.sin(time*2)*.8,id=action?.tool||equipped;
     const pose=Motion.toolPose(id||'pickaxe',action?.motion||Motion.DEFAULTS[id||'pickaxe'],action?1-action.life/action.duration:0);
     glow(c,0,5,34,'#07192340');c.save();
@@ -2394,9 +3080,22 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     pose.angle+=carry*(.86+walk*.016);
     const hx=21+pose.reach,hy=-12-pose.reach*.65,ex=27+pose.reach*.3,ey=-17+walk*.35;
     c.lineCap='round';line(c,18,-26,ex,ey,'#6b9190',11);line(c,ex,ey,hx,hy,'#6b9190',10);line(c,18,-26,ex,ey,'#d2e0d6',8);line(c,ex,ey,hx,hy,'#d2e0d6',7);oval(c,ex,ey,4,4,'#7ca59b');
-    oval(c,0,-43,21,20,'#edf6df');
-    const visor=gradient(c,-15,-54,15,-33,[[0,'#6ed1d4'],[.45,'#2d6676'],[1,'#102e43']]);oval(c,2,-44+Math.sin(angle)*1.5,16,13,visor);
-    oval(c,-5,-49,8,3,'#d9ffff55');line(c,-11,-55,6,-55,'#f6ffe7',2);line(c,12,-48,16,-42,'#ffffffaa',1.2);box(c,-6,-24,12,6,2,'#6bcbd0');
+    // A tinted reflection catches the local horizon inside the helmet glass.
+    line(c,-18,-45,-21,-62,'#263f50',2);
+    oval(c,-21,-62,2.5,2.5,'#ffaf60');glow(c,-21,-62,7,'#ffc57288');
+    box(c,-23,-48,8,14,4,'#355664');box(c,-22,-46,4,10,2,planet.light);
+    oval(c,0,-43,21.8,20.8,'#254452');
+    oval(c,0,-43,21,20,gradient(c,-9,-62,10,-24,[[0,'#ffffeb'],[.49,'#edf6df'],[.89,'#80a3ab'],[1,planet.light]]));
+    c.save();c.translate(2,-44+Math.sin(angle)*1.5);
+    oval(c,0,0,17,14,'#2b5260');
+    const visor=gradient(c,-5,-13,3,13,[[0,planet.light],[.34,'#3d8799'],[.56,'#255369'],[1,'#081e37']]);
+    oval(c,0,0,16,13,visor);c.clip();
+    path(c,[[-16,3],[-9,-1],[-5,2],[4,0],[11,3],[17,1],[16,15],[-17,15]],planet.dark+'85');
+    path(c,[[-17,1],[-8,6],[4,4],[13,5],[17,2],[16,15],[-17,15]],'#0d243980');
+    line(c,-10,-9,1,-11,'#f6fff2',1.7);oval(c,-9,-6,5,1.7,'#f1fff98c');
+    line(c,10,-7,14,-2,'#ffffffb0',1.2);c.restore();
+    box(c,-6,-24,12,6,2,'#6bcbd0');line(c,-3,-22,3,-22,'#b7fff3',1.4);
+    box(c,-21,-16-walk*.7,6,3,1,'#ffc060');
     heldTool(c,id,pose,tier);c.restore();
   }
   // One illuminated cell per installed rank. Use the same art on the ground,
@@ -2743,14 +3442,32 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       this.celebrations=[];this.resize();this.reset();
     }
     resize(){const rect=this.canvas.getBoundingClientRect?.()||{width:this.canvas.width,height:this.canvas.height};this.width=Math.max(1,rect.width);this.height=Math.max(1,rect.height);this.dpr=clamp(root.devicePixelRatio||1,1,2);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.zoom=this.width<600?.8:1;}
-    reset(preserveCelebrations=false){this.mode=this.game.state.mode;this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;}
+    reset(preserveCelebrations=false){this.mode=this.game.state.mode;this.yaw=0;this.pitch=.55;this.spaceCamera=null;this.planetTags=[];this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;}
     get scale(){return this.zoom*(this.mode==='space'?.7:1);}
-    project(x,y){const a=(x-this.camera.x)*this.scale+this.width*.5,b=(y-this.camera.y)*this.scale+this.height*.53;return{x:a,y:b,visible:a>-100&&a<this.width+100&&b>-100&&b<this.height+100,depth:y};}
-    unproject(x,y){return{x:(x-this.width*.5)/this.scale+this.camera.x,y:(y-this.height*.53)/this.scale+this.camera.y};}
-    input(keys){return{up:!!keys.up,down:!!keys.down,left:!!keys.left,right:!!keys.right,run:!!keys.run,interact:!!keys.interact};}
-    orbit(dx,dy){this.pan.x=clamp(this.pan.x-dx/this.scale,-650,650);this.pan.y=clamp(this.pan.y-dy/this.scale,-650,650);}
+    project(x,y,z){
+      if(this.mode==='space')return (this.spaceCamera||new Flight.Camera(this)).project(x,y,z);
+      const a=(x-this.camera.x)*this.scale+this.width*.5,b=(y-this.camera.y)*this.scale+this.height*.53;return{x:a,y:b,visible:a>-100&&a<this.width+100&&b>-100&&b<this.height+100,depth:y};}
+    planetAt(x,y){
+      const tag=this.planetTags.find(t=>x>=t.x&&x<=t.x+t.width&&y>=t.y&&y<=t.y+t.height);
+      return tag?.p||this.spaceCamera?.pick(x,y)||null;
+    }
+    unproject(x,y){
+      if(this.mode==='space')return (this.spaceCamera||new Flight.Camera(this)).unproject(x,y);
+      return{x:(x-this.width*.5)/this.scale+this.camera.x,y:(y-this.height*.53)/this.scale+this.camera.y};}
+    input(keys){
+      const input={up:!!keys.up,down:!!keys.down,left:!!keys.left,right:!!keys.right,run:!!keys.run,interact:!!keys.interact};
+      if(this.game.state.mode==='space')Object.assign(input,{yaw:this.yaw,ascend:!!keys.ascend,descend:!!keys.descend});
+      return input;
+    }
+    orbit(dx,dy){
+      if(this.mode==='space'){
+        this.yaw=(this.yaw-dx*.007)%TAU;
+        this.pitch=clamp(this.pitch+dy*.005,-1.28,1.39);
+        return;
+      }
+      this.pan.x=clamp(this.pan.x-dx/this.scale,-650,650);this.pan.y=clamp(this.pan.y-dy/this.scale,-650,650);}
     zoomBy(delta){this.zoom=clamp(this.zoom*Math.exp(-delta*.001),.5,1.7);}
-    toggleView(){this.pan={x:0,y:0};this.zoom=this.zoom>1?.8:1.3;return this.zoom>1;}
+    toggleView(){this.yaw=0;this.pitch=.55;this.pan={x:0,y:0};this.zoom=this.zoom>1?.8:1.3;return this.zoom>1;}
     setImmersive(value){this.immersive=!!value;if(!this.immersive)this.celebrations=[];this.storeSettings();}
     storeSettings(){try{root.localStorage?.setItem('justgame-2d-effects',JSON.stringify({enabled:this.immersive,intensity:this.intensity,haptics:this.haptics}));}catch(e){}}
     pulse(pattern){if(this.immersive&&this.haptics)try{root.navigator?.vibrate?.(pattern);}catch(e){}}
@@ -2863,22 +3580,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
               path(c,[[x,y-5],[x+2.5,y],[x,y+5],[x-2.5,y]],'#fff2a8');
             }
           }
-          creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species));
+          creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species),p);
         }
-        if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool]);
+        if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool],p);
         if(a.kind==='npc'){
-          oval(c,0,8,23,8,'#071b3388');c.translate(0,Math.sin(this.time*2)*3);
-          glow(c,0,-26,44,'#68e4f533');box(c,-19,-32,38,39,10,'#d6e9e6','#80c9ce');box(c,-14,-5,28,8,3,'#f4bc6a');
-          box(c,-24,-62,48,33,10,'#d3eeed','#75b7c9');box(c,-19,-56,38,20,6,'#12364b');
-          oval(c,-9,-47,4,4,'#92fff1');oval(c,9,-47,4,4,'#92fff1');line(c,0,-63,0,-72,'#a6e5e3',2);oval(c,0,-75,4,4,'#ffdb83');
-          line(c,-18,-22,-29,-9,'#9ce6e5',6);line(c,18,-22,31,-36+Math.sin(this.time*3)*6,'#9ce6e5',6);box(c,-8,-20,16,10,3,'#f0d48c');
+          root.OrbitPortraits.guide(c,this.time,p,s.training);
           c.fillStyle='#dfffff';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText(s.training?'교관 루미 · 대화':s.probeQuest.stage==='complete'?'루미 · 별빛의 메아리':'루미 · 탐사기 복구 임무',0,-92);
           if(g.trainingStep===0){box(c,-93,-148,186,32,12,'#b9f3ed');c.fillStyle='#123946';c.font='bold 12px sans-serif';c.fillText('여기로 와서 인사해 주세요!',0,-127);}
         }
         if(a.kind==='relic')starRelic(c,p,this.time,g.signalTarget()?.id===a.id,s.relics.includes(a.id)&&g.signalTarget()?.id!==a.id);
         c.restore();}
       if(!s.training&&s.signals.length&&!g.flight){
-        c.save();c.translate(s.player.x-(Math.cos(s.player.angle)<0?-1:1)*43+Math.sin(this.time*1.75)*5,s.player.y-54);starDrone(c,this.time,s.signals.length);c.restore();
+        c.save();c.translate(s.player.x-(Math.cos(s.player.angle)<0?-1:1)*43+Math.sin(this.time*1.75)*5,s.player.y-54);starDrone(c,this.time,s.signals.length,p);c.restore();
       }
       if(g.flight)animatedShip(c,g.flight,this.time,s.shipParts);
       if(g.beam&&g.beam.hit){const b=g.beam,t=clamp((1-b.life/b.duration-b.motion.impact)/(1-b.motion.impact),0,1);c.save();c.globalAlpha=(1-t)*.7;c.translate(b.x,b.y-20);c.rotate(s.player.angle);c.beginPath();c.arc(-12,0,24+t*18,-1.15,1.15);c.strokeStyle=b.tool==='sword'?'#b7efff':b.tool==='axe'?'#d2fa92':'#ffe1a5';c.lineWidth=5*(1-t)+1;c.stroke();c.restore();}
@@ -2907,19 +3620,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       c.restore();
     }
-    space(c,dt){
-      const g=this.game,s=g.state;
-      const sky=c.createLinearGradient(0,0,0,this.height);sky.addColorStop(0,'#050b1b');sky.addColorStop(.55,'#0d1730');sky.addColorStop(1,'#080d20');c.fillStyle=sky;c.fillRect(0,0,this.width,this.height);
-      const nebula=c.createRadialGradient(this.width*.63,this.height*.3,0,this.width*.63,this.height*.3,this.width*.8);nebula.addColorStop(0,'#29477b25');nebula.addColorStop(.42,'#4b2e7720');nebula.addColorStop(1,'transparent');c.fillStyle=nebula;c.fillRect(0,0,this.width,this.height);
-      const nebula2=c.createRadialGradient(this.width*.18,this.height*.78,0,this.width*.18,this.height*.78,this.width*.5);nebula2.addColorStop(0,'#2d8a8b14');nebula2.addColorStop(1,'transparent');c.fillStyle=nebula2;c.fillRect(0,0,this.width,this.height);
-      drawCluster(c,this);
-      const random=rand(831);for(let i=0;i<250;i++){const x=((random()*3500-this.camera.x*.12)%this.width+this.width)%this.width,y=((random()*2300-this.camera.y*.12)%this.height+this.height)%this.height,major=i%11===0;major&&glow(c,x,y,8,'#d1e8ff20');oval(c,x,y,major?1.8:.8,major?1.8:.8,i%4?'#aec8d088':'#edf5df');}
-      c.save();c.globalAlpha=.16;c.strokeStyle='#7aa2d2';c.lineWidth=1;c.beginPath();c.moveTo(-40,this.height*.28);c.bezierCurveTo(this.width*.28,this.height*.08,this.width*.64,this.height*.4,this.width+40,this.height*.17);c.stroke();c.restore();
-      c.save();this.worldTransform(c);const near=g.nearest();
-      for(const p of PLANETS){c.setLineDash([4,9]);ring(c,p.x,p.y,p.r+90,p.color+'35',1);c.setLineDash([]);glow(c,p.x,p.y,p.r*1.55,p.color+'12');drawPlanet(c,p,p.x,p.y,p.r,this.time);if(near?.entity?.id===p.id)ring(c,p.x,p.y,p.r+17,'#daffad',2.5);c.textAlign='center';c.fillStyle='#eff6df';c.font='bold 16px sans-serif';c.fillText(p.name,p.x,p.y+p.r+36);c.font='11px sans-serif';c.fillStyle='#a9c3c5';c.fillText(s.visited.includes(p.id)?'탐험한 행성':'새로운 목적지',p.x,p.y+p.r+54);}
-      c.save();c.translate(s.ship.x,s.ship.y);c.rotate(s.ship.angle+Math.PI/2);ship(c,this.time,true,g.moving||!!g.travel,0,s.shipParts);c.restore();
-      if(g.moveTarget)ring(c,g.moveTarget.x,g.moveTarget.y,12,'#d9ffb0');this.drawEffects(c,dt);c.restore();
-      if(g.travel&&this.immersive){const a=g.travel.age;c.globalAlpha=Math.sin(a/2.4*Math.PI)*this.intensity;for(let i=0;i<34;i++){const angle=i*2.4+1.2;line(c,this.width/2+Math.cos(angle)*100,this.height/2+Math.sin(angle)*80,this.width/2+Math.cos(angle)*this.width,this.height/2+Math.sin(angle)*this.height,'#a0e8ff',1.5);}c.globalAlpha=1;}
+    space(c){
+      Flight.render(c,this,{path,glow,line,oval,ring,box,drawPlanet,drawCluster});
     }
     drawEffects(c,dt){
       const step=this.game.paused?0:dt;
@@ -2932,11 +3634,15 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const horizon=c.createLinearGradient(0,0,0,this.height);horizon.addColorStop(0,mode==='space'?'#6fa4e00b':'#f4e7b30b');horizon.addColorStop(.38,'transparent');horizon.addColorStop(1,mode==='space'?'#02081716':'#071b2018');c.fillStyle=horizon;c.fillRect(0,0,this.width,this.height);
       const edge=c.createRadialGradient(this.width*.5,this.height*.46,Math.min(this.width,this.height)*.2,this.width*.5,this.height*.46,Math.max(this.width,this.height)*.75);edge.addColorStop(0,'transparent');edge.addColorStop(.7,'transparent');edge.addColorStop(1,mode==='space'?'#02071648':'#04191d30');c.fillStyle=edge;c.fillRect(0,0,this.width,this.height);
     }
-    drawRadar(){if(!this.rctx)return;const c=this.rctx,w=this.radar.width,h=this.radar.height,g=this.game,s=g.state,a=s.mode==='space'?s.ship:s.player,k=s.mode==='space'?.045:.095;c.clearRect(0,0,w,h);box(c,0,0,w,h,10,'#0e252f');c.save();c.beginPath();c.rect(0,0,w,h);c.clip();const point=(x,y,r,color)=>oval(c,w/2+(x-a.x)*k,h/2+(y-a.y)*k,r,r,color);if(s.mode==='space')for(const p of PLANETS)point(p.x,p.y,Math.max(3,p.r*k),p.color);else{point(0,0,4,'#fff4b3');for(const n of g.world().nodes)if(n.hp>0)point(n.x,n.y,1.5,n.type==='crystal'?'#b9d4f3':'#91ae99');for(const v of g.world().creatures)point(v.x,v.y,2.5,'#d5eea0');for(const b of g.world().buildings)point(b.x,b.y,3,'#84d5e1');if(g.waypoint)point(g.waypoint.x,g.waypoint.y,4,'#f5cc85');}point(a.x,a.y,3.5,'#efffda');c.restore();}
+    drawRadar(){if(!this.rctx)return;const c=this.rctx,w=this.radar.width,h=this.radar.height,g=this.game,s=g.state,a=s.mode==='space'?s.ship:s.player,k=s.mode==='space'?.045:.095;c.clearRect(0,0,w,h);box(c,0,0,w,h,10,'#0e252f');c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
+      if(s.mode==='space'){c.translate(w/2,h/2);c.rotate(-this.yaw);c.translate(-w/2,-h/2);}
+      const point=(x,y,r,color)=>oval(c,w/2+(x-a.x)*k,h/2+(y-a.y)*k,r,r,color);if(s.mode==='space')for(const p of PLANETS)point(p.x,p.y,Math.max(3,p.r*k),p.color);else{point(0,0,4,'#fff4b3');for(const n of g.world().nodes)if(n.hp>0)point(n.x,n.y,1.5,n.type==='crystal'?'#b9d4f3':'#91ae99');for(const v of g.world().creatures)point(v.x,v.y,2.5,'#d5eea0');for(const b of g.world().buildings)point(b.x,b.y,3,'#84d5e1');if(g.waypoint)point(g.waypoint.x,g.waypoint.y,4,'#f5cc85');}point(a.x,a.y,3.5,'#efffda');c.restore();}
     draw(dt=.016){
       dt=clamp(Number(dt)||.016,0,.1);this.frameMs=this.frameMs*.94+dt*1000*.06;const s=this.game.state;if(this.mode!==s.mode)this.reset(true);if(!this.game.paused)this.time+=dt;
       const actor=this.game.probeCinematic?{x:PROBE.x,y:PROBE.y+10}:this.game.flight?{x:0,y:-75}:s.mode==='space'?s.ship:s.player;if(this.game.flight||this.game.probeCinematic)this.pan={x:0,y:0};if(this.game.moving){this.pan.x*=Math.exp(-dt*3);this.pan.y*=Math.exp(-dt*3);}const response=1-Math.exp(-dt*10);this.camera.x+=(actor.x+this.pan.x-this.camera.x)*response;this.camera.y+=(actor.y+this.pan.y-this.camera.y)*response;
       const c=this.ctx;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.save();if(this.immersive&&this.shake>0){c.translate(Math.sin(this.time*50)*this.shake*this.intensity,Math.cos(this.time*63)*this.shake*this.intensity);this.shake=Math.max(0,this.shake-dt*12);}
+      const destination=this.game.flight?.kind==='launch'?s.planet:this.game.travel?.planet;
+      if(destination)Flight.prepare(this.globes??=new Map(),PLANETS.find(p=>p.id===destination));
       if(s.mode==='surface')this.surface(c,dt);else this.space(c,dt);this.screenFx(c,s.mode);c.restore();this.drawFireworks(c,dt);this.radarTime+=dt;if(this.radarTime>.15){this.drawRadar();this.radarTime=0;}
     }
   }
@@ -3217,7 +3923,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 (function(){
   'use strict';
   const {Game,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,SIGNALS,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
-  const {Renderer,drawPlanet,creature}=window.OrbitRenderer;
+  const {Renderer,drawPlanet}=window.OrbitRenderer;
   const Motion=window.OrbitMotion;
   let motionSettings=Motion.normalize();try{motionSettings=Motion.normalize(JSON.parse(localStorage.getItem(Motion.STORAGE_KEY)||'null'));}catch(e){}
   let motionEditor=null;
@@ -3269,7 +3975,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   }
   function showTrainingIntro(){
     showModal('첫 탐험은, 루미와 함께','SIGMA ACADEMY / 탐험가 훈련',
-      '<div class="academy-welcome"><div class="lumi-face" aria-label="교관 루미"><i></i><i></i></div><div><span class="academy-tag">별도의 훈련 기지 · 7개의 실습</span><h3>작은 연습부터<br>첫 우주 비행까지.</h3><p>접수대에서 루미를 만나고, 안내를 따라 직접 움직여 보세요.</p></div></div>'+
+      '<div class="academy-welcome"><canvas class="guide-portrait" width="256" height="256" role="img" aria-label="교관 루미"></canvas><div><span class="academy-tag">별도의 훈련 기지 · 7개의 실습</span><h3>작은 연습부터<br>첫 우주 비행까지.</h3><p>접수대에서 루미를 만나고, 안내를 따라 직접 움직여 보세요.</p></div></div>'+
       '<div class="academy-course"><span>01 만나기</span><span>02 채굴 · 스캔</span><span>03 건설 · 교류</span><span>04 모의 비행</span></div>'+
       '<p class="modal-intro">'+(session.main?'기존 탐험은 보관됩니다. 훈련을 마치면 원래 위치로 돌아가요.':'훈련을 마치면 출발 재료를 받고 본게임의 첫 행성으로 이동해요.')+
       (storageAvailable?' 진행 상황은 자동 저장돼요.':' 자동 저장을 사용할 수 없어요. 수료 후 파일로 저장할 수 있어요.')+'</p>'+
@@ -3286,7 +3992,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     if(!session.active)return;
     const info=tutorial.guide(game);
     showModal('교관 루미','LUMI / 탐험가 훈련 담당',
-      '<div class="instructor-chat"><div class="lumi-face" aria-label="안내 로봇 루미"><i></i><i></i></div><blockquote>'+(info.line||'모든 훈련을 마쳤어요! 이제 새로운 행성들이 탐험가님을 기다리고 있어요.')+'</blockquote></div>'+
+      '<div class="instructor-chat"><canvas class="guide-portrait" width="256" height="256" role="img" aria-label="안내 로봇 루미"></canvas><blockquote>'+(info.line||'모든 훈련을 마쳤어요! 이제 새로운 행성들이 탐험가님을 기다리고 있어요.')+'</blockquote></div>'+
       '<div class="instructor-task"><span class="academy-tag">'+(info.zone||'ALL CLEAR / 훈련 수료')+'</span><h3>'+(info.title||'정식 탐험을 시작할 시간')+'</h3><p>'+(info.text||'본게임으로 이동해 자유롭게 탐험하세요.')+'</p></div>'+
       (info.target?'<button id="instructor-go" class="primary-button">목표로 안내받기 →</button>':'')+
       '<button id="instructor-continue" class="'+(info.target?'subtle-button':'primary-button')+'">'+(tutorial.complete?'본게임으로 출발':'직접 해볼게요')+'</button>');
@@ -3442,10 +4148,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     if(active&&s.mode==='surface'&&game.moving&&s.time-lastFootstep>.33&&renderer.jumpHeight===0){sound('step');lastFootstep=s.time;}
   }
   function updateSoundButton(){const b=$('sound-button');b.setAttribute('aria-pressed',String(soundEnabled));b.setAttribute('aria-label',soundEnabled?'소리 끄기':'소리 켜기');b.title=soundEnabled?'소리 끄기':'소리 켜기';b.style.color=soundEnabled?'var(--accent)':'';}
-  function toggleCamera(){const close=renderer.toggleView();$('view-button').innerHTML=(close?'전체 보기':'확대 보기')+' <kbd>V</kbd>';toast(close?'캐릭터를 크게 봅니다. V로 넓게 볼 수 있어요.':'주변을 넓게 봅니다. 휠로도 확대·축소할 수 있어요.');}
+  function toggleCamera(){const close=renderer.toggleView();$('view-button').innerHTML=(close?'전체 보기':'확대 보기')+' <kbd>V</kbd>';toast(game.state.mode==='space'?'비행 시점을 정면으로 맞췄어요.':close?'캐릭터를 크게 봅니다. V로 넓게 볼 수 있어요.':'주변을 넓게 봅니다. 휠로도 확대·축소할 수 있어요.');}
   function updateImmersionButton(){setText('immersion-button',renderer.immersive?'화면 효과 ON':'화면 효과 OFF');$('immersion-button').classList.toggle('enabled',renderer.immersive);}
   function showImmersion(){
-    showModal('나에게 맞는 화면 효과','2D EFFECTS / 화면 설정','<p class="modal-intro">채굴 파편, 반짝임과 우주 비행 효과를 조절합니다. 아래에서 효과의 세기를 조절하세요.</p><div class="experience-settings"><label class="setting-row"><span><strong>화면 효과</strong><small>채굴 파편 · 화면 흔들림 · 워프 궤적</small></span><input type="checkbox" id="fx-enabled" '+(renderer.immersive?'checked':'')+'></label><label class="setting-range" for="fx-intensity"><span>효과 강도 <output id="intensity-value">'+Math.round(renderer.intensity*100)+'%</output></span><input type="range" min="0" max="100" value="'+Math.round(renderer.intensity*100)+'" id="fx-intensity"><small>화면 움직임이 부담스럽다면 낮추거나 꺼주세요.</small></label><label class="setting-row"><span><strong>효과음과 엔진 소리</strong><small>자원의 방향에 따라 좌우로 들리는 소리</small></span><input type="checkbox" id="fx-sound" '+(soundEnabled?'checked':'')+'></label><label class="setting-row"><span><strong>기기 진동</strong><small>'+(typeof navigator.vibrate==='function'?'진동 기능이 있는 지원 기기에서 작동합니다.':'이 브라우저는 진동 API를 지원하지 않습니다.')+'</small></span><input type="checkbox" id="fx-haptics" '+(renderer.haptics?'checked':'')+' '+(typeof navigator.vibrate==='function'?'':'disabled')+'></label></div><p class="experience-note">화면 움직임이 부담스러우면 효과를 끄거나 강도를 낮춰 주세요. 탐험과 조작은 그대로 이어집니다.</p><button id="fx-resume" class="primary-button">이 설정으로 탐험하기</button>');
+    showModal('나에게 맞는 화면 효과','EFFECTS / 화면 설정','<p class="modal-intro">채굴 파편, 반짝임과 우주 비행 효과를 조절합니다. 아래에서 효과의 세기를 조절하세요.</p><div class="experience-settings"><label class="setting-row"><span><strong>화면 효과</strong><small>채굴 파편 · 화면 흔들림 · 워프 궤적</small></span><input type="checkbox" id="fx-enabled" '+(renderer.immersive?'checked':'')+'></label><label class="setting-range" for="fx-intensity"><span>효과 강도 <output id="intensity-value">'+Math.round(renderer.intensity*100)+'%</output></span><input type="range" min="0" max="100" value="'+Math.round(renderer.intensity*100)+'" id="fx-intensity"><small>화면 움직임이 부담스럽다면 낮추거나 꺼주세요.</small></label><label class="setting-row"><span><strong>효과음과 엔진 소리</strong><small>자원의 방향에 따라 좌우로 들리는 소리</small></span><input type="checkbox" id="fx-sound" '+(soundEnabled?'checked':'')+'></label><label class="setting-row"><span><strong>기기 진동</strong><small>'+(typeof navigator.vibrate==='function'?'진동 기능이 있는 지원 기기에서 작동합니다.':'이 브라우저는 진동 API를 지원하지 않습니다.')+'</small></span><input type="checkbox" id="fx-haptics" '+(renderer.haptics?'checked':'')+' '+(typeof navigator.vibrate==='function'?'':'disabled')+'></label></div><p class="experience-note">화면 움직임이 부담스러우면 효과를 끄거나 강도를 낮춰 주세요. 탐험과 조작은 그대로 이어집니다.</p><button id="fx-resume" class="primary-button">이 설정으로 탐험하기</button>');
     $('fx-enabled').onchange=e=>{renderer.setImmersive(e.target.checked);updateImmersionButton();};
     $('fx-intensity').oninput=e=>{renderer.intensity=clamp(Number(e.target.value)/100,0,1);setText('intensity-value',Math.round(renderer.intensity*100)+'%');renderer.storeSettings();};
     $('fx-sound').onchange=e=>{soundEnabled=e.target.checked;try{localStorage.setItem(SOUND_KEY,soundEnabled?'on':'off');}catch(err){}updateSoundButton();ensureAudio();updateEngineAudio();};
@@ -3478,12 +4184,15 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   function showModal(title,eyebrow,html){
     stopSignal();if(game.pendingInteraction)game.miningTarget=null;game.pendingInteraction=null;modal.scrollTop=0;
     if(motionEditor){motionEditor.destroy();motionEditor=null;}modal.classList.remove('motion-modal','progression-modal');modal.dataset.panel='';
-    clearInput();game.paused=true;renderer.stopHaptics();updateEngineAudio();game.moveTarget=null;$('modal-title').textContent=title;$('modal-eyebrow').textContent=eyebrow;$('modal-content').innerHTML=html;if(!modal.open)modal.showModal();updateTutorial();
+    clearInput();game.paused=true;renderer.stopHaptics();updateEngineAudio();game.moveTarget=null;$('modal-title').textContent=title;$('modal-eyebrow').textContent=eyebrow;$('modal-content').innerHTML=html;
+    const guide=modal.querySelector('.guide-portrait');
+    if(guide?.getContext)window.OrbitPortraits.portrait(guide,null,game.state.training);
+    if(!modal.open)modal.showModal();updateTutorial();
   }
-  function closeModal(force=false){if(motionEditor?.dirty&&force!==true){motionEditor.requestClose();return;}stopSignal();if(modal.open)modal.close();game.paused=startOpen||document.hidden;clearInput();$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');if(!startOpen)$('world').focus({preventScroll:true});}
+  function closeModal(force=false){if(motionEditor?.dirty&&force!==true){motionEditor.requestClose();return;}stopSignal();if(modal.open)modal.close();game.paused=startOpen||document.hidden;lastFrame=performance.now();clearInput();$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');if(!startOpen)$('world').focus({preventScroll:true});}
   // The close event may arrive after a purchase has already opened its result.
   // closeModal already cleared the old input. A fresh key or touch may now be held.
-  modal.addEventListener('close',()=>{if(modal.open)return;stopSignal();if(motionEditor){motionEditor.destroy();motionEditor=null;}modal.classList.remove('motion-modal');game.paused=startOpen||document.hidden;$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');});
+  modal.addEventListener('close',()=>{if(modal.open)return;stopSignal();if(motionEditor){motionEditor.destroy();motionEditor=null;}modal.classList.remove('motion-modal');game.paused=startOpen||document.hidden;lastFrame=performance.now();$('map-tab').classList.remove('active');$('journal-tab').classList.remove('active');$('explore-tab').classList.add('active');});
   const resourceSymbols={iron:'◆',crystal:'♦',biomass:'❋'};
   const resourceDetails={iron:'곡괭이로 채굴 · 건축과 우주선 강화',crystal:'칼로 채굴 · 설비와 항법 장치',biomass:'베르단트 전용 · 도끼로 채집'};
   function progressionHero(){
@@ -4048,7 +4757,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     const line=available?'새 탐사기로 솔라라의 미확인 신호를 찾아보려고 해요. 같이 첫 가동을 지켜봐 주실래요?':'신호를 잡는 순간 회로가 타 버렸어요. 철광석으로 외장을 고치고, 식물로 배선을 절연하고, 수정으로 전력을 공급하면 다시 켤 수 있어요.';
     const materials=Object.entries(PROBE.cost).map(([r,n])=>'<li class="'+(s.inventory[r]>=n?'ready':'')+'"><span>'+RESOURCE_NAMES[r]+'</span><strong>'+s.inventory[r]+' / '+n+'</strong><small>'+TOOLS[RESOURCE_TOOLS[r]].name+'로 수집</small></li>').join('');
     showModal('루미의 탐사기 복구','LUMI / 첫 번째 탐험 임무',
-      '<div class="instructor-chat"><div class="lumi-face" aria-label="루미"><i></i><i></i></div><blockquote>'+line+'</blockquote></div>'+
+      '<div class="instructor-chat"><canvas class="guide-portrait" width="256" height="256" role="img" aria-label="루미"></canvas><blockquote>'+line+'</blockquote></div>'+
       '<div class="probe-task-intro"><span class="academy-tag">'+(available?'01 / 탐사기 첫 가동':'02 / 재료 수집 · 탐사기 수리')+'</span><h3>'+(available?'꺼진 별빛을 다시 연결해 주세요':'베르단트의 탐사기를 수리해 주세요')+'</h3><p>'+(available?'가동 장면이 끝나면 복구 임무가 시작됩니다. 필요한 재료와 목표는 탐험 일지에서 언제든 확인할 수 있어요.':'식물은 베르단트에서만 채집할 수 있어요. 수리를 시작할 때 아래 재료를 한 번 사용합니다. 우주선이나 루미에게 탐사 도구를 받을 수 있어요.')+'</p></div>'+
       '<ul class="probe-materials">'+materials+'</ul><div class="reward">복구 보상 · 솔라라 미확인 신호 위치 해금</div>'+
       (guide?'<p class="modal-intro">'+guide+'</p>':'')+
@@ -4089,7 +4798,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   $('probe-mission-open').onclick=showProbeQuest;
   $('garden-orbit').onclick=showProbeQuest;
   $('probe-scene-skip').onclick=()=>{game.finishProbeScene();processEvents();hud(true);};
-  $('probe-scene-pause').onclick=()=>{game.paused=!game.paused;updateProbeHud();};
+  $('probe-scene-pause').onclick=()=>{game.paused=!game.paused;lastFrame=performance.now();updateProbeHud();};
   function planetName(id){return PLANETS.find(p=>p.id===id)?.name||id;}
   // Surface environment values are worldbuilding data; g is relative to Earth.
   function environmentText(p){return '기온 '+p.temp+' · 중력 '+p.gravity.toFixed(2)+' g · 이동 '+surfaceSpeedMultiplier(p).toFixed(2)+'배';}
@@ -4109,7 +4818,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     const first=PLANETS.find(p=>p.id===recommended);
     const destinations=first?[first,...PLANETS.filter(p=>p!==first)]:PLANETS;
     showModal('다음엔, 어떤 세계로 갈까요?','SIGMA SYSTEM / 성계 지도',
-      '<p class="modal-intro">'+(space?'행성을 선택해 궤도로 이동한 뒤 착륙하세요. 자유 비행은 방향키 또는 WASD로 할 수 있어요.':'지금은 '+planetName(s.planet)+'의 지표면에 있어요. 우주선 가까이에서 <kbd>F</kbd>로 이륙하면 다른 행성으로 떠날 수 있어요.')+'</p><p class="environment-note">1 g = 지구 중력 · 이동 속도 = 베르단트 중력 ÷ 현재 중력</p><div class="planet-list">'+
+      '<p class="modal-intro">'+(space?'행성을 선택해 궤도로 이동한 뒤 착륙하세요. 자유 비행 중에는 드래그로 시점을 돌리고 행성을 눌러 접근할 수 있어요.':'지금은 '+planetName(s.planet)+'의 지표면에 있어요. 우주선 가까이에서 <kbd>F</kbd>로 이륙하면 다른 행성으로 떠날 수 있어요.')+'</p><p class="environment-note">1 g = 지구 중력 · 이동 속도 = 베르단트 중력 ÷ 현재 중력</p><div class="planet-list">'+
       destinations.map(p=>'<article class="planet-card'+(s.planet===p.id?' current':'')+'"><canvas class="planet-thumb" id="planet-thumb-'+p.id+'" width="132" height="132" aria-label="'+p.name+' 행성"></canvas><div><h3>'+p.name+(p===first?' · 별비 추천':'')+'</h3><p>'+p.kind+'<br>'+p.resource+rareMapNote(p)+outpostMapNote(p.id)+(game.signalFor(p.id)?'<br><strong class="probe-signal-badge">'+(s.signals.includes(game.signalFor(p.id).id)?'✓ 신호 복원 완료':'⌁ 별빛 신호 감지')+'</strong>':'')+'</p></div><dl class="planet-environment"><div><dt>기온</dt><dd>'+p.temp+'</dd></div><div><dt>표면 중력</dt><dd>'+p.gravity.toFixed(2)+' <small>g</small></dd></div><div><dt>이동 속도</dt><dd>'+surfaceSpeedMultiplier(p).toFixed(2)+' <small>배</small></dd></div></dl><div class="planet-bottom"><span>'+(s.visited.includes(p.id)?'✓ 탐험 완료':game.planetAccess(p.id).ok?'미탐사':game.planetAccess(p.id).reason)+'</span><button class="small-button" data-warp="'+p.id+'" '+(!space||s.fuel<warpCost||game.travel||!game.planetAccess(p.id).ok?'disabled':'')+'>'+(!game.planetAccess(p.id).ok?'강화 후 이동':space?'궤도로 이동 · 연료 '+warpCost:s.planet===p.id?'현재 행성':'이륙 후 이동')+'</button></div></article>').join('')+'</div><div class="map-note"><span>탐험한 행성 '+s.visited.length+' / '+PLANETS.length+'</span><span>남은 연료 '+Math.floor(s.fuel)+' / 100</span></div>'+(space&&s.fuel<warpCost?'<button class="primary-button" id="map-refuel" style="margin-top:18px">연료 합성 / 비상 충전</button>':'')+(!space?'<button class="primary-button" id="map-return-ship" style="margin-top:18px">우주선으로 돌아가기</button>':''));
     $('explore-tab').classList.remove('active');$('map-tab').classList.add('active');
     for(const p of PLANETS){const c=$('planet-thumb-'+p.id).getContext('2d');drawPlanet(c,p,66,66,44);}
@@ -4208,7 +4917,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     $('explore-tab').classList.remove('active');$('journal-tab').classList.add('active');
     if($('track-rare'))$('track-rare').onclick=()=>traceRare();
     if(!session.active)$('journal-exhibit').onclick=()=>showExhibits();
-    for(const[id,sp]of Object.entries(SPECIES)){const c=$('species-'+id).getContext('2d');c.translate(70,123);c.scale(1.7,1.7);if(s.discovered.includes(id))creature(c,id,0,1,s.met.includes(id));else{c.fillStyle='#9eb2aa';c.font='28px system-ui';c.textAlign='center';c.fillText('?',0,-12);}}
+    for(const id of Object.keys(SPECIES)){
+      const canvas=$('species-'+id);
+      if(s.discovered.includes(id))window.OrbitPortraits.portrait(canvas,id,false,s.met.includes(id));
+      else{
+        const c=canvas.getContext('2d');c.fillStyle='#9eb2aa';c.font='44px system-ui';
+        c.textAlign='center';c.fillText('?',canvas.width/2,canvas.height*.61);
+      }
+    }
   }
   function showMobileMenu(){
     if(startOpen||game.flight||game.travel||game.probeCinematic)return;
@@ -4235,7 +4951,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   $('pocket-bag').onclick=showInventory;
   $('pocket-file').onclick=showSettings;
   function showHelp(){
-    showModal('탐험가를 위한 작은 안내서','FLIGHT MANUAL / 조작 방법','<p class="modal-intro"><kbd>I</kbd> 인벤토리 · <kbd>U</kbd> 우주선 강화<br>채집·발견·건축으로 레벨을 올려 새 항로를 여세요. 서두르지 않아도 괜찮아요. 자원을 모으고 작은 집을 지으며 나만의 속도로 우주를 탐험하세요.</p><div class="help-grid"><div class="help-item"><strong>걷기 · 달리기</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키<br><kbd>Shift</kbd>를 누르면 더 빠르게 이동해요.<br>빈 땅 클릭으로 이동, 드래그로 지도 둘러보기<br>휠로 확대·축소, V로 확대 보기 전환</div><div class="help-item"><strong>채굴 · 생명체와 교류</strong>가까이 다가가 <kbd>E</kbd>를 누르세요.<br>철광석은 <kbd>1</kbd> 곡괭이, 식물은 <kbd>2</kbd> 도끼, 수정은 <kbd>3</kbd> 칼을 장착해야 해요.<br>도구는 루미나 우주선에서 받아요.<br>계속 누르면 연속 채굴해요. 터치 화면에서는 ‘채굴 / 교류’를 누르세요.</div><div class="help-item"><strong>나만의 집 짓기</strong><kbd>B</kbd> → 건물 선택 → 빈 땅 클릭<br>또는 이동 후 ‘여기에 건설’을 누르세요.<br>집은 철광석 12개와 식물 8개가 필요해요.<br>제작대 근처에서 <kbd>E</kbd>로 합금(Lv.2)·공명(Lv.5) 도구를 만들어요.</div><div class="help-item"><strong>새로운 행성으로 떠나기</strong>우주선 근처에서 <kbd>F</kbd>로 이륙<br><kbd>M</kbd> → 행성 선택 → <kbd>E</kbd> 착륙<br>방향키로 비행, Shift로 가속<br>행성 가까이에서 E 또는 F로 착륙하세요.</div><div class="help-item"><strong>스캔 · 도감</strong><kbd>Q</kbd>로 주변 자원과 생명체 탐지<br>발견한 생명체는 도감에 기록됩니다.<br>교류하면 첫 만남 선물을 받아요.</div><div class="help-item"><strong>산소 · 연료</strong>우주선과 집 근처에서는 산소 충전<br><kbd>R</kbd>로 바이오 연료 합성<br>재료가 없으면 6초 비상 충전이 가능해요.</div></div><p class="help-tips">진행 상황은 '+(fileOnly?'자동 저장이 꺼져 있어요. 종료 전에 ‘파일 저장’으로 내보내세요.':'이 기기의 브라우저에 자동 저장돼요. 다른 기기로 옮기려면 ‘저장 관리’에서 저장 파일을 내보내세요.')+' 산소가 떨어지면 자원을 보존한 채 우주선으로 돌아옵니다. 채굴한 자원은 150초 후 다시 자랍니다.</p><button class="primary-button" id="help-resume" style="margin-top:22px">탐험으로 돌아가기</button>');$('help-resume').onclick=closeModal;
+    showModal('탐험가를 위한 작은 안내서','FLIGHT MANUAL / 조작 방법','<p class="modal-intro"><kbd>I</kbd> 인벤토리 · <kbd>U</kbd> 우주선 강화<br>3D 비행 · 드래그로 시점 회전 · Space로 상승 · C로 하강 · 화면의 행성을 누르면 자동 접근 · 직접 조종하면 해제<br>채집·발견·건축으로 레벨을 올려 새 항로를 여세요. 서두르지 않아도 괜찮아요. 자원을 모으고 작은 집을 지으며 나만의 속도로 우주를 탐험하세요.</p><div class="help-grid"><div class="help-item"><strong>걷기 · 달리기</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키<br><kbd>Shift</kbd>를 누르면 더 빠르게 이동해요.<br>빈 땅 클릭으로 이동, 드래그로 지도 둘러보기<br>휠로 확대·축소, V로 확대 보기 전환</div><div class="help-item"><strong>채굴 · 생명체와 교류</strong>가까이 다가가 <kbd>E</kbd>를 누르세요.<br>철광석은 <kbd>1</kbd> 곡괭이, 식물은 <kbd>2</kbd> 도끼, 수정은 <kbd>3</kbd> 칼을 장착해야 해요.<br>도구는 루미나 우주선에서 받아요.<br>계속 누르면 연속 채굴해요. 터치 화면에서는 ‘채굴 / 교류’를 누르세요.</div><div class="help-item"><strong>나만의 집 짓기</strong><kbd>B</kbd> → 건물 선택 → 빈 땅 클릭<br>또는 이동 후 ‘여기에 건설’을 누르세요.<br>집은 철광석 12개와 식물 8개가 필요해요.<br>제작대 근처에서 <kbd>E</kbd>로 합금(Lv.2)·공명(Lv.5) 도구를 만들어요.</div><div class="help-item"><strong>새로운 행성으로 떠나기</strong>우주선 근처에서 <kbd>F</kbd>로 이륙<br><kbd>M</kbd> → 행성 선택 → <kbd>E</kbd> 착륙<br>방향키로 비행, Shift로 가속<br>행성 가까이에서 E 또는 F로 착륙하세요.</div><div class="help-item"><strong>스캔 · 도감</strong><kbd>Q</kbd>로 주변 자원과 생명체 탐지<br>발견한 생명체는 도감에 기록됩니다.<br>교류하면 첫 만남 선물을 받아요.</div><div class="help-item"><strong>산소 · 연료</strong>우주선과 집 근처에서는 산소 충전<br><kbd>R</kbd>로 바이오 연료 합성<br>재료가 없으면 6초 비상 충전이 가능해요.</div></div><p class="help-tips">진행 상황은 '+(fileOnly?'자동 저장이 꺼져 있어요. 종료 전에 ‘파일 저장’으로 내보내세요.':'이 기기의 브라우저에 자동 저장돼요. 다른 기기로 옮기려면 ‘저장 관리’에서 저장 파일을 내보내세요.')+' 산소가 떨어지면 자원을 보존한 채 우주선으로 돌아옵니다. 채굴한 자원은 150초 후 다시 자랍니다.</p><button class="primary-button" id="help-resume" style="margin-top:22px">탐험으로 돌아가기</button>');$('help-resume').onclick=closeModal;
     if(fileOnly)return;
     const replay=document.createElement('button');replay.id='tutorial-replay';replay.className='subtle-button';replay.textContent='튜토리얼 다시 시작';replay.onclick=restartTutorial;$('modal-content').append(replay);
   }
@@ -4358,7 +5074,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     const garden=e.first&&sp.home&&exhibitStatus(game.state,STAR_GARDEN.id)?.ready;
     const unlocked=garden||e.first&&exhibitStatus(game.state,game.state.planet)?.ready;
     const reward=garden?'별비의 정원 완성!':sp.home?sp.name+' 전시 합류!':game.planet().name+' 전시 완성!';
-    showModal(sp.name+'와의 만남',(sp.home?'✦ 희귀 친구 / ':'FIRST CONTACT / ')+sp.kind,'<div class="dialogue"><p class="speaker">'+sp.name+' <span class="bond">'+('♥'.repeat(bond)+'♡'.repeat(3-bond))+'</span></p><blockquote>'+sp.line.replace(/\n/g,'<br>')+'</blockquote>'+(e.first?'<div class="reward">첫 만남 선물 · '+Object.entries(sp.gift).map(([r,n])=>RESOURCE_NAMES[r]+' +'+n).join(' · ')+'</div>':'<p class="modal-intro">친밀도 '+bond+' / 3 · 친밀도 2부터 동행과 길 안내가 열려요.</p>')+(unlocked?exhibitLink('new-exhibit',reward):'')+'<div class="interaction-grid"><button data-care="pet">♡ 쓰다듬기<small>친밀도 +1 · 10초 간격</small></button><button data-care="feed">❋ 먹이 나누기<small>식물 2 · 친밀도 +1</small></button><button data-care="follow" '+(bond<2?'disabled':'')+'>'+(game.state.companion===e.id?'동행 마치기':'함께 탐험하기')+'<small>내 뒤를 따라오는 친구</small></button><button data-care="guide" '+(bond<2?'disabled':'')+'>유적 길 물어보기<small>미탐사 유적의 위치 표시</small></button></div><button class="primary-button" id="dialogue-close">탐험으로 돌아가기</button></div>');
+    showModal(sp.name+' 만나기',(sp.home?'✦ 희귀 친구 / ':'FIRST CONTACT / ')+sp.kind,'<div class="dialogue"><div class="contact"><canvas id="friend-portrait" width="256" height="256" aria-hidden="true"></canvas><div><p class="speaker">'+sp.name+' <span class="bond">'+('♥'.repeat(bond)+'♡'.repeat(3-bond))+'</span></p><blockquote>'+sp.line.replace(/\n/g,'<br>')+'</blockquote></div></div>'+(e.first?'<div class="reward">첫 만남 선물 · '+Object.entries(sp.gift).map(([r,n])=>RESOURCE_NAMES[r]+' +'+n).join(' · ')+'</div>':'<p class="modal-intro">친밀도 '+bond+' / 3 · 친밀도 2부터 동행과 길 안내가 열려요.</p>')+(unlocked?exhibitLink('new-exhibit',reward):'')+'<div class="interaction-grid"><button data-care="pet">♡ 쓰다듬기<small>친밀도 +1 · 10초 간격</small></button><button data-care="feed">❋ 먹이 나누기<small>식물 2 · 친밀도 +1</small></button><button data-care="follow" '+(bond<2?'disabled':'')+'>'+(game.state.companion===e.id?'동행 마치기':'함께 탐험하기')+'<small>내 뒤를 따라오는 친구</small></button><button data-care="guide" '+(bond<2?'disabled':'')+'>유적 길 물어보기<small>미탐사 유적의 위치 표시</small></button></div><button class="primary-button" id="dialogue-close">탐험으로 돌아가기</button></div>');
+    window.OrbitPortraits.portrait($('friend-portrait'),e.species);
     if(unlocked)$('new-exhibit').onclick=()=>garden?showSignals():showExhibits(null,game.state.planet);
     $('dialogue-close').onclick=closeModal;
     modal.querySelectorAll('[data-care]').forEach(button=>button.onclick=()=>{const action=button.dataset.care;closeModal();const result=game.careForCreature(e.id,action);if(!result.ok)toast(result.reason,true);processEvents();hud(true);});sound('discovery');
@@ -4470,6 +5187,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     $('game-area').classList.toggle('in-orbit',space);
     for(const id of ['inventory-button','upgrade-button','pocket-menu','pocket-map','pocket-bag','probe-mission-open'])$(id).disabled=startOpen||!!flight||!!game.travel||game.probeCinematic;
     $('tool-rack').hidden=space||!!flight;
+    $('build-button').hidden=$('ship-button').hidden=space;
+    $('ascend-button').hidden=$('descend-button').hidden=$('flight-height').hidden=!space;
+    $('ascend-button').disabled=$('descend-button').disabled=!!game.travel;
+    if(space)setText('flight-height','궤도 높이  '+(Math.round(s.ship.z)>0?'+':'')+Math.round(s.ship.z)+' m');
+    setText('drag-hint',space?'드래그 시점 회전':'드래그 지도');
     $('starter-tools').hidden=s.tools.length===Object.keys(TOOLS).length;
     document.querySelectorAll('[data-tool]').forEach(button=>{
       const id=button.dataset.tool,tier=s.toolTiers[id],owned=s.tools.includes(id),selected=s.equippedTool===id;
@@ -4481,7 +5203,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     if(flight){const t=flight.age/flight.duration,launch=flight.kind==='launch';setText('flight-phase',launch?'TAKEOFF / 이륙 중':'LANDING / 착륙 중');setText('flight-title',Motion.flightPose(flight.kind,flight.motion||Motion.DEFAULTS[flight.kind],t).phase);$('flight-progress').style.width=Math.min(100,t*100)+'%';}
     for(const r of ['iron','crystal','biomass'])setText(r+'-count',s.inventory[r]);
     setText('oxygen-text',Math.ceil(s.oxygen)+'%');$('oxygen-bar').style.width=s.oxygen+'%';$('oxygen-bar').style.background=s.oxygen<25?'#ffb196':'';setText('fuel-text',Math.floor(s.fuel)+'%');$('fuel-bar').style.width=s.fuel+'%';setText('journal-count',s.discovered.length);
-    const loc=space?'space':p.id;if(locationSignature!==loc||force){locationSignature=loc;setText('location-code',space?'SIGMA SYSTEM / OPEN SPACE':'시그마 성계 / '+String(PLANETS.indexOf(p)+1).padStart(2,'0'));$('location-name').innerHTML=(space?'시그마 성계':p.name)+'<span class="planet-tag">'+(space?'비행 중':'탐험 중')+'</span>';$('location-description').textContent=space?'새로운 행성으로 향하는 중':environmentText(p);$('location-description').title=space?'':p.kind+' · 탐험 지역 기온 / 표면 중력 (1 g = 지구 중력)';setText('ship-label',space?'착륙':'우주선');$('scan-button').title=space?'주변 행성 스캔':'주변 자원과 생명체 스캔';}
+    const loc=space?'space':p.id;if(locationSignature!==loc||force){locationSignature=loc;setText('location-code',space?'SIGMA SYSTEM / 3D FLIGHT':'시그마 성계 / '+String(PLANETS.indexOf(p)+1).padStart(2,'0'));$('location-name').innerHTML=(space?'시그마 성계':p.name)+'<span class="planet-tag">'+(space?'비행 중':'탐험 중')+'</span>';$('location-description').textContent=space?'새로운 행성으로 향하는 중':environmentText(p);$('location-description').title=space?'':p.kind+' · 탐험 지역 기온 / 표면 중력 (1 g = 지구 중력)';setText('ship-label',space?'착륙':'우주선');$('scan-button').title=space?'주변 행성 스캔':'주변 자원과 생명체 스캔';}
     if(s.training){setText('location-code','TRAINING SIMULATION / 전용 공간');$('location-name').innerHTML=(space?'비행 시뮬레이터':s.planet==='verdant'?'시그마 훈련 기지':'모의 착륙 구역')+'<span class="planet-tag">훈련 중</span>';$('location-description').textContent=space?'모의 항로 · 다른 행성에 착륙해 보세요':s.planet==='verdant'?'실내 22°C · 인공 중력 1.00 g · 이동 1.00배':environmentText(p);$('location-description').title=space?'비행 시뮬레이터':s.planet==='verdant'?'시그마 훈련 기지의 실내 환경 · 1 g = 지구 중력':'모의 착륙 구역 · '+p.kind+' · 1 g = 지구 중력';}
     updateTutorial();$('space-action').hidden=!space||!$('tutorial-card').hidden;$('mission-card').hidden=space||session.active||!$('tutorial-card').hidden;
     if(space){
@@ -4491,7 +5213,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       $('garden-orbit').disabled=!!game.travel;
       $('space-target-name').hidden=!!route?.planet;
       if(route?.planet)setText('garden-orbit',planetName(route.planet)+(route.species?' 희귀 친구':' 기지')+' · '+route.count+'/'+route.required+' →');
-      setText('space-target-name',target?target.name+' 궤도':'다음 목적지를 찾아보세요');setText('space-target-help',target?environmentText(target)+' · 지표 환경':'방향키로 비행하거나 성계 지도에서 항로를 설정하세요.');$('land-button').disabled=!target||!!game.travel||(target&&!game.planetAccess(target.id).ok);setText('land-button',target?(game.planetAccess(target.id).ok?target.name+'에 착륙':game.planetAccess(target.id).reason):'행성 가까이에서 착륙');setText('refuel-button',game.solarCharge>0?'태양광 비상 충전 · '+Math.ceil(game.solarCharge)+'초':s.inventory.biomass>=3?'연료 합성 · 식물 3개':'비상 태양광 충전 · 6초');}
+      setText('space-target-name',target?target.name+' 궤도':game.moveTarget?.planet?planetName(game.moveTarget.planet)+' 자동 접근 중':'3D 자유 비행');setText('space-target-help',target?environmentText(target)+' · 지표 환경':'드래그로 시점 회전 · 행성을 누르면 자동 접근');$('land-button').disabled=!target||!!game.travel||(target&&!game.planetAccess(target.id).ok);setText('land-button',target?(game.planetAccess(target.id).ok?target.name+'에 착륙':game.planetAccess(target.id).reason):'행성 가까이에서 착륙');setText('refuel-button',game.solarCharge>0?'태양광 비상 충전 · '+Math.ceil(game.solarCharge)+'초':s.inventory.biomass>=3?'연료 합성 · 식물 3개':'비상 태양광 충전 · 6초');}
     let hint='자원 가까이에서 E를 누르세요',key='E';
     if(game.selectedBuild){hint='빈 땅 클릭 또는 E · 건설 배치';key='B';}
     else if(space){hint=game.travel?'워프 항로를 따라 이동하고 있어요':nearest?'E 또는 F · '+nearest.entity.name+'에 착륙':'WASD 비행 · M 성계 지도';key=nearest?'E':'M';}
@@ -4526,7 +5248,19 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('interact-button').addEventListener(ev,()=>{keys.interact=false;});
   $('interact-button').onclick=()=>{if(touchInteracted){touchInteracted=false;return;}interact();};
   $('mission-toggle').onclick=()=>{missionOpen=!missionOpen;$('mission-body').hidden=!missionOpen;$('mission-card').classList.toggle('collapsed',!missionOpen);setText('mission-toggle',missionOpen?'−':'+');$('mission-toggle').setAttribute('aria-label',missionOpen?'탐험 목표 접기':'탐험 목표 펼치기');};
-  const moveMap={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ShiftLeft:'run',ShiftRight:'run',KeyE:'interact'};
+  for(const axis of ['ascend','descend']){
+    const button=$(axis+'-button');
+    let owner=null;
+    button.addEventListener('pointerdown',e=>{
+      if(e.button!==0||game.paused||game.travel||game.state.mode!=='space')return;
+      e.preventDefault();owner=e.pointerId;keys[axis]=true;button.setPointerCapture?.(owner);
+    });
+    for(const event of ['pointerup','pointercancel','lostpointercapture']){
+      button.addEventListener(event,e=>{if(e.pointerId===owner){owner=null;delete keys[axis];}});
+    }
+    button.addEventListener('contextmenu',e=>e.preventDefault());
+  }
+  const moveMap={Space:'ascend',KeyC:'descend',KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ShiftLeft:'run',ShiftRight:'run',KeyE:'interact'};
   window.addEventListener('keydown',e=>{
     if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
     if(signalPad&&modal.open&&/^(Digit|Numpad)[1-4]$/.test(e.code)){
@@ -4535,7 +5269,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     if((e.code==='KeyI'||e.code==='KeyU')&&!e.repeat&&!startOpen&&!game.probeCinematic&&!game.flight&&!game.travel){e.preventDefault();const panel=e.code==='KeyI'?'inventory':'upgrade';if(modal.open&&modal.dataset.panel===panel)closeModal();else if(!modal.open||['inventory','upgrade','workbench'].includes(modal.dataset.panel)){if(panel==='inventory')showInventory();else showShipUpgrade();}return;}
     if(modal.open||game.probeCinematic||startOpen)return;
     ensureAudio();
-    if(moveMap[e.code]){e.preventDefault();keys[moveMap[e.code]]=true;}
+    if(moveMap[e.code]&&(game.state.mode==='space'||!['Space','KeyC'].includes(e.code))){e.preventDefault();keys[moveMap[e.code]]=true;}
     if(e.repeat)return;
     if(game.flight&&e.code!=='Escape')return;
     if(['Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3'].includes(e.code)){e.preventDefault();game.equipTool(['pickaxe','axe','sword'][Number(e.code.slice(-1))-1]);processEvents();hud(true);}
@@ -4552,11 +5286,20 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     else if(e.code==='Escape'){e.preventDefault();if(buildOpen)toggleBuild(false);else $('pause-button').click();}
   });
   window.addEventListener('keyup',e=>{if(moveMap[e.code])delete keys[moveMap[e.code]];});
-  window.addEventListener('blur',()=>{clearInput();game.paused=true;renderer.stopHaptics();updateEngineAudio();save();});window.addEventListener('focus',()=>{game.paused=startOpen||modal.open||document.hidden;});
-  document.addEventListener('visibilitychange',()=>{clearInput();game.paused=startOpen||document.hidden||modal.open;if(document.hidden){renderer.stopHaptics();updateEngineAudio();save();}});window.addEventListener('pagehide',()=>{renderer.stopHaptics();save();});
+  window.addEventListener('blur',()=>{clearInput();game.paused=true;renderer.stopHaptics();updateEngineAudio();save();});window.addEventListener('focus',()=>{lastFrame=performance.now();game.paused=startOpen||modal.open||document.hidden;});
+  document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();clearInput();game.paused=startOpen||document.hidden||modal.open;if(document.hidden){renderer.stopHaptics();updateEngineAudio();save();}});window.addEventListener('pagehide',()=>{renderer.stopHaptics();save();});
   let viewDrag=null;
   function clickWorld(event){
     if(game.paused||game.travel||game.flight||game.probeCinematic)return;const r=$('world').getBoundingClientRect(),p=renderer.unproject(event.clientX-r.left,event.clientY-r.top);$('world').focus({preventScroll:true});
+    if(game.state.mode==='space'){
+      const target=renderer.planetAt(event.clientX-r.left,event.clientY-r.top);
+      if(target){
+        const result=game.flyToPlanet(target.id);
+        toast(result.ok?target.name+' 자동 접근 · 직접 조종하면 해제돼요.':result.reason,!result.ok);
+        return;
+      }
+      if(!p){toast('시점을 아래로 돌리거나 행성을 선택하세요.');return;}
+    }
     if(game.selectedBuild){const result=game.build(game.selectedBuild,p.x,p.y);if(result.ok)toggleBuild(false);processEvents();return;}
     if(game.state.mode==='surface'){
       const candidates=[...game.world().nodes.filter(n=>n.hp>0),...game.world().creatures,...game.world().buildings,...game.world().relics,...(game.trainingNpc()?[game.trainingNpc()]:[]),...game.questEntities()];
@@ -4585,8 +5328,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>renderer.resize()).observe($('game-area'));else window.addEventListener('resize',()=>renderer.resize());
   let accumulator=0,previousDraw=0;
   function frame(now){
-    const elapsed=Math.max(0,Math.min(.1,(now-lastFrame)/1000));lastFrame=now;
+    const delta=Math.max(0,(now-lastFrame)/1000);lastFrame=now;
     if(document.hidden){accumulator=0;requestAnimationFrame(frame);return;}
+    const elapsed=game.paused?Math.min(.1,delta):game.frameTime(delta);
     if(game.paused)accumulator=0;else accumulator+=elapsed;
     let steps=0;while(accumulator>=1/60&&steps++<6){game.tick(1/60,stick.read(renderer.input(keys)));tutorial.tick(game);processEvents();accumulator-=1/60;if(game.paused){accumulator=0;break;}}
     if(!game.paused||now-previousDraw>66){renderer.draw(elapsed);previousDraw=now;}
@@ -4619,7 +5363,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 </style>
 <div id="orbit-start-screen" role="dialog" aria-modal="true" aria-label="justgame 시작 화면">
 <div class="orbit-start-stars" aria-hidden="true"></div><div class="orbit-start-shell"><main class="orbit-start-card">
-<header class="orbit-start-topline"><div class="orbit-start-kicker"><i class="orbit-start-dot"></i>SIGMA SYSTEM / 나만의 우주 개척</div><span class="orbit-start-tag">2D 우주 탐험 · 브라우저 게임</span></header>
+<header class="orbit-start-topline"><div class="orbit-start-kicker"><i class="orbit-start-dot"></i>SIGMA SYSTEM / 나만의 우주 개척</div><span class="orbit-start-tag">3D 우주 비행 · 2D 행성 탐험</span></header>
 <div class="orbit-start-hero"><section>
 <h1 class="orbit-start-logo">just<span>game</span></h1><h2 class="orbit-start-headline">낯선 행성에서,<br><em>나만의 집이 있는 우주로.</em></h2>
 <p class="orbit-start-copy">우주선을 타고 착륙한 곳이 새로운 시작.<br>다섯 행성에서 자원을 모아 기지를 짓고, 루미와 함께 잃어버린 별빛의 노래를 찾아보세요.</p>

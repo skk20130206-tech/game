@@ -18,11 +18,11 @@ test('Canvas renderer draws all biomes, species, ships and building previews wit
 test('screen and world coordinates round trip after camera pan, zoom and mode changes',()=>{
  const g=new Game(),r=new Renderer(canvas(),null,g);
  for(const mode of ['surface','space'])for(const zoom of [.5,.8,1.7]){g.state.mode=mode;r.reset();r.zoom=zoom;r.orbit(75,-40);r.draw(.016);const p=r.project(245,-78),w=r.unproject(p.x,p.y);assert.ok(Math.abs(w.x-245)<1e-7);assert.ok(Math.abs(w.y+78)<1e-7);}
- assert.deepEqual(r.input({right:true,up:true,ascend:true}),{up:true,down:false,left:false,right:true,run:false,interact:false});
+ assert.deepEqual(r.input({right:true,up:true,ascend:true}),{up:true,down:false,left:false,right:true,run:false,interact:false,yaw:r.yaw,ascend:true,descend:false});
 });
-test('old high-altitude space saves load in 2D and can land at a nearby planet',()=>{
+test('old high-altitude space saves resume on the orbital plane and can land at a nearby planet',()=>{
  const g=new Game();g.launch();for(let i=0;i<170;i++)g.tick(1/60);const saved=g.snapshot(),p=PLANETS[0];saved.ship={x:p.x,y:p.y+p.r+65,altitude:640,angle:0};saved.inventory.iron=24;saved.met=['mossling'];saved.friendship.mossling=2;
- const loaded=new Game(saved);assert.equal(loaded.state.ship.altitude,0);assert.equal(loaded.state.inventory.iron,24);assert.equal(loaded.state.friendship.mossling,2);assert.ok(loaded.land(p.id).ok);
+ const loaded=new Game(saved);assert.equal(loaded.state.ship.altitude,0);assert.equal(loaded.state.ship.z,0);assert.equal(loaded.state.inventory.iron,24);assert.equal(loaded.state.friendship.mossling,2);assert.ok(loaded.land(p.id).ok);
 });
 test('particles stop while paused and expire when resumed; effects stay bounded',()=>{
  const g=new Game(),r=new Renderer(canvas(),null,g);for(let n=0;n<30;n++)r.effect({kind:'break',x:90,y:90});assert.ok(r.particles.length<=160);g.paused=true;const n=r.particles.length;for(let i=0;i<100;i++)r.draw(.016);assert.equal(r.particles.length,n);g.paused=false;for(let i=0;i<100;i++)r.draw(.016);assert.equal(r.particles.length,0);
@@ -55,4 +55,27 @@ test('takeoff, touchdown and three tool swings draw finite frames with effects d
  }
  g.state.player={x:90,y:100,angle:0};g.launch();for(let i=0;i<170;i++){g.tick(1/60);r.draw(1/60);}assert.equal(g.state.mode,'space');
  const p=PLANETS[1];g.state.ship={x:p.x,y:p.y+p.r+65,angle:0};g.land(p.id);for(let i=0;i<170;i++){g.tick(1/60);r.draw(1/60);}assert.equal(g.flight,null);assert.equal(g.state.planet,p.id);
+});
+
+test('both guide portraits and all 16 biome portraits render and balance the canvas stack',()=>{
+  for(const [id,training] of [[null,true],[null,false],...Object.keys(SPECIES).map(id=>[id,false])]){
+    const c=canvas(160,160);
+    globalThis.OrbitPortraits.portrait(c,id,training,true);
+    assert.ok(c.ops.includes('createLinearGradient'));
+    assert.ok(c.ops.includes('fill'));
+    assert.equal(c.ops.filter(op=>op==='save').length,c.ops.filter(op=>op==='restore').length);
+  }
+});
+
+test('rotating out of sight offers a selectable return bearing in a phone viewport',()=>{
+  const g=new Game();
+  g.launch();g.finishFlight();
+  const r=new Renderer(canvas(384,824),null,g);
+  r.yaw=Math.PI;r.draw(.016);
+  assert.ok(!r.spaceCamera.planets().some(q=>q.p.id==='verdant'&&q.visible));
+  const tag=r.planetTags.find(t=>t.p.id==='verdant');
+  assert.ok(tag);
+  const p=r.planetAt(tag.x+tag.width/2,tag.y+tag.height/2);
+  assert.equal(p.id,'verdant');assert.ok(g.flyToPlanet(p.id).ok);
+  assert.ok(r.planetAt(-999,-999)===null);
 });

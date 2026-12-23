@@ -12,6 +12,7 @@
   const ring=(c,x,y,r,color,width=2)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle=color;c.lineWidth=width;c.stroke();};
   const glow=(c,x,y,r,color)=>{const g=c.createRadialGradient(x,y,0,x,y,Math.max(1,r));g.addColorStop(0,color);g.addColorStop(1,'transparent');c.fillStyle=g;c.beginPath();c.arc(x,y,Math.max(1,r),0,TAU);c.fill();};
   const gradient=(c,x1,y1,x2,y2,stops)=>{const g=c.createLinearGradient(x1,y1,x2,y2);for(const [at,color] of stops)g.addColorStop(at,color);return g;};
+  const Flight=root.OrbitFlight||require('./space-flight.js');
   const Landscape=(root.OrbitLandscape||require('./landscape.js'))({oval,path,line,glow,box,gradient});
   function landingPad(c,p,time){
     c.save();c.scale(1,.78);
@@ -40,16 +41,18 @@
       box(c,x-5,y-12,10,8,3,'#71fff3');glow(c,x,y-8,15+Math.sin(time*3)*2,'#7afefb80');
     }
   }
-  function starDrone(c,t,rank){
+  function starDrone(c,t,rank,planet=PLANETS[0]){
     const a=rank===4?'#ffed97':'#8ef3ff';
     c.save();c.translate(0,Math.sin(t*3)*3);
     glow(c,0,0,29,a+'44');
     for(const side of [-1,1]){
       c.save();c.scale(side,1);c.rotate(.14*Math.sin(t*4));
-      path(c,[[7,-2],[18,-9],[17,-1],[10,6]],'#d3edf0','#203e5a');
+      path(c,[[7,-2],[21,-10],[17,-1],[10,6]],planet.light,'#203e5a');
+      path(c,[[7,-2],[21,-10],[12,1]],'#faffeb');
+      path(c,[[12,1],[21,-10],[17,-1],[10,6]],'#5c858b');
       line(c,12,2,17,-3,a,2);line(c,13,6,13,9,a,1.6);c.restore();
     }
-    oval(c,0,0,12,12,'#193c50');oval(c,0,-1,11,10,'#ebf2d8');
+    oval(c,0,0,12,12,'#193c50');oval(c,0,-1,11,10,gradient(c,-4,-10,6,9,[[0,'#fffde2'],[.7,planet.light],[1,'#557486']]));
     box(c,-10,-6,20,12,6,'#11405b');
     for(const x of [-4,4])oval(c,x,-1,1.7,2.7,a);
     line(c,-3,8,3,8,'#ed8650',2);
@@ -211,7 +214,7 @@
     drawTool(c,id,tier);
     oval(c,0,0,5,5,'#355362');c.restore();
   }
-  function astronaut(c,time,moving,angle,action,equipped,tier=0){
+  function astronaut(c,time,moving,angle,action,equipped,tier=0,planet=PLANETS[0]){
     const walk=moving?Math.sin(time*12)*5:0,breath=Math.sin(time*2)*.8,id=action?.tool||equipped;
     const pose=Motion.toolPose(id||'pickaxe',action?.motion||Motion.DEFAULTS[id||'pickaxe'],action?1-action.life/action.duration:0);
     glow(c,0,5,34,'#07192340');c.save();
@@ -233,9 +236,22 @@
     pose.angle+=carry*(.86+walk*.016);
     const hx=21+pose.reach,hy=-12-pose.reach*.65,ex=27+pose.reach*.3,ey=-17+walk*.35;
     c.lineCap='round';line(c,18,-26,ex,ey,'#6b9190',11);line(c,ex,ey,hx,hy,'#6b9190',10);line(c,18,-26,ex,ey,'#d2e0d6',8);line(c,ex,ey,hx,hy,'#d2e0d6',7);oval(c,ex,ey,4,4,'#7ca59b');
-    oval(c,0,-43,21,20,'#edf6df');
-    const visor=gradient(c,-15,-54,15,-33,[[0,'#6ed1d4'],[.45,'#2d6676'],[1,'#102e43']]);oval(c,2,-44+Math.sin(angle)*1.5,16,13,visor);
-    oval(c,-5,-49,8,3,'#d9ffff55');line(c,-11,-55,6,-55,'#f6ffe7',2);line(c,12,-48,16,-42,'#ffffffaa',1.2);box(c,-6,-24,12,6,2,'#6bcbd0');
+    // A tinted reflection catches the local horizon inside the helmet glass.
+    line(c,-18,-45,-21,-62,'#263f50',2);
+    oval(c,-21,-62,2.5,2.5,'#ffaf60');glow(c,-21,-62,7,'#ffc57288');
+    box(c,-23,-48,8,14,4,'#355664');box(c,-22,-46,4,10,2,planet.light);
+    oval(c,0,-43,21.8,20.8,'#254452');
+    oval(c,0,-43,21,20,gradient(c,-9,-62,10,-24,[[0,'#ffffeb'],[.49,'#edf6df'],[.89,'#80a3ab'],[1,planet.light]]));
+    c.save();c.translate(2,-44+Math.sin(angle)*1.5);
+    oval(c,0,0,17,14,'#2b5260');
+    const visor=gradient(c,-5,-13,3,13,[[0,planet.light],[.34,'#3d8799'],[.56,'#255369'],[1,'#081e37']]);
+    oval(c,0,0,16,13,visor);c.clip();
+    path(c,[[-16,3],[-9,-1],[-5,2],[4,0],[11,3],[17,1],[16,15],[-17,15]],planet.dark+'85');
+    path(c,[[-17,1],[-8,6],[4,4],[13,5],[17,2],[16,15],[-17,15]],'#0d243980');
+    line(c,-10,-9,1,-11,'#f6fff2',1.7);oval(c,-9,-6,5,1.7,'#f1fff98c');
+    line(c,10,-7,14,-2,'#ffffffb0',1.2);c.restore();
+    box(c,-6,-24,12,6,2,'#6bcbd0');line(c,-3,-22,3,-22,'#b7fff3',1.4);
+    box(c,-21,-16-walk*.7,6,3,1,'#ffc060');
     heldTool(c,id,pose,tier);c.restore();
   }
   // One illuminated cell per installed rank. Use the same art on the ground,
@@ -582,14 +598,32 @@
       this.celebrations=[];this.resize();this.reset();
     }
     resize(){const rect=this.canvas.getBoundingClientRect?.()||{width:this.canvas.width,height:this.canvas.height};this.width=Math.max(1,rect.width);this.height=Math.max(1,rect.height);this.dpr=clamp(root.devicePixelRatio||1,1,2);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.zoom=this.width<600?.8:1;}
-    reset(preserveCelebrations=false){this.mode=this.game.state.mode;this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;}
+    reset(preserveCelebrations=false){this.mode=this.game.state.mode;this.yaw=0;this.pitch=.55;this.spaceCamera=null;this.planetTags=[];this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;}
     get scale(){return this.zoom*(this.mode==='space'?.7:1);}
-    project(x,y){const a=(x-this.camera.x)*this.scale+this.width*.5,b=(y-this.camera.y)*this.scale+this.height*.53;return{x:a,y:b,visible:a>-100&&a<this.width+100&&b>-100&&b<this.height+100,depth:y};}
-    unproject(x,y){return{x:(x-this.width*.5)/this.scale+this.camera.x,y:(y-this.height*.53)/this.scale+this.camera.y};}
-    input(keys){return{up:!!keys.up,down:!!keys.down,left:!!keys.left,right:!!keys.right,run:!!keys.run,interact:!!keys.interact};}
-    orbit(dx,dy){this.pan.x=clamp(this.pan.x-dx/this.scale,-650,650);this.pan.y=clamp(this.pan.y-dy/this.scale,-650,650);}
+    project(x,y,z){
+      if(this.mode==='space')return (this.spaceCamera||new Flight.Camera(this)).project(x,y,z);
+      const a=(x-this.camera.x)*this.scale+this.width*.5,b=(y-this.camera.y)*this.scale+this.height*.53;return{x:a,y:b,visible:a>-100&&a<this.width+100&&b>-100&&b<this.height+100,depth:y};}
+    planetAt(x,y){
+      const tag=this.planetTags.find(t=>x>=t.x&&x<=t.x+t.width&&y>=t.y&&y<=t.y+t.height);
+      return tag?.p||this.spaceCamera?.pick(x,y)||null;
+    }
+    unproject(x,y){
+      if(this.mode==='space')return (this.spaceCamera||new Flight.Camera(this)).unproject(x,y);
+      return{x:(x-this.width*.5)/this.scale+this.camera.x,y:(y-this.height*.53)/this.scale+this.camera.y};}
+    input(keys){
+      const input={up:!!keys.up,down:!!keys.down,left:!!keys.left,right:!!keys.right,run:!!keys.run,interact:!!keys.interact};
+      if(this.game.state.mode==='space')Object.assign(input,{yaw:this.yaw,ascend:!!keys.ascend,descend:!!keys.descend});
+      return input;
+    }
+    orbit(dx,dy){
+      if(this.mode==='space'){
+        this.yaw=(this.yaw-dx*.007)%TAU;
+        this.pitch=clamp(this.pitch+dy*.005,-1.28,1.39);
+        return;
+      }
+      this.pan.x=clamp(this.pan.x-dx/this.scale,-650,650);this.pan.y=clamp(this.pan.y-dy/this.scale,-650,650);}
     zoomBy(delta){this.zoom=clamp(this.zoom*Math.exp(-delta*.001),.5,1.7);}
-    toggleView(){this.pan={x:0,y:0};this.zoom=this.zoom>1?.8:1.3;return this.zoom>1;}
+    toggleView(){this.yaw=0;this.pitch=.55;this.pan={x:0,y:0};this.zoom=this.zoom>1?.8:1.3;return this.zoom>1;}
     setImmersive(value){this.immersive=!!value;if(!this.immersive)this.celebrations=[];this.storeSettings();}
     storeSettings(){try{root.localStorage?.setItem('justgame-2d-effects',JSON.stringify({enabled:this.immersive,intensity:this.intensity,haptics:this.haptics}));}catch(e){}}
     pulse(pattern){if(this.immersive&&this.haptics)try{root.navigator?.vibrate?.(pattern);}catch(e){}}
@@ -702,22 +736,18 @@
               path(c,[[x,y-5],[x+2.5,y],[x,y+5],[x-2.5,y]],'#fff2a8');
             }
           }
-          creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species));
+          creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species),p);
         }
-        if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool]);
+        if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool],p);
         if(a.kind==='npc'){
-          oval(c,0,8,23,8,'#071b3388');c.translate(0,Math.sin(this.time*2)*3);
-          glow(c,0,-26,44,'#68e4f533');box(c,-19,-32,38,39,10,'#d6e9e6','#80c9ce');box(c,-14,-5,28,8,3,'#f4bc6a');
-          box(c,-24,-62,48,33,10,'#d3eeed','#75b7c9');box(c,-19,-56,38,20,6,'#12364b');
-          oval(c,-9,-47,4,4,'#92fff1');oval(c,9,-47,4,4,'#92fff1');line(c,0,-63,0,-72,'#a6e5e3',2);oval(c,0,-75,4,4,'#ffdb83');
-          line(c,-18,-22,-29,-9,'#9ce6e5',6);line(c,18,-22,31,-36+Math.sin(this.time*3)*6,'#9ce6e5',6);box(c,-8,-20,16,10,3,'#f0d48c');
+          root.OrbitPortraits.guide(c,this.time,p,s.training);
           c.fillStyle='#dfffff';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText(s.training?'교관 루미 · 대화':s.probeQuest.stage==='complete'?'루미 · 별빛의 메아리':'루미 · 탐사기 복구 임무',0,-92);
           if(g.trainingStep===0){box(c,-93,-148,186,32,12,'#b9f3ed');c.fillStyle='#123946';c.font='bold 12px sans-serif';c.fillText('여기로 와서 인사해 주세요!',0,-127);}
         }
         if(a.kind==='relic')starRelic(c,p,this.time,g.signalTarget()?.id===a.id,s.relics.includes(a.id)&&g.signalTarget()?.id!==a.id);
         c.restore();}
       if(!s.training&&s.signals.length&&!g.flight){
-        c.save();c.translate(s.player.x-(Math.cos(s.player.angle)<0?-1:1)*43+Math.sin(this.time*1.75)*5,s.player.y-54);starDrone(c,this.time,s.signals.length);c.restore();
+        c.save();c.translate(s.player.x-(Math.cos(s.player.angle)<0?-1:1)*43+Math.sin(this.time*1.75)*5,s.player.y-54);starDrone(c,this.time,s.signals.length,p);c.restore();
       }
       if(g.flight)animatedShip(c,g.flight,this.time,s.shipParts);
       if(g.beam&&g.beam.hit){const b=g.beam,t=clamp((1-b.life/b.duration-b.motion.impact)/(1-b.motion.impact),0,1);c.save();c.globalAlpha=(1-t)*.7;c.translate(b.x,b.y-20);c.rotate(s.player.angle);c.beginPath();c.arc(-12,0,24+t*18,-1.15,1.15);c.strokeStyle=b.tool==='sword'?'#b7efff':b.tool==='axe'?'#d2fa92':'#ffe1a5';c.lineWidth=5*(1-t)+1;c.stroke();c.restore();}
@@ -746,19 +776,8 @@
       }
       c.restore();
     }
-    space(c,dt){
-      const g=this.game,s=g.state;
-      const sky=c.createLinearGradient(0,0,0,this.height);sky.addColorStop(0,'#050b1b');sky.addColorStop(.55,'#0d1730');sky.addColorStop(1,'#080d20');c.fillStyle=sky;c.fillRect(0,0,this.width,this.height);
-      const nebula=c.createRadialGradient(this.width*.63,this.height*.3,0,this.width*.63,this.height*.3,this.width*.8);nebula.addColorStop(0,'#29477b25');nebula.addColorStop(.42,'#4b2e7720');nebula.addColorStop(1,'transparent');c.fillStyle=nebula;c.fillRect(0,0,this.width,this.height);
-      const nebula2=c.createRadialGradient(this.width*.18,this.height*.78,0,this.width*.18,this.height*.78,this.width*.5);nebula2.addColorStop(0,'#2d8a8b14');nebula2.addColorStop(1,'transparent');c.fillStyle=nebula2;c.fillRect(0,0,this.width,this.height);
-      drawCluster(c,this);
-      const random=rand(831);for(let i=0;i<250;i++){const x=((random()*3500-this.camera.x*.12)%this.width+this.width)%this.width,y=((random()*2300-this.camera.y*.12)%this.height+this.height)%this.height,major=i%11===0;major&&glow(c,x,y,8,'#d1e8ff20');oval(c,x,y,major?1.8:.8,major?1.8:.8,i%4?'#aec8d088':'#edf5df');}
-      c.save();c.globalAlpha=.16;c.strokeStyle='#7aa2d2';c.lineWidth=1;c.beginPath();c.moveTo(-40,this.height*.28);c.bezierCurveTo(this.width*.28,this.height*.08,this.width*.64,this.height*.4,this.width+40,this.height*.17);c.stroke();c.restore();
-      c.save();this.worldTransform(c);const near=g.nearest();
-      for(const p of PLANETS){c.setLineDash([4,9]);ring(c,p.x,p.y,p.r+90,p.color+'35',1);c.setLineDash([]);glow(c,p.x,p.y,p.r*1.55,p.color+'12');drawPlanet(c,p,p.x,p.y,p.r,this.time);if(near?.entity?.id===p.id)ring(c,p.x,p.y,p.r+17,'#daffad',2.5);c.textAlign='center';c.fillStyle='#eff6df';c.font='bold 16px sans-serif';c.fillText(p.name,p.x,p.y+p.r+36);c.font='11px sans-serif';c.fillStyle='#a9c3c5';c.fillText(s.visited.includes(p.id)?'탐험한 행성':'새로운 목적지',p.x,p.y+p.r+54);}
-      c.save();c.translate(s.ship.x,s.ship.y);c.rotate(s.ship.angle+Math.PI/2);ship(c,this.time,true,g.moving||!!g.travel,0,s.shipParts);c.restore();
-      if(g.moveTarget)ring(c,g.moveTarget.x,g.moveTarget.y,12,'#d9ffb0');this.drawEffects(c,dt);c.restore();
-      if(g.travel&&this.immersive){const a=g.travel.age;c.globalAlpha=Math.sin(a/2.4*Math.PI)*this.intensity;for(let i=0;i<34;i++){const angle=i*2.4+1.2;line(c,this.width/2+Math.cos(angle)*100,this.height/2+Math.sin(angle)*80,this.width/2+Math.cos(angle)*this.width,this.height/2+Math.sin(angle)*this.height,'#a0e8ff',1.5);}c.globalAlpha=1;}
+    space(c){
+      Flight.render(c,this,{path,glow,line,oval,ring,box,drawPlanet,drawCluster});
     }
     drawEffects(c,dt){
       const step=this.game.paused?0:dt;
@@ -771,11 +790,15 @@
       const horizon=c.createLinearGradient(0,0,0,this.height);horizon.addColorStop(0,mode==='space'?'#6fa4e00b':'#f4e7b30b');horizon.addColorStop(.38,'transparent');horizon.addColorStop(1,mode==='space'?'#02081716':'#071b2018');c.fillStyle=horizon;c.fillRect(0,0,this.width,this.height);
       const edge=c.createRadialGradient(this.width*.5,this.height*.46,Math.min(this.width,this.height)*.2,this.width*.5,this.height*.46,Math.max(this.width,this.height)*.75);edge.addColorStop(0,'transparent');edge.addColorStop(.7,'transparent');edge.addColorStop(1,mode==='space'?'#02071648':'#04191d30');c.fillStyle=edge;c.fillRect(0,0,this.width,this.height);
     }
-    drawRadar(){if(!this.rctx)return;const c=this.rctx,w=this.radar.width,h=this.radar.height,g=this.game,s=g.state,a=s.mode==='space'?s.ship:s.player,k=s.mode==='space'?.045:.095;c.clearRect(0,0,w,h);box(c,0,0,w,h,10,'#0e252f');c.save();c.beginPath();c.rect(0,0,w,h);c.clip();const point=(x,y,r,color)=>oval(c,w/2+(x-a.x)*k,h/2+(y-a.y)*k,r,r,color);if(s.mode==='space')for(const p of PLANETS)point(p.x,p.y,Math.max(3,p.r*k),p.color);else{point(0,0,4,'#fff4b3');for(const n of g.world().nodes)if(n.hp>0)point(n.x,n.y,1.5,n.type==='crystal'?'#b9d4f3':'#91ae99');for(const v of g.world().creatures)point(v.x,v.y,2.5,'#d5eea0');for(const b of g.world().buildings)point(b.x,b.y,3,'#84d5e1');if(g.waypoint)point(g.waypoint.x,g.waypoint.y,4,'#f5cc85');}point(a.x,a.y,3.5,'#efffda');c.restore();}
+    drawRadar(){if(!this.rctx)return;const c=this.rctx,w=this.radar.width,h=this.radar.height,g=this.game,s=g.state,a=s.mode==='space'?s.ship:s.player,k=s.mode==='space'?.045:.095;c.clearRect(0,0,w,h);box(c,0,0,w,h,10,'#0e252f');c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
+      if(s.mode==='space'){c.translate(w/2,h/2);c.rotate(-this.yaw);c.translate(-w/2,-h/2);}
+      const point=(x,y,r,color)=>oval(c,w/2+(x-a.x)*k,h/2+(y-a.y)*k,r,r,color);if(s.mode==='space')for(const p of PLANETS)point(p.x,p.y,Math.max(3,p.r*k),p.color);else{point(0,0,4,'#fff4b3');for(const n of g.world().nodes)if(n.hp>0)point(n.x,n.y,1.5,n.type==='crystal'?'#b9d4f3':'#91ae99');for(const v of g.world().creatures)point(v.x,v.y,2.5,'#d5eea0');for(const b of g.world().buildings)point(b.x,b.y,3,'#84d5e1');if(g.waypoint)point(g.waypoint.x,g.waypoint.y,4,'#f5cc85');}point(a.x,a.y,3.5,'#efffda');c.restore();}
     draw(dt=.016){
       dt=clamp(Number(dt)||.016,0,.1);this.frameMs=this.frameMs*.94+dt*1000*.06;const s=this.game.state;if(this.mode!==s.mode)this.reset(true);if(!this.game.paused)this.time+=dt;
       const actor=this.game.probeCinematic?{x:PROBE.x,y:PROBE.y+10}:this.game.flight?{x:0,y:-75}:s.mode==='space'?s.ship:s.player;if(this.game.flight||this.game.probeCinematic)this.pan={x:0,y:0};if(this.game.moving){this.pan.x*=Math.exp(-dt*3);this.pan.y*=Math.exp(-dt*3);}const response=1-Math.exp(-dt*10);this.camera.x+=(actor.x+this.pan.x-this.camera.x)*response;this.camera.y+=(actor.y+this.pan.y-this.camera.y)*response;
       const c=this.ctx;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.save();if(this.immersive&&this.shake>0){c.translate(Math.sin(this.time*50)*this.shake*this.intensity,Math.cos(this.time*63)*this.shake*this.intensity);this.shake=Math.max(0,this.shake-dt*12);}
+      const destination=this.game.flight?.kind==='launch'?s.planet:this.game.travel?.planet;
+      if(destination)Flight.prepare(this.globes??=new Map(),PLANETS.find(p=>p.id===destination));
       if(s.mode==='surface')this.surface(c,dt);else this.space(c,dt);this.screenFx(c,s.mode);c.restore();this.drawFireworks(c,dt);this.radarTime+=dt;if(this.radarTime>.15){this.drawRadar();this.radarTime=0;}
     }
   }

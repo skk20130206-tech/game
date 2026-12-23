@@ -97,9 +97,9 @@ test('building placement, upgrade costs, light and charging survive saving', () 
   loaded.state.fuel=20;tick(loaded,1);assert.ok(loaded.state.fuel>=26.9);
 });
 
-test('launch, boost, 2D flight, warp, landing and emergency refuel remain playable', () => {
+test('launch, boost, 3D flight, warp, landing and emergency refuel remain playable', () => {
   const g=new Game();assert.ok(g.launch().ok);tick(g,2.9);tick(g,.5,{right:true,run:true,ascend:true});
-  assert.equal(g.state.ship.altitude,0);assert.ok(g.state.fuel<100);
+  assert.ok(g.state.ship.z>0);assert.ok(g.state.fuel<100);
   g.state.progression.shipTier=3; // This flight test visits every route; upgrade gates have separate coverage.
   for(const p of PLANETS){g.state.fuel=100;assert.ok(g.warp(p.id).ok);tick(g,2.5);assert.equal(g.travel,null);assert.ok(g.land(p.id).ok);tick(g,2.9);assert.equal(g.state.planet,p.id);assert.ok(g.launch().ok);tick(g,2.9);}
   g.state.fuel=0;g.state.inventory.biomass=0;assert.ok(g.refuel().ok);tick(g,6.1);assert.ok(g.state.fuel>=22);
@@ -110,6 +110,7 @@ test('Worker serves current game, all content pages, existing ads separation and
   for(const path of ['/','/play','/guide','/about','/updates','/privacy','/terms','/contact','/robots.txt','/sitemap.xml'])assert.equal((await worker.fetch(new Request('https://game.test'+path))).status,200,path);
   const health=await (await worker.fetch(new Request('https://game.test/health'))).json();
   assert.equal(health.ok,true);assert.equal(health.creatures,16);assert.equal(health.rareSpecies,5);assert.equal(health.shipModules,4);assert.equal(health.rendering,'Canvas 2D');
+  assert.equal(health.spaceRendering,'3D perspective');assert.equal(health.flightAxes,3);
   assert.equal(health.habitatExhibits,5);assert.equal(health.starGarden,true);assert.equal(health.expeditionImport,true);
   const response=await worker.fetch(new Request('https://game.test/play'));
   assert.equal(response.headers.get('x-orbit-build'),health.build);

@@ -7,7 +7,7 @@
 </style>
 <div id="orbit-start-screen" role="dialog" aria-modal="true" aria-label="justgame 시작 화면">
 <div class="orbit-start-stars" aria-hidden="true"></div><div class="orbit-start-shell"><main class="orbit-start-card">
-<header class="orbit-start-topline"><div class="orbit-start-kicker"><i class="orbit-start-dot"></i>SIGMA SYSTEM / 나만의 우주 개척</div><span class="orbit-start-tag">2D 우주 탐험 · 브라우저 게임</span></header>
+<header class="orbit-start-topline"><div class="orbit-start-kicker"><i class="orbit-start-dot"></i>SIGMA SYSTEM / 나만의 우주 개척</div><span class="orbit-start-tag">3D 우주 비행 · 2D 행성 탐험</span></header>
 <div class="orbit-start-hero"><section>
 <h1 class="orbit-start-logo">just<span>game</span></h1><h2 class="orbit-start-headline">낯선 행성에서,<br><em>나만의 집이 있는 우주로.</em></h2>
 <p class="orbit-start-copy">우주선을 타고 착륙한 곳이 새로운 시작.<br>다섯 행성에서 자원을 모아 기지를 짓고, 루미와 함께 잃어버린 별빛의 노래를 찾아보세요.</p>

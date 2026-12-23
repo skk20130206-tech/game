@@ -5,7 +5,7 @@ import shareFeature from "./patch/share-feature.txt";
 import siteReady from "./patch/adsense-ready.txt";
 import {homePage,guidePage,resourcesPage,planetsPage,motionPage,savesPage,aboutPage,updatesPage,privacyPage,termsPage,contactPage,notFoundPage,robots,sitemap,CONTENT_PATHS,SITE_PATHS} from "./site.js";
 
-const BUILD="justgame-outpost-20261223-v42";
+const BUILD="justgame-flight-20261223-v43";
 const ADSENSE_CLIENT="ca-pub-6073295964667681";
 // Ownership verification does not require loading an advertising script.
 // Ad serving remains off until approval, placement and CMP configuration are reviewed.
@@ -37,13 +37,13 @@ async function loadGameHtml(){
   if(headEnd<0) throw new Error("HTML head closing tag not found");
   const reviewMeta=`<meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:title" content="justgame | 우주 탐험 게임"><meta property="og:description" content="행성을 탐험하고 자원을 모아 개척지를 세우는 브라우저 우주 탐험 게임.">`;
   html=html.slice(0,headEnd)+reviewMeta+html.slice(headEnd);
-  html=html.replace(/<title>[^<]*<\/title>/i,"<title>justgame | 2D 우주 탐험 게임</title>");
+  html=html.replace(/<title>[^<]*<\/title>/i,"<title>justgame | 3D 우주 비행과 2D 행성 탐험</title>");
 
   const bodyEnd=html.lastIndexOf("</body>");
   if(bodyEnd<0) throw new Error("HTML body closing tag not found");
   html=html.slice(0,bodyEnd)+startScreen.trim()+"\n"+shareFeature.trim()+"\n"+siteReady.trim()+"\n"+html.slice(bodyEnd);
   html=html.replace(/<aside class="orbit-ad-rail"[\s\S]*?<\/aside>/,"");
-  html=html.replace("</body>",'<noscript><div style="position:fixed;inset:0;z-index:99999;background:#081411;color:#eef5e7;padding:32px;font:18px/1.8 system-ui"><h1>justgame 2D 우주 탐험</h1><p>플레이하려면 브라우저에서 JavaScript를 허용해 주세요. 게임 소개와 가이드는 JavaScript 없이 읽을 수 있습니다.</p><a href="/">게임 소개 홈</a> · <a href="/guide">탐험 가이드</a> · <a href="/privacy">개인정보처리방침</a></div></noscript></body>');
+  html=html.replace("</body>",'<noscript><div style="position:fixed;inset:0;z-index:99999;background:#081411;color:#eef5e7;padding:32px;font:18px/1.8 system-ui"><h1>justgame 우주 탐험</h1><p>플레이하려면 브라우저에서 JavaScript를 허용해 주세요. 게임 소개와 가이드는 JavaScript 없이 읽을 수 있습니다.</p><a href="/">게임 소개 홈</a> · <a href="/guide">탐험 가이드</a> · <a href="/privacy">개인정보처리방침</a></div></noscript></body>');
 
   if(!html.includes("class ExpeditionSlot")||!html.includes("function showExhibits")||!html.includes("function roofBounds"))
     throw new Error("Outdated game bundle. Run npm run build before upload.");
@@ -78,7 +78,7 @@ export default {
       try{
         if(!gameHtmlPromise) gameHtmlPromise=loadGameHtml();
         const html=await gameHtmlPromise;
-        return new Response(JSON.stringify({ok:true,build:BUILD,rendering:"Canvas 2D",perspective:"top-down",webglRequired:false,immersive:true,mobileControls:true,signalMissions:4,habitatExhibits:5,starGarden:true,expeditionImport:true,tutorialSteps:7,motionEditor:true,creatureCare:true,companions:true,relics:15,htmlLength:html.length,creatures:16,rareSpecies:5,shipModules:4,mystic:true,startScreen:true,share:true,adsenseClient:ADSENSE_CLIENT,adsenseVerification:"meta-and-ads.txt",adsenseSnippetOnContentPages:false,adServingEnabled:false,gameRoute:"/play",contentPages:CONTENT_PATHS,playAds:false,preApprovalAdPlaceholders:false}),{headers:{"content-type":"application/json; charset=UTF-8","cache-control":"no-store","x-robots-tag":"noindex",...securityHeaders}});
+        return new Response(JSON.stringify({ok:true,build:BUILD,rendering:"Canvas 2D",perspective:"top-down",spaceRendering:"3D perspective",flightAxes:3,webglRequired:false,immersive:true,mobileControls:true,signalMissions:4,habitatExhibits:5,starGarden:true,expeditionImport:true,tutorialSteps:7,motionEditor:true,creatureCare:true,companions:true,relics:15,htmlLength:html.length,creatures:16,rareSpecies:5,shipModules:4,mystic:true,startScreen:true,share:true,adsenseClient:ADSENSE_CLIENT,adsenseVerification:"meta-and-ads.txt",adsenseSnippetOnContentPages:false,adServingEnabled:false,gameRoute:"/play",contentPages:CONTENT_PATHS,playAds:false,preApprovalAdPlaceholders:false}),{headers:{"content-type":"application/json; charset=UTF-8","cache-control":"no-store","x-robots-tag":"noindex",...securityHeaders}});
       }catch(error){
         gameHtmlPromise=undefined;
         return new Response(JSON.stringify({ok:false,build:BUILD,error:error instanceof Error?error.message:String(error)}),{status:500,headers:{"content-type":"application/json; charset=UTF-8","cache-control":"no-store",...securityHeaders}});
