@@ -465,3 +465,21 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .solar-plan .upgrade-costs>div{flex-direction:column;font-size:13px}
   .solar-sites{margin:10px 0;gap:5px}
 }
+
+/* Habitat production */
+.production-panel{margin:14px 0;padding:16px;border:1px solid #68c9bd55;border-radius:15px;background:linear-gradient(125deg,#1d4545,#122d39);word-break:keep-all}
+.production-panel>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.production-panel h3{font-size:16px;line-height:1.5;margin:0;color:#dcfff0}
+.production-panel .helper,.planet-card .outpost-note{font-size:13px;color:#ffdd94}
+.production-panel p{margin:7px 0 12px;font-size:13px;line-height:1.6;color:#c1dbd6}
+.production-panel progress{display:block;width:100%;height:9px;accent-color:#9fdfbd}
+.production-panel button{min-height:46px}
+.production-panel .subtle-button{margin:10px 0 0}
+.production-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px}
+.production-choices button{padding:12px 6px;border-radius:10px;border:1px solid #90ddc854;background:#0d242d;color:#effef8;font-size:14px}
+.production-choices small{display:block;margin-top:5px;color:#b8d8d4;font-size:12px}
+.production-choices button:hover:not(:disabled),.production-choices button:focus-visible{background:#28545b;border-color:#a1e2cb}
+.production-choices button:disabled{opacity:.54}
+.production-choices .iron{color:#ffbb87}.production-choices .crystal{color:#9be7ff}.production-choices .biomass{color:#c4f394}
+#inventory-button.production-ready,#pocket-bag.production-ready{box-shadow:inset 0 0 0 2px #ffdc80;color:#ffdc80}
+@media(max-width:480px){.production-panel{padding:12px}.production-choices{grid-template-columns:1fr}.production-choices button{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:10px 12px}.production-choices small{margin:0}}

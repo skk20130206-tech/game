@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const {Game,SHIP_PARTS,STAR_GARDEN,exhibitStatus,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,SIGNALS,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
+  const {Game,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,SIGNALS,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
   const {Renderer,drawPlanet,creature}=window.OrbitRenderer;
   const Motion=window.OrbitMotion;
   let motionSettings=Motion.normalize();try{motionSettings=Motion.normalize(JSON.parse(localStorage.getItem(Motion.STORAGE_KEY)||'null'));}catch(e){}
@@ -274,12 +274,37 @@
     const info=game.levelInfo();
     return '<div class="growth-summary"><div><span class="eyebrow">EXPLORER LEVEL</span><h3>Lv.'+info.level+' <small>탐험가</small></h3></div><div class="growth-progress"><strong>'+(game.state.training?'훈련 중 · 본게임에서 경험치를 얻어요':info.needed?info.current+' / '+info.needed+' XP':'최고 레벨 달성')+'</strong><div class="xp-meter"><i style="width:'+info.percent+'%"></i></div><p>'+(info.needed?'다음 레벨까지 '+info.remaining+' XP':'나만의 기지를 더 넓혀 보세요.')+'</p></div></div>';
   }
+  function productionLabel(job){
+    if(!job)return '생산 시작하기';
+    return RESOURCE_NAMES[job.resource]+' '+job.amount+'개 · '+(job.ready?'수령 가능':job.remaining+'초 남음');
+  }
+  function productionLinks(){
+    const s=game.state;
+    if(s.training)return '';
+    return PLANETS.map(p=>{
+      const route=game.productionRoute(p.id),local=s.mode==='surface'&&p.id===s.planet;
+      if(!route||(!local&&!route.job))return '';
+      const {job,ready}=route;
+      const title=ready>1?'수령 가능한 집 '+ready+'곳':productionLabel(job);
+      return `<button class="eco-link" data-outpost="${p.id}"><strong>${p.name} 기지 · ${title}</strong><span>${local?'집으로 가기':'성계 지도'} →</span></button>`;
+    }).join('');
+  }
+  function visitOutpost(planetId){
+    const route=game.productionRoute(planetId),s=game.state;
+    if(!route)return;
+    if(s.mode!=='surface'||planetId!==s.planet){showMap();return;}
+    const b=route.house;
+    if(dist(s.player,b)<160){showBuilding(b.id);return;}
+    closeModal();renderer.pan={x:0,y:0};
+    if(!game.approach(b.id))toast('지금은 집으로 이동할 수 없어요.',true);
+  }
   function showInventory(){
     if(startOpen||game.flight||game.travel||game.probeCinematic)return;
     if(buildOpen)toggleBuild(false);
     const s=game.state,owned=s.tools.length;
     showModal('나의 인벤토리','EXPLORER / INVENTORY',progressionHero()+
       '<div class="inventory-section-title"><h3>보유 재료</h3><span>채집한 재료는 자동으로 보관됩니다</span></div><div class="bag-grid">'+Object.entries(RESOURCE_NAMES).map(([id,name])=>'<article class="bag-item"><span class="bag-symbol '+id+'">'+resourceSymbols[id]+'</span><div><h4>'+name+'</h4><strong>'+s.inventory[id]+'<small> 개</small></strong></div><p>'+resourceDetails[id]+'</p></article>').join('')+'</div>'+
+      productionLinks()+
       '<div class="inventory-section-title"><h3>탐사 장비</h3><span>'+owned+' / 3 보유 · 장비를 선택해 장착</span></div><div class="bag-grid">'+Object.entries(TOOLS).map(([id,tool])=>{
         const has=s.tools.includes(id),active=s.equippedTool===id,stats=toolStats(id,s.toolTiers[id]);
         return `<article class="bag-tool ${active?'equipped':''}">
@@ -302,6 +327,7 @@
       };
       window.Orbit2D.toolPreview(button.closest('article').querySelector('canvas'),key,s.toolTiers[key]);
     });
+    modal.querySelectorAll('[data-outpost]').forEach(button=>button.onclick=()=>visitOutpost(button.dataset.outpost));
     setupBenchLink();
     $('bag-ship').onclick=()=>showShipUpgrade();
   }
@@ -857,13 +883,18 @@
     const met=game.state.met.includes(rare),known=game.state.discovered.includes(rare);
     return '<br><span class="rare-join">✦ '+(met?SPECIES[rare].name+' · 친구':known?SPECIES[rare].name+' · 발견':'희귀 친구 미발견')+'</span>';
   }
+  function outpostMapNote(id){
+    const route=game.productionRoute(id);
+    if(!route?.job)return '';
+    return '<br><strong class="outpost-note">⌂ '+(route.ready>1?'수령 가능한 집 '+route.ready+'곳':productionLabel(route.job))+'</strong>';
+  }
   function showMap(recommended){
     const s=game.state,space=s.mode==='space',warpCost=game.shipInfo().warpCost;
     const first=PLANETS.find(p=>p.id===recommended);
     const destinations=first?[first,...PLANETS.filter(p=>p!==first)]:PLANETS;
     showModal('다음엔, 어떤 세계로 갈까요?','SIGMA SYSTEM / 성계 지도',
       '<p class="modal-intro">'+(space?'행성을 선택해 궤도로 이동한 뒤 착륙하세요. 자유 비행은 방향키 또는 WASD로 할 수 있어요.':'지금은 '+planetName(s.planet)+'의 지표면에 있어요. 우주선 가까이에서 <kbd>F</kbd>로 이륙하면 다른 행성으로 떠날 수 있어요.')+'</p><p class="environment-note">1 g = 지구 중력 · 이동 속도 = 베르단트 중력 ÷ 현재 중력</p><div class="planet-list">'+
-      destinations.map(p=>'<article class="planet-card'+(s.planet===p.id?' current':'')+'"><canvas class="planet-thumb" id="planet-thumb-'+p.id+'" width="132" height="132" aria-label="'+p.name+' 행성"></canvas><div><h3>'+p.name+(p===first?' · 별비 추천':'')+'</h3><p>'+p.kind+'<br>'+p.resource+rareMapNote(p)+(game.signalFor(p.id)?'<br><strong class="probe-signal-badge">'+(s.signals.includes(game.signalFor(p.id).id)?'✓ 신호 복원 완료':'⌁ 별빛 신호 감지')+'</strong>':'')+'</p></div><dl class="planet-environment"><div><dt>기온</dt><dd>'+p.temp+'</dd></div><div><dt>표면 중력</dt><dd>'+p.gravity.toFixed(2)+' <small>g</small></dd></div><div><dt>이동 속도</dt><dd>'+surfaceSpeedMultiplier(p).toFixed(2)+' <small>배</small></dd></div></dl><div class="planet-bottom"><span>'+(s.visited.includes(p.id)?'✓ 탐험 완료':game.planetAccess(p.id).ok?'미탐사':game.planetAccess(p.id).reason)+'</span><button class="small-button" data-warp="'+p.id+'" '+(!space||s.fuel<warpCost||game.travel||!game.planetAccess(p.id).ok?'disabled':'')+'>'+(!game.planetAccess(p.id).ok?'강화 후 이동':space?'궤도로 이동 · 연료 '+warpCost:s.planet===p.id?'현재 행성':'이륙 후 이동')+'</button></div></article>').join('')+'</div><div class="map-note"><span>탐험한 행성 '+s.visited.length+' / '+PLANETS.length+'</span><span>남은 연료 '+Math.floor(s.fuel)+' / 100</span></div>'+(space&&s.fuel<warpCost?'<button class="primary-button" id="map-refuel" style="margin-top:18px">연료 합성 / 비상 충전</button>':'')+(!space?'<button class="primary-button" id="map-return-ship" style="margin-top:18px">우주선으로 돌아가기</button>':''));
+      destinations.map(p=>'<article class="planet-card'+(s.planet===p.id?' current':'')+'"><canvas class="planet-thumb" id="planet-thumb-'+p.id+'" width="132" height="132" aria-label="'+p.name+' 행성"></canvas><div><h3>'+p.name+(p===first?' · 별비 추천':'')+'</h3><p>'+p.kind+'<br>'+p.resource+rareMapNote(p)+outpostMapNote(p.id)+(game.signalFor(p.id)?'<br><strong class="probe-signal-badge">'+(s.signals.includes(game.signalFor(p.id).id)?'✓ 신호 복원 완료':'⌁ 별빛 신호 감지')+'</strong>':'')+'</p></div><dl class="planet-environment"><div><dt>기온</dt><dd>'+p.temp+'</dd></div><div><dt>표면 중력</dt><dd>'+p.gravity.toFixed(2)+' <small>g</small></dd></div><div><dt>이동 속도</dt><dd>'+surfaceSpeedMultiplier(p).toFixed(2)+' <small>배</small></dd></div></dl><div class="planet-bottom"><span>'+(s.visited.includes(p.id)?'✓ 탐험 완료':game.planetAccess(p.id).ok?'미탐사':game.planetAccess(p.id).reason)+'</span><button class="small-button" data-warp="'+p.id+'" '+(!space||s.fuel<warpCost||game.travel||!game.planetAccess(p.id).ok?'disabled':'')+'>'+(!game.planetAccess(p.id).ok?'강화 후 이동':space?'궤도로 이동 · 연료 '+warpCost:s.planet===p.id?'현재 행성':'이륙 후 이동')+'</button></div></article>').join('')+'</div><div class="map-note"><span>탐험한 행성 '+s.visited.length+' / '+PLANETS.length+'</span><span>남은 연료 '+Math.floor(s.fuel)+' / 100</span></div>'+(space&&s.fuel<warpCost?'<button class="primary-button" id="map-refuel" style="margin-top:18px">연료 합성 / 비상 충전</button>':'')+(!space?'<button class="primary-button" id="map-return-ship" style="margin-top:18px">우주선으로 돌아가기</button>':''));
     $('explore-tab').classList.remove('active');$('map-tab').classList.add('active');
     for(const p of PLANETS){const c=$('planet-thumb-'+p.id).getContext('2d');drawPlanet(c,p,66,66,44);}
     modal.querySelectorAll('[data-warp]').forEach(b=>b.onclick=()=>{const id=b.dataset.warp;closeModal();game.warp(id);processEvents();});
@@ -1001,7 +1032,7 @@
   }
   function renderBuildOptions(){
     if(!buildOpen)return;
-    $('build-options').innerHTML=Object.entries(BUILDINGS).filter(([id])=>!session.active||id==='habitat').map(([id,b])=>'<button class="build-option'+(game.selectedBuild===id?' active':'')+'" data-building="'+id+'" aria-pressed="'+(game.selectedBuild===id)+'"><span class="building-icon">'+b.icon+'</span><span><strong>'+b.name+'</strong><small>'+b.description+'</small><small class="cost">'+Object.entries(b.cost).map(([r,n])=>RESOURCE_NAMES[r]+' '+n).join(' · ')+'</small></span></button>').join('');
+    $('build-options').innerHTML=Object.entries(BUILDINGS).filter(([id])=>!session.active||id==='habitat').map(([id,b])=>'<button class="build-option'+(game.selectedBuild===id?' active':'')+'" data-building="'+id+'" aria-pressed="'+(game.selectedBuild===id)+'"><span class="building-icon">'+b.icon+'</span><span><strong>'+b.name+'</strong><small>'+(!session.active&&id==='habitat'?'산소를 충전하고 재료를 생산해요.':b.description)+'</small><small class="cost">'+Object.entries(b.cost).map(([r,n])=>RESOURCE_NAMES[r]+' '+n).join(' · ')+'</small></span></button>').join('');
     $('build-options').querySelectorAll('[data-building]').forEach(b=>b.onclick=()=>{game.selectedBuild=b.dataset.building;renderer.mouse=null;renderBuildOptions();if(!game.canAfford(game.selectedBuild))toast('자원이 부족해요. 비용을 확인하고 조금 더 모아주세요.',true);else toast('빈 땅을 클릭하거나, 이동 후 ‘여기에 건설’을 누르세요.');});
     const chosen=game.selectedBuild;$('place-building').disabled=!chosen||!game.canAfford(chosen);setText('place-building',chosen?'여기에 건설':'건물을 먼저 선택하세요');
   }
@@ -1116,13 +1147,53 @@
     $('dialogue-close').onclick=closeModal;
     modal.querySelectorAll('[data-care]').forEach(button=>button.onclick=()=>{const action=button.dataset.care;closeModal();const result=game.careForCreature(e.id,action);if(!result.ok)toast(result.reason,true);processEvents();hud(true);});sound('discovery');
   }
+  function productionPanel(b){
+    if(session.active||b.type!=='habitat')return '';
+    const job=productionStatus(b,game.state.time),options=game.productionOptions();
+    const helper=job?job.helper:options[0]?.helper;
+    const bonus=helper?`<span class="helper">♥ ${SPECIES[helper].name} 도움 · +${HELPER_BONUS}개 포함</span>`:'';
+    let status,controls;
+    if(job){
+      status=job.ready?'다음 생산은 수령 후 시작할 수 있어요.':'창을 닫고 탐험하면 생산이 계속돼요.';
+      controls=job.ready?`<button class="primary-button" id="production-claim">${RESOURCE_NAMES[job.resource]} ${job.amount}개 수령하기</button>`:
+        `<progress value="${job.progress}" max="1" aria-label="기지 생산 진행률"></progress>
+         <button class="subtle-button" id="production-resume">탐험 계속하기</button>`;
+    }else{
+      status=`한 가지를 골라 시작하세요. 다른 행성에 가도 탐험 시간 ${PRODUCTION_SECONDS}초 후 이 집에 보관돼요.`;
+      if(game.state.planet!=='verdant')status+=' 식물은 베르단트의 집에서만 생산할 수 있어요.';
+      if(!helper)status+=` 친밀도 2 이상인 현지 친구와 동행하면 ${HELPER_BONUS}개 더 받아요.`;
+      controls='<div class="production-choices">'+options.map(o=>{
+        const tool=TOOLS[o.tool].name,action=!o.owned?tool+' 필요':game.state.equippedTool===o.tool?'생산 시작':tool+' 장착 후 시작';
+        return `<button data-produce="${o.resource}" ${o.owned?'':'disabled'}><strong><span class="${o.resource}">${resourceSymbols[o.resource]}</span> ${RESOURCE_NAMES[o.resource]} ${o.amount}개</strong><small>${action}</small></button>`;
+      }).join('')+'</div>';
+      if(options.some(o=>!o.owned))status+=' 없는 도구는 우주선에서 받으세요.';
+    }
+    return `<section class="production-panel"><div><h3>기지 생산${job?' · '+productionLabel(job):''}</h3>${bonus}</div><p>${status}</p>${controls}</section>`;
+  }
+  function bindProduction(b){
+    function submit(resource){
+      if(!modal.open)return;
+      closeModal();
+      const tool=RESOURCE_TOOLS[resource];
+      if(tool&&game.state.equippedTool!==tool)game.equipTool(tool);
+      const result=game.useBuilding(b.id,resource?'produce':'claim',resource);
+      processEvents();hud(true);
+      if(!result.ok)toast(result.reason,true);
+    }
+    modal.querySelectorAll('[data-produce]').forEach(button=>button.onclick=()=>submit(button.dataset.produce));
+    if($('production-claim'))$('production-claim').onclick=()=>submit();
+    if($('production-resume'))$('production-resume').onclick=closeModal;
+  }
   function showBuilding(id){
     const b=game.world().buildings.find(v=>v.id===id);if(!b)return;
     const definition=BUILDINGS[b.type],level=b.level===2?2:1;
     if(b.type==='workbench'){showWorkbench(id);return;}
     const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:b.type==='solar'?['charge','충전 상태 확인','주변에서 초당 '+(level===2?7:3)+'% 충전']:['scan','주변 탐색','미탐사 유적의 방향을 표시해요'];
-    showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+definition.description+'</p>'+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
-    if(!session.active&&b.type==='habitat')$('house-exhibit').onclick=()=>showExhibits(id);
+    showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+definition.description+'</p>'+productionPanel(b)+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
+    if(!session.active&&b.type==='habitat'){
+      bindProduction(b);
+      $('house-exhibit').onclick=()=>showExhibits(id);
+    }
     $('building-close').onclick=closeModal;modal.querySelectorAll('[data-building-action]').forEach(button=>button.onclick=()=>{closeModal();const result=game.useBuilding(id,button.dataset.buildingAction);if(!result.ok)toast(result.reason,true);processEvents();hud(true);});
   }
   function discovery(title,detail){clearTimeout(bannerTimer);$('discovery-title').textContent=title;$('discovery-detail').textContent=detail;$('discovery-banner').hidden=false;bannerTimer=setTimeout(()=>$('discovery-banner').hidden=true,4300);sound('discovery');}
@@ -1153,7 +1224,27 @@
       else if(e.type==='launch'||e.type==='land'){clearInput();if(buildOpen){buildOpen=false;$('build-panel').hidden=true;game.selectedBuild=null;$('build-button').classList.remove('selected');$('interact-button').classList.add('selected');}locationSignature='';renderer.effect({kind:e.type});sound(e.type);}
     }
   }
+  let lastProductionState=null,productionCheck=0,readyHouses=0;
+  function updateProductionNotice(force){
+    const s=game.state;
+    if(!force&&s===lastProductionState&&s.time<productionCheck)return;
+    let count=0,location='';
+    if(!s.training)for(const p of PLANETS){
+      for(const b of s.worlds[p.id]?.buildings||[]){
+        if(b.production&&productionStatus(b,s.time).ready){count++;location=p.name;}
+      }
+    }
+    if(count>readyHouses&&lastProductionState===s)toast((count===1?location+' 기지':'기지 '+count+'곳')+' 생산 완료 · 가방에서 확인하세요.');
+    if(count!==readyHouses||lastProductionState!==s){
+      for(const id of ['pocket-bag','inventory-button']){
+        $(id).classList.toggle('production-ready',count>0);
+        $(id).setAttribute('aria-label',(id==='pocket-bag'?'가방':'인벤토리 I')+(count?' · 기지 생산품 수령 가능':''));
+      }
+    }
+    lastProductionState=s;productionCheck=s.time+1;readyHouses=count;
+  }
   function hud(force=false){
+    updateProductionNotice(force);
     const s=game.state,p=game.planet(),space=s.mode==='space',nearest=game.nearest(),flight=game.flight;
     const growth=game.levelInfo(),nextShip=SHIP_TIERS[s.progression.shipTier+1];
     setText('player-level','Lv.'+growth.level);setText('player-xp',s.training?'훈련 중':growth.needed?growth.current+' / '+growth.needed+' XP':'MAX LEVEL');
@@ -1200,7 +1291,7 @@
     if(nearest&&!space&&!game.selectedBuild&&!['ship','npc'].includes(nearest.kind)){
       const e=nearest.entity,roof=window.Orbit2D.roofBounds(e);
       const pt=renderer.project(e.x,roof?roof.top:e.y-65);
-      $('world-label').hidden=pt.x<40||pt.x>renderer.width-40||pt.y<100||pt.y>renderer.height-100;$('world-label').style.left=pt.x+'px';$('world-label').style.top=(pt.y-12)+'px';setText('world-label',nearest.kind==='node'?RESOURCE_NAMES[e.type]:nearest.kind==='creature'?SPECIES[e.species].name:(['relic','npc','probe'].includes(nearest.kind))?e.name:BUILDINGS[e.type].name);
+      $('world-label').hidden=pt.x<40||pt.x>renderer.width-40||pt.y<100||pt.y>renderer.height-100;$('world-label').style.left=pt.x+'px';$('world-label').style.top=(pt.y-12)+'px';setText('world-label',nearest.kind==='node'?RESOURCE_NAMES[e.type]:nearest.kind==='creature'?SPECIES[e.species].name:(['relic','npc','probe'].includes(nearest.kind))?e.name:e.production?productionLabel(productionStatus(e,s.time)):BUILDINGS[e.type].name);
     }else $('world-label').hidden=true;
   }
   function interact(){sound('click');const wasBuilding=!!game.selectedBuild;const result=game.interact();if(wasBuilding&&result.ok)toggleBuild(false);processEvents();}

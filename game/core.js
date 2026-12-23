@@ -47,6 +47,23 @@
   const TOOLS={pickaxe:{name:'곡괭이',resource:'iron',key:'1'},axe:{name:'도끼',resource:'biomass',key:'2'},sword:{name:'칼',resource:'crystal',key:'3'}};
   const RESOURCE_TOOLS={iron:'pickaxe',biomass:'axe',crystal:'sword'},FLIGHT_DURATION=2.8;
   const RESOURCE_STATS={iron:{hp:4,yield:6},biomass:{hp:2,yield:5},crystal:{hp:3,yield:4}};
+  const PRODUCTION_SECONDS=60,HELPER_BONUS=2;
+  function localResource(planet,resource){
+    return resource==='iron'||resource==='crystal'||(resource==='biomass'&&planet.id==='verdant');
+  }
+  function localHelper(s,planet,species){
+    return planet.species.includes(species)&&s.met.includes(species)&&s.friendship[species]>=2?species:null;
+  }
+  function productionAmount(resource,helper){
+    return RESOURCE_STATS[resource].yield+(helper?HELPER_BONUS:0);
+  }
+  // One batch per house. The expedition clock also runs in orbit and on other planets.
+  function productionStatus(house,time){
+    if(!house.production)return null;
+    const {resource,helper,startedAt}=house.production;
+    const left=Math.max(0,PRODUCTION_SECONDS-(time-startedAt)-1e-7);
+    return {resource,helper,amount:productionAmount(resource,helper),remaining:Math.ceil(left),ready:left===0,progress:1-left/PRODUCTION_SECONDS};
+  }
   // A tool keeps its original slot, resource, shortcut and animation at every grade.
   const TOOL_TIERS=[
     {name:'기본',level:1,power:1,bonus:0,cost:{}},
@@ -233,6 +250,11 @@
         if(Array.isArray(old.buildings))w.buildings=old.buildings.slice(0,80).filter(b=>b&&typeof b.type==='string'&&Object.hasOwn(BUILDINGS,b.type)&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&Math.abs(b.x)<WORLD_LIMIT&&Math.abs(b.y)<WORLD_LIMIT).map((b,i)=>{
           const building={id:'building-'+i,type:b.type,x:b.x,y:b.y,level:b.level===2?2:1,lit:b.lit!==false};
           if(b.type==='habitat'&&exhibitStatus(s,b.exhibit)?.ready)building.exhibit=b.exhibit;
+          const job=b.production;
+          if(!s.training&&b.type==='habitat'&&job&&localResource(p,job.resource)&&s.tools.includes(RESOURCE_TOOLS[job.resource])
+            &&Number.isFinite(job.startedAt)&&job.startedAt>=0&&job.startedAt<=s.time){
+            building.production={resource:job.resource,startedAt:job.startedAt,helper:localHelper(s,p,job.helper)};
+          }
           return building;
         });
         s.worlds[p.id]=w;s.stats.buildings+=w.buildings.length;
@@ -719,11 +741,54 @@
       }else return{ok:false,reason:'알 수 없는 교류예요.'};
       this.emit('save');return{ok:true,bond:s.friendship[c.species]||0,companion:s.companion};
     }
-    useBuilding(id,action,theme){
+    productionOptions(){
+      const s=this.state,p=this.planet();
+      if(s.training||s.mode!=='surface')return [];
+      const friend=this.world().creatures.find(c=>c.id===s.companion);
+      const helper=localHelper(s,p,friend?.species);
+      return Object.keys(RESOURCE_NAMES).filter(r=>localResource(p,r)).map(resource=>{
+        const tool=RESOURCE_TOOLS[resource];
+        return {resource,tool,owned:s.tools.includes(tool),helper,amount:productionAmount(resource,helper)};
+      });
+    }
+    // Prefer a full crate, then the next batch due, then the nearest idle house.
+    productionRoute(planetId){
+      const s=this.state;
+      if(s.training||!s.visited.includes(planetId))return null;
+      let best=null,ready=0;
+      for(const house of s.worlds[planetId]?.buildings||[]){
+        if(house.type!=='habitat')continue;
+        const job=productionStatus(house,s.time),wait=job?.remaining??Infinity;
+        if(job?.ready)ready++;
+        if(!best||wait<best.wait||(wait===best.wait&&dist(house,s.player)<dist(best.house,s.player)))best={house,job,wait};
+      }
+      return best&&{house:best.house,job:best.job,ready};
+    }
+    useBuilding(id,action,choice){
       if(this.paused||this.travel||this.flight||this.probeCinematic||this.state.mode!=='surface')return{ok:false,reason:'탐험 중에 사용할 수 있어요.'};
       const s=this.state,b=this.world().buildings.find(v=>v.id===id);
       if(!b||dist(b,s.player)>180)return{ok:false,reason:'건물 가까이로 이동하세요.'};
-      if(action==='exhibit'){
+      if(action==='produce'||action==='claim'){
+        if(s.training||b.type!=='habitat'||this.selectedBuild||this.beam)return{ok:false,reason:'탐험 중 집에서 생산 설비를 사용하세요.'};
+        const job=productionStatus(b,s.time);
+        if(action==='produce'){
+          if(job)return{ok:false,reason:'먼저 이 집의 생산품을 수령하세요.'};
+          const plan=this.productionOptions().find(o=>o.resource===choice);
+          if(!plan)return{ok:false,reason:'이 행성에서 생산할 수 없는 재료예요.'};
+          if(!plan.owned||s.equippedTool!==plan.tool)return{ok:false,reason:TOOLS[plan.tool].name+' 장착이 필요해요.'};
+          b.production={resource:choice,startedAt:s.time,helper:plan.helper};
+          this.emit('message',{text:RESOURCE_NAMES[choice]+' '+plan.amount+'개 생산 시작 · '+PRODUCTION_SECONDS+'초 후 집에서 수령하세요.'});
+        }else{
+          if(!job?.ready)return{ok:false,reason:'아직 수령할 생산품이 없어요.'};
+          if(s.inventory[job.resource]+job.amount>99999)return{ok:false,reason:'가방에 공간이 부족해요. 생산품은 집에 보관됩니다.'};
+          delete b.production;
+          this.addResource(job.resource,job.amount);
+          const label=RESOURCE_NAMES[job.resource]+' +'+job.amount;
+          this.emit('effect',{kind:'collect',x:b.x,y:b.y-45,color:this.planet().accent,label});
+          this.emit('message',{text:'기지 생산품 수령 · '+label});
+        }
+      }else if(action==='exhibit'){
+        const theme=choice;
         if(s.training||b.type!=='habitat'||this.selectedBuild||this.beam)return{ok:false,reason:'탐험 중 집에서 전시를 선택해 주세요.'};
         const status=exhibitStatus(s,theme);
         if(theme!==null&&!status?.ready)return{ok:false,reason:theme===STAR_GARDEN.id?'별빛 신호를 모두 복원하고 희귀 친구 다섯에게 인사하세요.':'행성의 기본 친구에게 모두 인사해 주세요.'};
@@ -900,7 +965,7 @@
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
     nearbyState(){return{shipParts:{...this.state.shipParts},shipStats:this.shipInfo(),signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);

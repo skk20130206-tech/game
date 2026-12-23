@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const {Game,PROBE,probePose,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
+  const {Game,productionStatus,PROBE,probePose,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   // Reuse the supplied transparent artwork for every iron deposit.
   const ironOreImage=typeof root.Image==='function'?new root.Image():null;
@@ -507,7 +507,24 @@
     }
     c.restore();
   }
-  function building(c,b,time=0,met=[]){
+  function supplyCrate(c,job){
+    const color={iron:'#ffbb87',crystal:'#9be7ff',biomass:'#c4f394'}[job.resource];
+    c.save();c.translate(-47,14);
+    oval(c,0,16,21,6,'#0d293557');
+    box(c,-18,-13,36,30,5,'#1c4151','#9bbfb2');
+    box(c,-19,-15,38,6,2,job.ready?'#ffdb80':'#66989c');
+    if(job.ready){
+      glow(c,0,1,26,'#ffe19578');
+      line(c,-7,0,-2,5,'#fff4bb',3);line(c,-2,5,7,-5,'#fff4bb',3);
+    }else if(job.resource==='biomass'){
+      oval(c,-4,-1,5,3,color);oval(c,4,-4,4,3,color);line(c,0,-3,0,5,color);
+    }else if(job.resource==='iron')path(c,[[-8,4],[-4,-4],[5,-5],[8,4]],color);
+    else path(c,[[0,-7],[6,-1],[0,6],[-6,-1]],color);
+    box(c,-13,9,26,4,2,'#0d2638');
+    box(c,-13,9,Math.max(2,26*job.progress),4,2,color);
+    c.restore();
+  }
+  function building(c,b,time=0,met=[],clock=time){
     const definition=BUILDINGS[b.type];oval(c,0,14,definition.radius||50,16,'#09283142');
     if(b.type==='habitat'){
       box(c,-50,-30,100,58,9,'#d8e3cb','#70928b');box(c,-57,-52,114,34,8,'#739d91','#365967');line(c,-46,-44,45,-44,'#a3c7aa',3);
@@ -515,6 +532,7 @@
       const theme=b.exhibit===STAR_GARDEN.id?STAR_GARDEN:b.exhibit&&PLANETS.find(p=>p.id===b.exhibit);
       if(theme)roofExhibit(c,theme,time,met);
       else{line(c,27,-52,27,-70,'#799b90',3);oval(c,27,-72,4,4,'#d5f1ae');}
+      if(b.production)supplyCrate(c,productionStatus(b,clock));
     }else if(b.type==='solar'){
       line(c,-23,-2,-23,27,'#80938d',7);line(c,24,-2,24,27,'#80938d',7);box(c,-52,-45,104,50,4,'#2c5879','#9bbfbc');for(let x=-44;x<50;x+=23)line(c,x,-39,x,0,'#5685a0',1.5);for(let y=-29;y<0;y+=14)line(c,-49,y,49,y,'#5685a0',1.5);box(c,-16,16,32,17,4,'#d3dbc4');
     }else if(b.type==='workbench'){
@@ -673,7 +691,7 @@
         if(nearest?.entity?.id===a.id&&a.id){ring(c,0,2,a.kind==='building'?66:35,p.accent+'bb',1.5);}
         if(a.kind==='ship'){if(!g.flight)ship(c,this.time,false,false,0,s.shipParts);else{const h=Motion.flightPose(g.flight.kind,g.flight.motion||Motion.DEFAULTS[g.flight.kind],g.flight.age/g.flight.duration).rise;oval(c,0,28,72-h*30,22-h*9,'#05182455');}}
         if(a.kind==='node')resource(c,a,this.time);
-        if(a.kind==='building')building(c,a,this.immersive&&this.intensity>0?this.time:0,s.met);
+        if(a.kind==='building')building(c,a,this.immersive&&this.intensity>0?this.time:0,s.met,s.time);
         if(a.kind==='probe'){if(g.probeCinematic)c.scale(1.65,1.65);drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0);}
         if(a.kind==='creature'){
           const rare=SPECIES[a.species].home;
