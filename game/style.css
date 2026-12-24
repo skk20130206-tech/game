@@ -501,3 +501,12 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .contact blockquote{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
   .species-card canvas{width:64px;height:64px}
 }
+
+/* Keep the keyboard hints and altitude beneath the controls, clear of the ship. */
+@media (min-width:761px) and (min-height:521px) and (not (pointer:coarse)){
+  .game-area.in-orbit .center-controls{display:grid;grid-template-columns:auto auto;align-items:center;gap:6px}
+  .game-area.in-orbit .toolbar{grid-column:1/-1;grid-row:1;justify-self:center}
+  .game-area.in-orbit .interaction-hint{grid-column:1;grid-row:2;justify-self:end;margin:0;padding:4px 10px;min-height:30px;font-size:12px}
+  .game-area.in-orbit .flight-height{grid-column:2;grid-row:2;justify-self:start;margin:0}
+  .game-area.in-orbit .keyboard-hint{display:none}
+}

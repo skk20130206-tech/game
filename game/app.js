@@ -1294,7 +1294,7 @@
       setText('space-target-name',target?target.name+' 궤도':game.moveTarget?.planet?planetName(game.moveTarget.planet)+' 자동 접근 중':'3D 자유 비행');setText('space-target-help',target?environmentText(target)+' · 지표 환경':'드래그로 시점 회전 · 행성을 누르면 자동 접근');$('land-button').disabled=!target||!!game.travel||(target&&!game.planetAccess(target.id).ok);setText('land-button',target?(game.planetAccess(target.id).ok?target.name+'에 착륙':game.planetAccess(target.id).reason):'행성 가까이에서 착륙');setText('refuel-button',game.solarCharge>0?'태양광 비상 충전 · '+Math.ceil(game.solarCharge)+'초':s.inventory.biomass>=3?'연료 합성 · 식물 3개':'비상 태양광 충전 · 6초');}
     let hint='자원 가까이에서 E를 누르세요',key='E';
     if(game.selectedBuild){hint='빈 땅 클릭 또는 E · 건설 배치';key='B';}
-    else if(space){hint=game.travel?'워프 항로를 따라 이동하고 있어요':nearest?'E 또는 F · '+nearest.entity.name+'에 착륙':'WASD 비행 · M 성계 지도';key=nearest?'E':'M';}
+    else if(space){hint=game.travel?'워프 항로를 따라 이동하고 있어요':nearest?nearest.entity.name+'에 착륙':'성계 지도 · 드래그로 시점 회전';key=nearest?'E':'M';}
     else if(nearest){if(nearest.kind==='node'){const id=RESOURCE_TOOLS[nearest.entity.type],tool=TOOLS[id];hint=RESOURCE_NAMES[nearest.entity.type]+' · '+(!s.tools.includes(id)?tool.name+' 필요 · 도구 받기':s.equippedTool!==id?tool.key+'번 '+tool.name+' 장착 필요':tool.name+'로 채굴 · E 길게 누르기');}else if(nearest.kind==='creature')hint=SPECIES[nearest.entity.species].name+'에게 인사하기';else if(nearest.kind==='ship')hint='우주선 탑승 · 이륙';else if(nearest.kind==='npc')hint='루미 · 대화하기';else if(nearest.kind==='probe')hint='루미의 탐사기 · 복구 임무';else if(nearest.kind==='relic')hint=nearest.entity.id===game.signalTarget()?.id?'별빛 신호 · 유적을 눌러 해독하기':nearest.entity.name+' · 별빛 기록 조사';else hint=BUILDINGS[nearest.entity.type].name+' · 사용하기';}
     $('interaction-hint').querySelector('kbd').textContent=key;$('interaction-hint').querySelector('span').textContent=hint;
     const gathering=nearest?.kind==='node'&&s.equippedTool===RESOURCE_TOOLS[nearest.entity.type];
@@ -1403,7 +1403,16 @@
   $('world').addEventListener('pointerleave',()=>{if(!viewDrag)renderer.mouse=null;});
   $('world').addEventListener('wheel',e=>{e.preventDefault();if(!game.paused)renderer.zoomBy(e.deltaY);},{passive:false});
   document.addEventListener('pointerdown',()=>ensureAudio(),{capture:true});
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>renderer.resize()).observe($('game-area'));else window.addEventListener('resize',()=>renderer.resize());
+  // Measure the dock only when the controls or viewport resize, never on every frame.
+  function measureFlightDock(){
+    const world=$('world').getBoundingClientRect(),dock=$('flight-height').parentElement.getBoundingClientRect();
+    const center=world.left+world.width/2;
+    renderer.flightInset=dock.left>center+world.height*.26?0:Math.max(0,world.bottom-dock.top+10);
+  }
+  if(typeof ResizeObserver!=='undefined'){
+    new ResizeObserver(()=>{renderer.resize();measureFlightDock();}).observe($('game-area'));
+    new ResizeObserver(measureFlightDock).observe($('flight-height').parentElement);
+  }else window.addEventListener('resize',()=>renderer.resize());
   let accumulator=0,previousDraw=0;
   function frame(now){
     const delta=Math.max(0,(now-lastFrame)/1000);lastFrame=now;

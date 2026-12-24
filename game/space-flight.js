@@ -13,9 +13,13 @@
       this.width=w;this.height=h;this.yaw=yaw;this.pitch=pitch;
       this.s=Math.sin(yaw);this.c=Math.cos(yaw);
       this.sp=Math.sin(pitch);this.cp=Math.cos(pitch);
-      this.focal=Math.min(h*1.06,w*1.24);
-      this.cx=w*.5;this.cy=h*(h>w?.61:.62);
+      // The 72 m hull envelope includes the swept wing tips at any yaw or bank.
+      const clearHeight=Math.max(h*.5,h-(view.flightInset||0));
       this.range=315/zoom;
+      this.focal=Math.min(clearHeight*1.08,w*1.24);
+      const hullRadius=this.focal*72/Math.sqrt(this.range*this.range-72*72);
+      this.cx=w*.5;
+      this.cy=Math.min(h*.61,h>w?h*.61:clearHeight*.67,clearHeight-hullRadius);
     }
     project(x,y,z=this.z){
       const dx=x-this.x,dy=y-this.y,dz=z-this.z;

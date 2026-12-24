@@ -125,3 +125,18 @@ test('planet rendering refines over multiple frames, rotates and reuses the same
   assert.ok(high.data.some((v,i)=>v!==still[i]));
   assert.equal(cache.size,1);
 });
+
+test('the projected hull clears the control dock when turning or zooming in flight',()=>{
+  const game=launch(),ship=game.state.ship;
+  for(const [width,height,flightInset] of [[1363,755,172],[1024,546,168],[384,780,158],[844,350,0]]){
+    for(const zoom of [.8,1,1.3,1.7])for(const pitch of [-.8,.55,1.1]){
+      for(let i=0;i<12;i++){
+        const cam=new Camera({width,height,flightInset,game,zoom,yaw:i*Math.PI/6,pitch});
+        for(const [x,y,z] of [[-65,28,-3],[65,28,-3],[60,29,14],[0,-52,2],[30,40,0]]){
+          const tip=cam.project(ship.x+x,ship.y+y,z);
+          assert.ok(tip.y>0&&tip.y<height-flightInset,'ship must remain above the dock');
+        }
+      }
+    }
+  }
+});
