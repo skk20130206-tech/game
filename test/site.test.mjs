@@ -75,3 +75,15 @@ test('HTTPS and canonical trailing slashes redirect without losing intended navi
   assert.equal(slash.status,301);assert.equal(slash.headers.get('location'),origin+'/guide/resources?from=home');
   assert.equal((await request('/missing/')).status,404);
 });
+
+test('survey guide and 3D deposits ship in the playable build with their scripts in dependency order',async()=>{
+  const html=await (await request('/play')).text();
+  const health=await (await request('/health')).json();
+  assert.equal(health.mineralSurveys,true);
+  assert.equal(health.surfaceMinerals,'3D perspective');
+  assert.match(html,/id="survey-open"/);
+  const minerals=html.indexOf('root.OrbitMinerals={');
+  assert.ok(minerals>0&&minerals<html.indexOf('const Minerals=root.OrbitMinerals'));
+  assert.doesNotMatch(html,/<script src="minerals.js">/);
+  for(const path of ['/guide/planets','/updates'])assert.match(await (await request(path)).text(),/쌍둥이 광맥/);
+});

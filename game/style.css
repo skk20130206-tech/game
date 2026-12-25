@@ -548,3 +548,29 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 .shield-panel button{flex-shrink:0;background:#98f3ea;color:#102933;border-radius:11px}
 .nebula-link{width:100%;margin-top:10px}
 @media(max-width:540px){.shield-panel{display:grid;grid-template-columns:1fr;padding:12px}.shield-copy small{font-size:12px}}
+
+/* Mineral survey. Keep the existing story and guide controls available. */
+#survey-open,.survey-link{display:block;width:100%;margin-top:7px;padding:10px 8px;min-height:41px;font-size:12px;font-weight:700;line-height:1.35;color:#ffe3a4;background:#302d29ee;border:1px solid #dfb66e85;border-radius:12px}
+#survey-open[hidden]{display:none}
+.survey-link{font-size:14px;min-height:45px;margin:10px 0}
+.survey-link:hover,#survey-open:hover{background:#514233}
+#shield-survey{width:auto;max-width:100%}
+.survey-lab{max-width:540px;margin:0 auto}
+.specimen-view{display:flex;align-items:center;justify-content:center;gap:4px;border-radius:18px;background:radial-gradient(ellipse at 48% 68%,#27607277,transparent 65%),repeating-linear-gradient(0deg,#76f4eb08 0 1px,transparent 1px 20px),repeating-linear-gradient(90deg,#76f4eb08 0 1px,transparent 1px 20px),#0a1a29;border:1px solid #91dfed30}
+#specimen{width:min(58%,280px);height:auto;cursor:grab;touch-action:pan-y}
+.specimen-view button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #96e8eb50;background:#163545;color:#adf0f2;font-size:23px}
+.survey-lab ol{list-style:none;display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:5px;margin:16px 0;padding:0;text-align:center}
+.survey-lab li{border-top:3px solid #43626e;padding-top:8px;font-size:13px;word-break:keep-all;color:#acc4ce}
+.survey-lab .now{border-color:#ffce78;color:#ffdfaa;font-weight:800}
+.survey-lab .done{border-color:#76e4cb;color:#90e7d9}
+.survey-lab p{font-size:15px;line-height:1.65;word-break:keep-all}
+.survey-lab small{display:block;line-height:1.6;color:#c4ffa3;margin-bottom:10px;word-break:keep-all}
+.survey-lab>button{display:block;width:100%;min-height:45px;margin-top:8px}
+@media(max-width:760px),(pointer:coarse),(max-height:520px){
+  .game-area .mission-card #survey-open{width:auto;max-width:100%;margin-top:4px;padding:8px 11px;text-align:left}
+  .survey-lab li{font-size:11px}
+}
+@media(max-height:520px){
+  #specimen{width:150px}
+  .survey-lab ol,.survey-lab p{margin:9px 0}
+}

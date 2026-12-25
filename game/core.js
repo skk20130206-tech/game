@@ -121,7 +121,7 @@
   }
   const PROBE={id:'lumi-probe',x:320,y:-175,name:'루미의 탐사기',cost:{iron:18,biomass:10,crystal:4},failureDuration:7,repairDuration:4.5};
   const MAX_LEVEL=20;
-  const XP_REWARDS={mine:12,discover:25,befriend:15,build:35,relic:60,planet:80,probe:120,signal:120};
+  const XP_REWARDS={mine:12,discover:25,befriend:15,build:35,relic:60,planet:80,probe:120,signal:120,survey:30};
   const SHIP_TIERS=[
     {name:'MK I',title:'개척선',level:1,cost:{},speed:1,warpCost:18,planet:'solara'},
     {name:'MK II',title:'장거리 탐사선',level:3,cost:{iron:24,crystal:8,biomass:10},speed:1.15,warpCost:16,planet:'nix'},
@@ -157,6 +157,18 @@
       radius:650+200*parts.scanner,recharge:5-parts.scanner,oxygenSaving:oxygenFor(signals,parts.support)};
   }
   const PLANET_TIERS={verdant:0,solara:0,nix:1,ember:2,prisma:3};
+  // The second shield supplies the first sample, including for v45 pilots.
+  // Store the destination so an upgrade mid-trip cannot change a contract.
+  function surveyState(s,saved){
+    if(s.training||s.salvage.shield!==maxShield)return null;
+    const first={completed:0,phase:'surface',planet:'verdant'};
+    if(!Number.isSafeInteger(saved?.completed)||saved.completed<0||saved.completed>1e9||
+       !['orbit','surface','analysis'].includes(saved.phase))return first;
+    const {completed,phase,planet}=saved;
+    if(!PLANETS.some(p=>p.id===planet)||(!s.visited.includes(planet)&&PLANET_TIERS[planet]>s.progression.shipTier)||
+       (!completed&&(phase==='orbit'||planet!==first.planet))||(phase==='analysis'&&!s.visited.includes(planet)))return first;
+    return {completed,phase,planet};
+  }
   const xpForLevel=level=>{const n=clamp(Math.floor(level),1,MAX_LEVEL)-1;return 100*n+25*n*(n-1);};
   function levelProgress(xp){
     xp=clamp(Number.isFinite(xp)?Math.floor(xp):0,0,xpForLevel(MAX_LEVEL));
@@ -251,7 +263,7 @@
       this.travel=this.state.travel||null;delete this.state.travel;
       this.markSignal();
     }
-    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,z:0,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],toolTiers:{pickaxe:0,axe:0,sword:0},equippedTool:null,flight:null,signals:[],worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},shipParts:emptyParts(),salvage:salvageState(),probeQuest:{stage:'available',age:0}};}
+    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,z:0,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],toolTiers:{pickaxe:0,axe:0,sword:0},equippedTool:null,flight:null,signals:[],worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},shipParts:emptyParts(),salvage:salvageState(),survey:null,probeQuest:{stage:'available',age:0}};}
     validate(input){
       if(!input||input.version!==VERSION||!['surface','space'].includes(input.mode)||!PLANETS.some(p=>p.id===input.planet))throw Error('Invalid save');
       const s=this.fresh();s.training=input.training===true;if(s.training)s.trainingLayout=2;
@@ -322,6 +334,13 @@
         }
       }
       if(!s.training)s.salvage=salvageState(input.salvage,s.time);
+      s.survey=surveyState(s,input.survey);
+      // Completing an analysis reveals another seam immediately, even during the
+      // previous cooldown. A partially mined seam must not heal on load.
+      if(s.survey?.phase==='orbit'){
+        const hp=input.salvage.hp;
+        s.salvage.hp=Number.isInteger(hp)&&hp>0&&hp<=ORE_HP?hp:ORE_HP;
+      }
       const warp=input.travel;
       if(s.mode==='space'&&warp&&Number.isFinite(warp.age)&&typeof warp.planet==='string'
         &&Object.hasOwn(PLANET_TIERS,warp.planet)&&(s.training||s.visited.includes(warp.planet)||s.progression.shipTier>=PLANET_TIERS[warp.planet])){
@@ -359,6 +378,7 @@
       s.salvage.nebula--;
       s.inventory.iron-=SHIELD.iron;
       s.salvage.shield++;
+      if(s.salvage.shield===maxShield)s.survey=surveyState(s);
       this.emit('effect',{kind:'build',x:0,y:0,color:'#82eaff'});
       this.emit('save');
       return {ok:true,rank:s.salvage.shield,saving:status.next};
@@ -372,6 +392,45 @@
         if(distance<best&&this.planetAccess(p.id).ok){nearest=p;best=distance;}
       }
       return nearest;
+    }
+    surveyStatus(){
+      const s=this.state,q=s.survey;
+      if(!q||s.training||s.salvage.shield!==maxShield)return null;
+      const resource=q.completed%2?'crystal':'iron';
+      return {...q,planet:PLANETS.find(p=>p.id===q.planet),resource,tool:RESOURCE_TOOLS[resource],homeReward:4,shipReward:2};
+    }
+    surveyNode(){
+      const q=this.surveyStatus(),s=this.state;
+      if(q?.phase!=='surface'||s.mode!=='surface'||q.planet.id!==s.planet)return null;
+      let nearest=null,best=Infinity;
+      for(const node of this.world().nodes){
+        if(node.type!==q.resource||node.hp<=0)continue;
+        if(node===this.miningTarget||node.id===this.pendingInteraction)return node;
+        const distance=(node.x-s.player.x)**2+(node.y-s.player.y)**2;
+        if(distance<best){best=distance;nearest=node;}
+      }
+      return nearest;
+    }
+    analyseSurvey(expected,houseId=null){
+      const s=this.state,q=this.surveyStatus();
+      if(q?.phase!=='analysis'||q.completed!==expected)return {ok:false,reason:'조사 표본을 다시 확인하세요.'};
+      if(s.mode!=='surface'||this.paused||this.travel||this.flight||this.probeCinematic||this.selectedBuild)
+        return {ok:false,reason:'착륙 후 탐험 중에 분석하세요.'};
+      const home=houseId!==null;
+      const station=home?this.world().buildings.find(b=>b.type==='habitat'&&b.id===houseId):{x:0,y:0};
+      if(!station||dist(s.player,station)>(home?160:190))return {ok:false,reason:'분석 장소에 더 가까이 가세요.'};
+      const crystals=home?q.homeReward:q.shipReward;
+      if(s.inventory.crystal+crystals>99999)return {ok:false,reason:'가방에 수정 '+crystals+'개가 들어갈 자리를 비워 주세요.'};
+      const options=PLANETS.filter(p=>this.planetAccess(p.id).ok);
+      const next=options[(options.indexOf(q.planet)+1)%options.length];
+      s.survey={completed:q.completed+1,phase:'orbit',planet:next.id};
+      if(!s.salvage.hp)s.salvage.hp=ORE_HP;
+      this.addResource('crystal',crystals);
+      const before=s.progression.xp;
+      this.awardXp(XP_REWARDS.survey,'광맥 대조 조사');
+      this.emit('effect',{kind:'collect',x:station.x,y:station.y,color:'#8deaff',label:'수정 +'+crystals});
+      this.emit('save');
+      return {ok:true,crystals,xp:s.progression.xp-before};
     }
     partStatus(id){
       if(typeof id!=='string'||!Object.hasOwn(SHIP_PARTS,id))return{ok:false,reason:'알 수 없는 부품이에요.'};
@@ -648,6 +707,8 @@
     }
     orbitObjective(){
       const sites=this.orbitSites();
+      const q=this.surveyStatus();
+      if(sites.length&&q&&q.phase!=='orbit')return q.planet;
       return sites.includes(WRECK)&&!this.state.salvage.rooms.includes('bridge')?WRECK:sites[0];
     }
     flyToSite(id){
@@ -696,7 +757,12 @@
         d.minedAt=s.time;this.waitForRelease=true;
         this.addResource('iron',amount);s.stats.mined++;
         this.awardXp(XP_REWARDS.mine,'소행성 채굴');
-        const hint=rare?'성운석 +1 · 착륙 후 우주선 강화에서 보호막을 장착하세요.':
+        const sampled=s.survey?.phase==='orbit';
+        if(sampled)s.survey.phase='surface';
+        const q=this.surveyStatus();
+        const hint=q?.phase==='surface'?(sampled?'표본 확보 · ':'조사 중 · ')+q.planet.name+'에서 '+RESOURCE_NAMES[q.resource]+' 채집':
+          q?.phase==='analysis'?'집이나 우주선에서 표본을 분석하세요.':
+          rare?'성운석 +1 · 착륙 후 우주선 강화에서 보호막을 장착하세요.':
           first?'광석 속 발신기에서 새벽호 좌표를 찾았어요!':ORE_RETURN+'초 뒤 새 광맥이 드러나요.';
         this.emit('message',{text:'철광석 +'+amount+' · '+hint});
       }
@@ -901,6 +967,8 @@
         const node=n.entity,required=RESOURCE_TOOLS[node.type];
         this.miningTarget=node;this.waitForRelease=false;
         if(!this.state.tools.includes(required)||this.state.equippedTool!==required){const owned=this.state.tools.includes(required),reason=RESOURCE_NAMES[node.type]+'은 '+TOOLS[required].name+'로만 부술 수 있어요. '+(owned?TOOLS[required].key+' 키로 장착하세요.':'루미나 우주선에서 도구를 받으세요.');this.cooldown=.55;this.emit('message',{text:reason,error:true});return{ok:false,reason,requiredTool:required};}
+        const blocked=this.harvestLimit(node,required);
+        if(blocked)return blocked;
         const motion={...this.motion[required]};this.cooldown=motion.duration+.06;this.state.player.angle=Math.atan2(node.y-this.state.player.y,node.x-this.state.player.x);
         this.beam={x:node.x,y:node.y,nodeId:node.id,planet:this.state.planet,life:motion.duration,duration:motion.duration,tool:required,motion,hit:false};
         return{ok:true,type:'mine',phase:'windup',resource:node.type,remaining:node.hp};
@@ -916,11 +984,20 @@
       }
       return{ok:false};
     }
+    harvestLimit(node,tool){
+      const s=this.state,amount=RESOURCE_STATS[node.type].yield+TOOL_TIERS[s.training?0:s.toolTiers[tool]].bonus;
+      if(s.inventory[node.type]+amount<=99999)return null;
+      const reason='가방에 '+RESOURCE_NAMES[node.type]+' '+amount+'개가 들어갈 자리를 비워 주세요.';
+      this.waitForRelease=true;this.emit('message',{text:reason,error:true});
+      return {ok:false,reason};
+    }
     applyToolImpact(action){
         if(action.site===ORE.id)return this.hitAsteroid(action);
+        if(this.paused||this.beam!==action||!action.hit||action.resolved)return;
         if(this.state.mode!=='surface'||this.flight||this.state.planet!==action.planet||!this.state.tools.includes(action.tool)||this.state.equippedTool!==action.tool)return;
         const node=this.world().nodes.find(n=>n.id===action.nodeId);
-        if(!node||node.hp<=0||dist(node,this.state.player)>=160)return;
+        if(!node||node.hp<=0||dist(node,this.state.player)>=160||this.harvestLimit(node,action.tool))return;
+        action.resolved=true;
         const grade=TOOL_TIERS[this.state.training?0:this.state.toolTiers[action.tool]];
         node.hp=Math.max(0,node.hp-grade.power);
         const nodeColor=node.type==='crystal'?'#bccfff':node.type==='biomass'?'#c3f379':'#cad9df',broken=node.hp<=0;
@@ -931,7 +1008,9 @@
           const amount=RESOURCE_STATS[node.type].yield+grade.bonus;
           this.addResource(node.type,amount);this.state.stats.mined++;
           this.awardXp(XP_REWARDS.mine,'자원 채집');node.respawnAt=this.state.time+150;
-          this.emit('message',{text:RESOURCE_NAMES[node.type]+' +'+amount});
+          const q=this.surveyStatus(),matched=q?.phase==='surface'&&q.planet.id===this.state.planet&&q.resource===node.type;
+          if(matched)this.state.survey.phase='analysis';
+          this.emit('message',{text:RESOURCE_NAMES[node.type]+' +'+amount+(matched?' · 대조 표본 확보! 집이나 우주선에서 분석하세요.':'')});
           this.emit('effect',{kind:'break',x:node.x,y:node.y,color:nodeColor,nodeType:node.type,maxHp:node.maxHp});
           this.emit('effect',{kind:'collect',x:node.x,y:node.y,color:this.planet().accent,label:'+'+amount+' '+RESOURCE_NAMES[node.type]});
           this.emit('save');
@@ -1131,6 +1210,11 @@
           return {ok:true,planets:PLANETS.length,planet:dock.id};
         }
         const site=this.orbitObjective();
+        if(PLANETS.includes(site)){
+          const q=this.surveyStatus();
+          this.emit('message',{text:site.name+' · '+(q.phase==='analysis'?'착륙 후 표본 분석':'광맥 조사 · '+RESOURCE_NAMES[q.resource]+' 채집')});
+          return {ok:true,planets:PLANETS.length,planet:site.id};
+        }
         const prefix=d.minedAt===null?'조난 신호 포착! ':site===ORE&&rareVein(this.state)?'성운석 발견 · ':'';
         this.emit('message',{text:prefix+site.name+' · '+Math.round(siteDistance(pos,site))+' m · 표지를 누르면 접근해요.'});
         return {ok:true,planets:PLANETS.length,site:site.id};

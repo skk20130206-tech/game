@@ -2,9 +2,7 @@
   'use strict';
   const {Game,productionStatus,PROBE,probePose,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
-  // Reuse the supplied transparent artwork for every iron deposit.
-  const ironOreImage=typeof root.Image==='function'?new root.Image():null;
-  if(ironOreImage){ironOreImage.decoding='async';ironOreImage.src=root.OrbitIronOreSource||'/assets/iron-ore-20261001-v22.png';}
+  const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
   const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
   const box=(c,x,y,w,h,r,color,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(color){c.fillStyle=color;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
@@ -321,54 +319,10 @@
     ship(c,time,false,pose.thrust,pose.compression,parts);c.restore();
     if(pose.dust>0){c.save();c.globalAlpha=pose.dust*.38;for(let i=0;i<10;i++){const a=i*TAU/10,r=54+pose.dust*65;oval(c,Math.cos(a)*r,35+Math.sin(a)*r*.32,16+pose.dust*11,5+pose.dust*4,'#b2d4d1');}c.restore();}
   }
-  function resource(c,n,time){
+  function resource(c,n,time,camera){
     const damaged=n.hp<n.maxHp;c.save();c.scale(n.size||1,n.size||1);oval(c,0,6,27,10,'#10292836');
-    if(n.type==='iron'&&ironOreImage?.complete&&ironOreImage.naturalWidth){
-      c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-      const height=92*ironOreImage.naturalHeight/ironOreImage.naturalWidth;
-      c.drawImage(ironOreImage,-46,16-height,92,height);
-    }else if(n.type==='iron'){
-      // Flat illustrated facets, mineral seams and chips keep small deposits readable.
-      c.lineWidth=1.2;
-      path(c,[[-29,0],[-25,-18],[-16,-31],[-4,-37],[15,-32],[28,-16],[30,-3],[23,9],[3,15],[-19,10]],'#778c91','#344e58');
-      path(c,[[-25,-18],[-16,-31],[-4,-37],[7,-26],[-4,-13]],'#b8c8c0');
-      path(c,[[-4,-37],[15,-32],[28,-16],[10,-18],[7,-26]],'#9fb4b0');
-      path(c,[[-25,-18],[-4,-13],[-11,3],[-19,10],[-29,0]],'#8eaaa7');
-      path(c,[[-4,-13],[7,-26],[10,-18],[20,-7],[6,4],[-11,3]],'#718d92');
-      path(c,[[28,-16],[30,-3],[23,9],[6,4],[20,-7],[10,-18]],'#536f7a');
-      path(c,[[-19,10],[-11,3],[6,4],[23,9],[3,15]],'#47636d');
-      line(c,-16,-30,-5,-34,'#e0e2cd',1.3);line(c,-25,-17,-28,-3,'#b9cbc0',1);
-      // Warm metallic seams contrast with the cool host rock.
-      for(const [x,y,a,b] of[[-18,-21,-10,-17],[-10,-17,-3,-20],[-10,-17,-12,-9],[-12,-9,-5,-5],[7,-9,14,-13],[14,-13,20,-10]]){
-        line(c,x,y,a,b,'#465c64',4);line(c,x,y,a,b,'#d1b780',2);line(c,x,y-.6,a,b-.6,'#efe1b0',.7);
-      }
-      for(const [x,y,r] of[[-17,-25,2.5],[2,-26,2],[17,-18,2.5],[-19,-5,1.6],[11,0,2.2],[3,-10,1.4]]){
-        path(c,[[x-r,y],[x,y-r],[x+r,y-.4],[x+.7,y+r]],'#c9c6a6');line(c,x-r,y,x,y-r,'#f2e6b8',.8);
-      }
-      for(const [x,y] of[[-21,-12],[-3,5],[23,-4],[5,-30],[-8,-28]]){oval(c,x,y,1.1,.7,'#425e69');line(c,x-.7,y+1,x+.8,y+1,'#a5bbb1',.6);}
-      path(c,[[-27,9],[-33,7],[-36,12],[-30,15]],'#738f91','#45616b');
-      path(c,[[20,14],[27,11],[31,15],[25,18]],'#91a6a0','#45616b');
-    }else if(n.type==='crystal'){
-      c.lineWidth=1;
-      path(c,[[-27,3],[-16,-5],[10,-4],[27,4],[20,13],[-5,16],[-25,11]],'#526878','#354e61');
-      for(const [x,y,s,tilt] of[[-18,1,.62,-.22],[16,3,.76,.19],[0,0,1,0]]){
-        c.save();c.translate(x,y);c.rotate(tilt);c.scale(s,s);
-        path(c,[[0,-53],[13,-32],[11,2],[0,12],[-11,3],[-13,-32]],'#8caee0','#3e5b89');
-        path(c,[[0,-53],[-3,-28],[-4,7],[-11,3],[-13,-32]],'#ccebf4');
-        path(c,[[0,-53],[13,-32],[4,-26],[-3,-28]],'#e3f6f7');
-        path(c,[[4,-26],[13,-32],[11,2],[0,12]],'#638bc5');
-        path(c,[[-3,-28],[4,-26],[0,12],[-4,7]],'#a5d5ef');
-        path(c,[[-12,-16],[-3,-22],[3,-19],[-12,-8]],'#edfaff55');
-        path(c,[[4,-9],[12,-16],[11,-10],[2,1]],'#d6edff45');
-        line(c,0,-50,-3,-28,'#ffffff',1.1);line(c,-3,-28,-4,5,'#ecffff',1);line(c,4,-25,1,7,'#bfdfff',.8);
-        line(c,-10,-6,-6,-9,'#8eb2d7',.8);line(c,5,-18,9,-21,'#4d78b2',.8);
-        c.restore();
-      }
-      path(c,[[-24,9],[-20,-3],[-15,5],[-16,13]],'#b6dbef','#5879a3');
-      path(c,[[15,10],[22,0],[26,8],[21,14]],'#92b5dc','#5879a3');
-      const glint=.55+.3*Math.sin(time*2.1+(n.x||0)*.13+(n.y||0)*.07);
-      c.globalAlpha*=glint;line(c,-5,-38,-5,-28,'#f5ffff',1.2);line(c,-9,-33,-1,-33,'#f5ffff',1.2);oval(c,-5,-33,1.8,1.8,'#ffffff');
-      line(c,19,-24,19,-18,'#e1f9ff',1);line(c,16,-21,22,-21,'#e1f9ff',1);c.globalAlpha/=glint;
+    if(n.type==='iron'||n.type==='crystal'){
+      Minerals.draw(c,n,camera?Minerals.view(n,camera):{});
     }else{
       c.save();
       c.rotate(Math.sin(time*1.9+(n.x||0)*.17)*.055);
@@ -393,7 +347,8 @@
       oval(c,0,-49,5,5,'#ffb73b');oval(c,-1,-51,2,2,'#fffab1');
       c.restore();
     }
-    if(damaged){line(c,-7,-23,3,-11,'#244343',2);line(c,3,-11,-2,0,'#244343',2);box(c,-22,17,44,4,2,'#122b39');box(c,-22,17,44*n.hp/n.maxHp,4,2,'#d3f795');}
+    if(damaged&&n.type==='biomass'){line(c,-7,-23,3,-11,'#244343',2);line(c,3,-11,-2,0,'#244343',2);}
+    if(damaged){box(c,-22,17,44,4,2,'#122b39');box(c,-22,17,44*n.hp/n.maxHp,4,2,'#d3f795');}
     c.restore();
   }
   // A field-note panorama. Draw only on opening the collection or changing tabs.
@@ -603,6 +558,16 @@
     project(x,y,z){
       if(this.mode==='space')return (this.spaceCamera||new Flight.Camera(this)).project(x,y,z);
       const a=(x-this.camera.x)*this.scale+this.width*.5,b=(y-this.camera.y)*this.scale+this.height*.53;return{x:a,y:b,visible:a>-100&&a<this.width+100&&b>-100&&b<this.height+100,depth:y};}
+    mineralAt(x,y){
+      if(this.mode!=='surface')return null;
+      const point=this.unproject(x,y);
+      let front=null;
+      for(const node of this.game.world().nodes){
+        if((node.type==='iron'||node.type==='crystal')&&(!front||front.y<=node.y)&&
+           Minerals.hit(node,this.camera,point.x,point.y))front=node;
+      }
+      return front;
+    }
     siteAt(x,y){
       const tag=this.siteTags.find(t=>(x>=t.x&&x<=t.x+t.width&&y>=t.y&&y<=t.y+t.height)||Math.hypot(x-t.cx,y-t.cy)<=t.r);
       return tag?.site||null;
@@ -716,7 +681,7 @@
         landingPad(c,p,this.time);
       }
       if(g.moveTarget){ring(c,g.moveTarget.x,g.moveTarget.y,10+Math.sin(this.time*5)*2,'#edf7c7',1.5);}
-      const nearest=g.nearest(),actors=[{kind:'ship',x:0,y:0},...w.nodes.filter(n=>n.hp>0).map(n=>({...n,kind:'node'})),...w.buildings.map(b=>({...b,kind:'building'})),...w.relics.map(r=>({...r,kind:'relic'})),...w.creatures.map(v=>({...v,kind:'creature'})),{...s.player,kind:'player'}];
+      const nearest=g.nearest(),sample=g.surveyNode(),actors=[{kind:'ship',x:0,y:0},...w.nodes.filter(n=>n.hp>0).map(n=>({x:n.x,y:n.y,id:n.id,type:n.type,node:n,kind:'node'})),...w.buildings.map(b=>({...b,kind:'building'})),...w.relics.map(r=>({...r,kind:'relic'})),...w.creatures.map(v=>({...v,kind:'creature'})),{...s.player,kind:'player'}];
       actors.sort((a,b)=>a.y-b.y);
       const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){if(!this.project(a.x,a.y).visible)continue;c.save();c.translate(a.x,a.y);
@@ -728,7 +693,17 @@
         if(a.kind==='creature')glow(c,0,-20,48,p.light+'0a');
         if(nearest?.entity?.id===a.id&&a.id){ring(c,0,2,a.kind==='building'?66:35,p.accent+'bb',1.5);}
         if(a.kind==='ship'){if(!g.flight)ship(c,this.time,false,false,0,s.shipParts);else{const h=Motion.flightPose(g.flight.kind,g.flight.motion||Motion.DEFAULTS[g.flight.kind],g.flight.age/g.flight.duration).rise;oval(c,0,28,72-h*30,22-h*9,'#05182455');}}
-        if(a.kind==='node')resource(c,a,this.time);
+        if(a.kind==='node'){
+          if(sample===a.node){
+            const r=42*a.node.size;
+            c.save();c.scale(1,.56);c.strokeStyle='#ffe197';c.lineWidth=3;
+            for(let i=0;i<4;i++){
+              c.beginPath();c.arc(0,0,r,i*TAU/4-.42,i*TAU/4+.42);c.stroke();
+            }
+            c.restore();
+          }
+          resource(c,a.node,this.time,this.camera);
+        }
         if(a.kind==='building')building(c,a,this.immersive&&this.intensity>0?this.time:0,s.met,s.time);
         if(a.kind==='probe'){if(g.probeCinematic)c.scale(1.65,1.65);drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0);}
         if(a.kind==='creature'){

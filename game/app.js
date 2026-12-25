@@ -308,7 +308,7 @@
     showModal('나의 인벤토리','EXPLORER / INVENTORY',progressionHero()+
       '<div class="inventory-section-title"><h3>보유 재료</h3><span>채집한 재료는 자동으로 보관됩니다</span></div><div class="bag-grid">'+Object.entries(RESOURCE_NAMES).map(([id,name])=>'<article class="bag-item"><span class="bag-symbol '+id+'">'+resourceSymbols[id]+'</span><div><h4>'+name+'</h4><strong>'+s.inventory[id]+'<small> 개</small></strong></div><p>'+resourceDetails[id]+'</p></article>').join('')+'</div>'+
       (s.training||!s.salvage.rooms.includes('bridge')?'':`<button id="bag-nebula" class="nebula-link">✧ 성운석 ${s.salvage.nebula}개 · 성운 보호막 ${s.salvage.shield}단계 →</button>`)+
-      productionLinks()+
+      surveyLink('bag-survey')+productionLinks()+
       '<div class="inventory-section-title"><h3>탐사 장비</h3><span>'+owned+' / 3 보유 · 장비를 선택해 장착</span></div><div class="bag-grid">'+Object.entries(TOOLS).map(([id,tool])=>{
         const has=s.tools.includes(id),active=s.equippedTool===id,stats=toolStats(id,s.toolTiers[id]);
         return `<article class="bag-tool ${active?'equipped':''}">
@@ -335,6 +335,7 @@
     setupBenchLink();
     $('bag-ship').onclick=()=>showShipUpgrade();
     if($('bag-nebula'))$('bag-nebula').onclick=()=>showShipUpgrade();
+    if($('bag-survey'))$('bag-survey').onclick=showSurvey;
   }
   function setupBenchLink(){
     const s=game.state;
@@ -563,7 +564,7 @@
     if(status.locked)return '';
     const {rank,nebula,saving,next,max,reason}=status;
     const upgrade=max?'':`<small>성운석 ${nebula} / 1　·　철광석 ${game.state.inventory.iron} / ${SHIELD.iron}</small>`;
-    const action=status.needsShip?'<button id="shield-return">우주선으로 이동 →</button>':
+    const action=max?surveyLink('shield-survey'):status.needsShip?'<button id="shield-return">우주선으로 이동 →</button>':
       status.ok?`<button id="shield-fit" data-rank="${rank}">${rank+1}단계 장착</button>`:'';
     return `<section class="shield-panel">
       <div class="shield-copy">
@@ -577,6 +578,7 @@
   function bindShield(){
     const owner=game,fit=$('shield-fit');
     if($('shield-return'))$('shield-return').onclick=dockReturn;
+    if($('shield-survey'))$('shield-survey').onclick=showSurvey;
     if(fit)fit.onclick=()=>{
       if(owner!==game||fit!==$('shield-fit')||!modal.open)return;
       closeModal();
@@ -1226,14 +1228,120 @@
     if($('production-claim'))$('production-claim').onclick=()=>submit();
     if($('production-resume'))$('production-resume').onclick=closeModal;
   }
+  function surveyTitle(q){
+    if(q.phase==='orbit')return '자철 소행성 표본';
+    if(q.phase==='analysis')return '표본 분석';
+    return q.planet.name+' '+RESOURCE_NAMES[q.resource];
+  }
+  function surveyLink(id){
+    const q=game.surveyStatus();
+    return q?`<button id="${id}" class="survey-link">광맥 조사 · ${surveyTitle(q)} →</button>`:'';
+  }
+  function specimen(node){
+    const canvas=$('specimen'),c=canvas.getContext('2d');
+    let angle=0;
+    function turn(delta){
+      angle+=delta;
+      c.clearRect(0,0,canvas.width,canvas.height);
+      c.save();c.translate(210,157);
+      const color=node.type==='iron'?'#72ffdd':'#afbaff';
+      for(let i=0;i<3;i++){
+        c.beginPath();c.ellipse(0,0,119+i*15,37+i*6,0,0,Math.PI*2);
+        c.strokeStyle=color+(i===1?'90':'40');c.lineWidth=2;c.stroke();
+      }
+      c.setLineDash([3,11]);c.lineWidth=8;c.beginPath();c.ellipse(0,0,161,55,0,0,Math.PI*2);c.stroke();
+      c.setLineDash([]);c.scale(1.9,1.9);
+      window.OrbitMinerals.draw(c,node,{angle});c.restore();
+    }
+    turn(0);
+    $('turn-left').onclick=()=>turn(-Math.PI/6);
+    $('turn-right').onclick=()=>turn(Math.PI/6);
+    let drag=null;
+    canvas.addEventListener('pointerdown',e=>{
+      drag={id:e.pointerId,x:e.clientX};canvas.setPointerCapture?.(drag.id);
+    });
+    canvas.addEventListener('pointermove',e=>{
+      if(drag?.id!==e.pointerId)return;
+      turn((e.clientX-drag.x)*.025);drag.x=e.clientX;
+    });
+    for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{
+      if(e.pointerId===drag?.id)drag=null;
+    });
+  }
+  function showSurvey(){
+    const q=game.surveyStatus(),owner=game,s=game.state;
+    if(!q||startOpen||game.flight||game.travel||game.probeCinematic)return;
+    if(buildOpen)toggleBuild(false);
+    const {planet,phase,resource,tool,completed,homeReward,shipReward}=q;
+    const ground=s.mode==='surface',atShip=ground&&dist(s.player,{x:0,y:0})<=190;
+    const ore=RESOURCE_NAMES[resource],node=game.surveyNode();
+    const index=['orbit','surface','analysis'].indexOf(phase);
+    const actions=[];
+    const add=(title,run)=>actions.push({title,run});
+    const report=id=>{
+      const result=game.analyseSurvey(completed,id);
+      if(!result.ok){toast(result.reason,true);return;}
+      discovery('광맥 조사 '+(completed+1)+'회 완료','수정 +'+result.crystals+(result.xp?' · +'+result.xp+' XP':'')+' · 자철 소행성에 새 광맥이 열렸어요.');
+    };
+    let note;
+    if(ground&&phase==='analysis'){
+      note='두 표본을 비교하면 소행성의 다음 광맥이 열려요. 집에서 분석하면 수정이 두 배예요.';
+      const house=game.world().buildings.filter(b=>b.type==='habitat').sort((a,b)=>dist(s.player,a)-dist(s.player,b))[0];
+      if(house){
+        if(dist(s.player,house)<=160)add('집에서 분석 · 수정 +'+homeReward,()=>report(house.id));
+        else add('집으로 이동 · 수정 +'+homeReward,()=>game.approach(house.id));
+      }
+      if(atShip)add('우주선에서 분석 · 수정 +'+shipReward,()=>report(null));
+      else add('우주선으로 이동 · 수정 +'+shipReward,()=>game.returnToShip());
+    }else if(ground&&phase==='surface'&&planet.id===s.planet){
+      note=(completed?'소행성에서 가져온 표본':'보호막에 남은 첫 표본')+'과 비교할 '+ore+' 광맥 한 곳을 끝까지 채집하세요. 금색 표시로 이동한 뒤 E나 채집 버튼을 길게 누르세요.';
+      if(!s.tools.includes(tool))add('우주선에서 도구 받기',()=>game.collectStarterTools());
+      else if(node)add(TOOLS[tool].name+' 장착 · '+ore+' 찾기',()=>{
+        if(game.equipTool(tool).ok&&game.approach(node.id))toast('도착하면 채집 버튼이나 E를 길게 누르세요.');
+      });
+      else note='이 행성의 '+ore+'을 모두 캤어요. 탐험을 계속하면 광맥이 다시 생겨요.';
+    }else{
+      const target=phase==='orbit'?ORE:planet;
+      note=phase==='orbit'?'자철 소행성에 접근해 곡괭이로 채굴하세요. 다음 조사에 쓸 표본을 얻어요.':
+        phase==='surface'?planet.name+'에 착륙해서 '+TOOLS[tool].name+'로 '+ore+' 광맥을 한 곳 채집하세요.':
+        '가까운 행성에 착륙하세요. 어느 행성에서든 집 또는 우주선 곁에서 분석할 수 있어요.';
+      if(ground)add(atShip?'이륙 · '+target.name:'우주선으로 이동',()=>game.launch());
+      else if(game.nearest()?.entity===target&&target!==ORE)add(target.name+'에 착륙',()=>game.land(target.id));
+      else if(game.nearest()?.entity===ORE&&target===ORE)add(s.equippedTool==='pickaxe'?'곡괭이로 채굴 시작':'곡괭이 장착',()=>useSalvage(ORE));
+      else add(target.name+' 자동 접근',()=>useSalvage(target));
+    }
+    const steps=['소행성 표본',planet.name+' '+ore,'표본 분석'];
+    showModal('쌍둥이 광맥','광맥 대조 조사　/　'+completed+'회 완료',`
+      <section class="survey-lab">
+        <div class="specimen-view">
+          <button id="turn-left" aria-label="표본 왼쪽으로 회전">↶</button>
+          <canvas id="specimen" width="420" height="240" role="img" aria-label="${planet.name} ${ore} 3D 표본"></canvas>
+          <button id="turn-right" aria-label="표본 오른쪽으로 회전">↷</button>
+        </div>
+        <ol>${steps.map((step,i)=>`<li class="${i<index?'done':i===index?'now':''}">${i<index?'✓':i+1} ${step}</li>`).join('')}</ol>
+        <p>${note}</p>
+        <small>집에서 분석 시 수정 ${homeReward}개 · 우주선에서 분석 시 수정 ${shipReward}개${game.levelInfo().needed?' · +'+XP_REWARDS.survey+' XP':''}</small>
+        ${actions.map((a,i)=>`<button id="survey-go-${i}" class="${i?'subtle':'primary'}-button">${a.title}</button>`).join('')}
+      </section>`);
+    specimen(node||{type:resource,seed:planet.seed});
+    actions.forEach((a,i)=>{
+      const button=$('survey-go-'+i);
+      button.onclick=()=>{
+        if(owner!==game||!modal.open||button!==$(button.id))return;
+        closeModal();renderer.pan={x:0,y:0};a.run();processEvents();hud(true);
+      };
+    });
+  }
+  $('survey-open').onclick=showSurvey;
   function showBuilding(id){
     const b=game.world().buildings.find(v=>v.id===id);if(!b)return;
     const definition=BUILDINGS[b.type],level=b.level===2?2:1;
     if(b.type==='workbench'){showWorkbench(id);return;}
     const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:b.type==='solar'?['charge','충전 상태 확인','주변에서 초당 '+(level===2?7:3)+'% 충전']:['scan','주변 탐색','미탐사 유적의 방향을 표시해요'];
-    showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+definition.description+'</p>'+productionPanel(b)+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
+    showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+definition.description+'</p>'+(b.type==='habitat'?surveyLink('house-survey'):'')+productionPanel(b)+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
     if(!session.active&&b.type==='habitat'){
       bindProduction(b);
+      if($('house-survey'))$('house-survey').onclick=showSurvey;
       $('house-exhibit').onclick=()=>showExhibits(id);
     }
     $('building-close').onclick=closeModal;modal.querySelectorAll('[data-building-action]').forEach(button=>button.onclick=()=>{closeModal();const result=game.useBuilding(id,button.dataset.buildingAction);if(!result.ok)toast(result.reason,true);processEvents();hud(true);});
@@ -1276,6 +1384,7 @@
     const next=game.orbitObjective();
     if(game.moveTarget?.site)return game.orbitSites().find(site=>site.id===game.moveTarget.site);
     if(game.moveTarget?.dock)return PLANETS.find(p=>p.id===game.moveTarget.planet);
+    if(PLANETS.includes(next))return next;
     // A pilot can still open the recovered log with E while the route points back to fresh ore.
     if(near?.kind==='wreck'&&game.state.salvage.rooms.includes('bridge')&&next===ORE)return ORE;
     return near?.kind==='ore'||near?.kind==='wreck'?near.entity:game.shieldDock()||next;
@@ -1304,8 +1413,8 @@
     const s=game.state,d=s.salvage;
     if(!site)return '조난 신호 스캔 · Q';
     if(game.moveTarget?.site||game.moveTarget?.dock)return site.name+' 접근 중 · 취소';
-    if(PLANETS.includes(site))return '보호막 정비 · '+site.name+' 접근';
-    const name=site===ORE&&rareVein(s)?'성운석 광맥':site.name;
+    if(PLANETS.includes(site))return (game.surveyStatus()?'광맥 조사':'보호막 정비')+' · '+site.name+' 접근';
+    const name=site===ORE&&rareVein(s)?'성운석 광맥':site===ORE&&s.survey?'소행성 표본':site.name;
     if(site===WRECK&&d.rooms.includes('bridge')&&near?.entity!==site)return '새벽호 기록 · '+Math.round(siteDistance(s.ship,site))+' m';
     if(near?.entity!==site)return name+' · '+Math.round(siteDistance(s.ship,site))+' m 접근';
     if(site===WRECK)return d.rooms.includes('bridge')?'새벽호 · 기록 보기':'새벽호 승선 · '+d.rooms.length+'/3';
@@ -1365,7 +1474,9 @@
     updateProductionNotice(force);
     const s=game.state,p=game.planet(),space=s.mode==='space',nearest=game.nearest(),flight=game.flight;
     const orbitTarget=space&&!s.training&&!game.travel?salvageTarget(nearest):null;
-    const docking=PLANETS.includes(orbitTarget);
+    const docking=PLANETS.includes(orbitTarget),survey=game.surveyStatus();
+    $('survey-open').hidden=!survey||space||!!flight||game.probeCinematic;
+    if(survey&&!space)setText('survey-open','광맥 조사 · '+surveyTitle(survey)+' →');
     const nearSite=nearest?.kind==='ore'||nearest?.kind==='wreck'?nearest.entity:null;
     const growth=game.levelInfo(),nextShip=SHIP_TIERS[s.progression.shipTier+1];
     setText('player-level','Lv.'+growth.level);setText('player-xp',s.training?'훈련 중':growth.needed?growth.current+' / '+growth.needed+' XP':'MAX LEVEL');
@@ -1403,11 +1514,13 @@
       if(route?.planet)setText('garden-orbit',planetName(route.planet)+(route.species?' 희귀 친구':' 기지')+' · '+route.count+'/'+route.required+' →');
       const d=s.salvage;
       const canDock=target&&d.nebula>0&&game.planetAccess(target.id).ok;
-      $('salvage-button').hidden=s.training||!!game.travel||!!(canDock&&docking);
+      const surveyLanding=survey&&docking&&target===orbitTarget;
+      $('salvage-button').hidden=s.training||!!game.travel||!!(canDock&&docking)||!!surveyLanding;
       if(!s.training&&!game.travel)setText('salvage-button',salvageLabel(nearest,orbitTarget));
       setText('space-target-name',nearSite?nearSite.name:target?target.name+' 궤도':game.moveTarget?.planet?planetName(game.moveTarget.planet)+' 자동 접근 중':'3D 자유 비행');
       const cooldown=d.hp===0?Math.max(0,Math.ceil(d.minedAt+ORE_RETURN-s.time)):0;
-      setText('space-target-help',nearSite===ORE?(!s.tools.includes('pickaxe')?'착륙 후 우주선에서 도구를 받으세요.':'E 또는 채굴 버튼 길게 누르기'):
+      setText('space-target-help',survey&&docking?(survey.phase==='analysis'?'착륙 후 집이나 우주선에서 표본 분석':survey.planet.name+' · '+TOOLS[survey.tool].name+'로 '+RESOURCE_NAMES[survey.resource]+' 채집'):
+        nearSite===ORE?(!s.tools.includes('pickaxe')?'착륙 후 우주선에서 도구를 받으세요.':'E 또는 채굴 버튼 길게 누르기'):
         canDock?'착륙 후 우주선 강화(U)에서 보호막 장착':target?environmentText(target)+' · 지표 환경':
         docking?'성운석 '+d.nebula+'개 · 착륙 후 우주선 강화(U)':cooldown?(rareVein(s)?'성운석':'소행성')+' 광맥 재생까지 '+cooldown+'초':nearSite?'승선해 기록을 확인하세요.':'드래그로 시점 회전 · 행성을 누르면 자동 접근');
       $('land-button').hidden=!target&&!s.training;
@@ -1419,7 +1532,7 @@
     if(game.selectedBuild){hint='빈 땅 클릭 또는 E · 건설 배치';key='B';}
     else if(nearSite===ORE)hint=!s.tools.includes('pickaxe')?'착륙 후 도구 받기':s.equippedTool==='pickaxe'?'길게 눌러 소행성 채굴':'곡괭이 장착';
     else if(nearSite===WRECK)hint='새벽호 승선';
-    else if(space&&!s.training&&!nearest&&!game.travel)hint=game.moveTarget?.site||game.moveTarget?.dock?'자동 접근 취소':docking?'정비할 행성에 접근':s.salvage.scanned?'신호에 자동 접근':'조난 신호 스캔';
+    else if(space&&!s.training&&!nearest&&!game.travel)hint=game.moveTarget?.site||game.moveTarget?.dock?'자동 접근 취소':docking?(survey?'조사 행성에 접근':'정비할 행성에 접근'):s.salvage.scanned?'신호에 자동 접근':'조난 신호 스캔';
     else if(space){hint=game.travel?'워프 항로를 따라 이동하고 있어요':nearest?nearest.entity.name+'에 착륙':'성계 지도 · 드래그로 시점 회전';key=nearest?'E':'M';}
     else if(nearest){if(nearest.kind==='node'){const id=RESOURCE_TOOLS[nearest.entity.type],tool=TOOLS[id];hint=RESOURCE_NAMES[nearest.entity.type]+' · '+(!s.tools.includes(id)?tool.name+' 필요 · 도구 받기':s.equippedTool!==id?tool.key+'번 '+tool.name+' 장착 필요':tool.name+'로 채굴 · E 길게 누르기');}else if(nearest.kind==='creature')hint=SPECIES[nearest.entity.species].name+'에게 인사하기';else if(nearest.kind==='ship')hint='우주선 탑승 · 이륙';else if(nearest.kind==='npc')hint='루미 · 대화하기';else if(nearest.kind==='probe')hint='루미의 탐사기 · 복구 임무';else if(nearest.kind==='relic')hint=nearest.entity.id===game.signalTarget()?.id?'별빛 신호 · 유적을 눌러 해독하기':nearest.entity.name+' · 별빛 기록 조사';else hint=BUILDINGS[nearest.entity.type].name+' · 사용하기';}
     $('interaction-hint').querySelector('kbd').textContent=key;$('interaction-hint').querySelector('span').textContent=hint;
@@ -1457,7 +1570,7 @@
     if(e.button!==0)return;
     miningPointer=null;
     if(game.paused||game.state.training||game.state.equippedTool!=='pickaxe'||
-        game.nearest()?.entity!==ORE||game.moveTarget?.site)return;
+        game.nearest()?.entity!==ORE||salvageTarget(game.nearest())!==ORE||game.moveTarget?.site)return;
     e.preventDefault();miningPointer=e.pointerId;
     salvageButton.setPointerCapture?.(e.pointerId);
     keys.interact=true;interact();
@@ -1541,7 +1654,7 @@
         const bounds=window.Orbit2D.roofBounds(b);
         return bounds&&p.x>=bounds.left&&p.x<=bounds.right&&p.y>=bounds.top&&p.y<=bounds.bottom;
       });
-      const target=roof||candidates.map(n=>({n,point:renderer.project(n.x,n.y-20)})).filter(v=>v.point.visible&&Math.hypot(v.point.x-(event.clientX-r.left),v.point.y-(event.clientY-r.top))<42).sort((a,b)=>Math.hypot(a.point.x-(event.clientX-r.left),a.point.y-(event.clientY-r.top))-Math.hypot(b.point.x-(event.clientX-r.left),b.point.y-(event.clientY-r.top)))[0]?.n;
+      const target=roof||renderer.mineralAt(event.clientX-r.left,event.clientY-r.top)||candidates.map(n=>({n,point:renderer.project(n.x,n.y-20)})).filter(v=>v.point.visible&&Math.hypot(v.point.x-(event.clientX-r.left),v.point.y-(event.clientY-r.top))<42).sort((a,b)=>Math.hypot(a.point.x-(event.clientX-r.left),a.point.y-(event.clientY-r.top))-Math.hypot(b.point.x-(event.clientX-r.left),b.point.y-(event.clientY-r.top)))[0]?.n;
       if(target&&dist(target,game.state.player)<145){game.pendingInteraction=null;game.moveTarget=null;game.interact(target.id);processEvents();return;}
       if(target){if(session.active){game.pendingInteraction=target.id;game.moveTarget={x:target.x,y:target.y};}else if(!game.approach(target.id))return;toast('대상에게 다가가 상호작용합니다.');return;}
     }
