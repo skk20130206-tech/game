@@ -510,3 +510,27 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .game-area.in-orbit .flight-height{grid-column:2;grid-row:2;justify-self:start;margin:0}
   .game-area.in-orbit .keyboard-hint{display:none}
 }
+
+/* Orbital distress call and the three decks of the Dawn. */
+#salvage-button{margin:3px 0 6px;padding:10px 6px;min-height:40px;border:1px solid #79d6d05c;border-radius:10px;background:#153e4c;color:#b4fff0;font-size:13px;font-weight:700}
+#salvage-button:hover{background:#205462}
+.space-action #salvage-button:not([hidden])+#land-button:not([hidden]){margin-top:5px}
+.wreck-room{display:grid;gap:14px}
+#wreck-deck{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #3e586a}
+.wreck-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wreck-controls button{color:#fbfbef;background:#1a3442;border-radius:12px;border:1px solid #416172;padding:13px 3px;font-size:15px;font-weight:700}
+.wreck-controls button[aria-pressed=true]{border-color:#81f8e2;background:#184d4c}
+.wreck-controls small{display:block;margin-top:6px;font-size:12px;color:#b1dfdb}
+.wreck-room p{margin:4px 0;color:#d6e6e7;font-size:15px;line-height:1.85;word-break:keep-all}
+.wreck-room strong{background:#223e3a;color:#b2f4cf;border-radius:12px;padding:13px;font-size:14px;line-height:1.6;word-break:keep-all}
+#wreck-leave{border:1px solid #9abeb84d;font-size:14px;border-radius:12px;min-height:44px}
+@media(max-width:510px),(max-height:520px){
+  .wreck-room{gap:9px}
+  .wreck-controls{gap:5px}
+  .wreck-controls button{font-size:14px;padding:10px 1px}
+  .wreck-controls small{font-size:11px}
+  .wreck-room p,.wreck-room strong{font-size:13px}
+}
+@media(max-height:520px) and (min-width:510px){
+  #wreck-deck{max-height:100px;object-fit:contain;background:#102136}
+}

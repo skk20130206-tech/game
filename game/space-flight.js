@@ -3,6 +3,7 @@
   const {PLANETS,rand,clamp,orbitDistance}=root.OrbitCore;
   const globe=root.OrbitGlobe||require('./planet-surface.js');
   const drawHull=root.OrbitHull||require('./flight-model.js');
+  const salvage=root.OrbitSalvage||require('./orbital-art.js');
   const TAU=Math.PI*2;
   // Horizontal coordinates match the original star chart. +Z is above its orbital plane.
   class Camera{
@@ -150,7 +151,7 @@
   }
   function bearingMarker(c,view,cam,helpers){
     const {box,path}=helpers,g=view.game,ship=g.state.ship,id=g.moveTarget?.planet;
-    if(g.travel||view.planetTags.some(tag=>id?tag.p.id===id:g.planetAccess(tag.p.id).ok))return;
+    if(g.travel||g.moveTarget?.site||view.planetTags.some(tag=>id?tag.p.id===id:g.planetAccess(tag.p.id).ok))return;
     // A mobile pilot has no radar. Always leave a reachable destination in view.
     const p=PLANETS.filter(p=>id?p.id===id:g.planetAccess(p.id).ok)
       .sort((a,b)=>orbitDistance(ship,a)-orbitDistance(ship,b))[0];
@@ -172,15 +173,26 @@
   function render(c,view,helpers){
     const {path,ring}=helpers,g=view.game,s=g.state;
     const cam=view.spaceCamera=new Camera(view);
-    view.planetTags=[];view.globes??=new Map();
+    view.planetTags=[];view.siteTags=[];view.globes??=new Map();
     starscape(c,view,cam,helpers);
     const planets=cam.planets(),objects=[...planets];
+    const sites=[];
+    for(const site of g.orbitSites()){
+      const q=cam.project(site.x,site.y,site.z),size=site.id==='ore'?42:80;
+      if(q.depth<size+12)continue;
+      const radius=cam.focal*size/q.depth;
+      if(q.x+radius<0||q.y+radius<0||q.x-radius>cam.width||q.y-radius>cam.height)continue;
+      const obj={...q,site,radius};
+      objects.push(obj);
+      if(!planets.some(p=>p.depth<q.depth&&Math.hypot(q.x-p.x,q.y-p.y)<p.radius))sites.push(obj);
+    }
     for(const rock of belt){
       const q=cam.project(rock.x,rock.y,rock.z);
       if(q.visible&&q.depth>65)objects.push({...q,rock});
     }
     objects.sort((a,b)=>b.depth-a.depth);
     for(const q of objects){
+      if(q.site){salvage.contact(c,cam,s,q.site,view.immersive&&view.intensity?view.time:0,helpers);continue;}
       if(q.p){planet(c,view,cam,q,helpers);continue;}
       const {x,y,depth,rock}=q,r=Math.min(20,rock.r*cam.focal/depth);
       if(r<.7)continue;
@@ -193,10 +205,11 @@
       orbit(c,cam,scan,scan.radius*scan.age/2,front,'#95feef',2);c.restore();
     }
     const target=g.moveTarget;
-    if(target&&!target.planet){
+    if(target&&!target.planet&&!target.site){
       const q=cam.project(target.x,target.y,target.z);
       if(q.visible)ring(c,q.x,q.y,10,'#d9ffb0',1.6);
     }
+    for(const q of sites)salvage.marker(c,view,cam,q,helpers);
     drawHull(c,view,cam,helpers);
     for(const q of planets)label(c,view,cam,q,helpers);
     bearingMarker(c,view,cam,helpers);

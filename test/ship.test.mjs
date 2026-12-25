@@ -79,3 +79,40 @@ test('rotating out of sight offers a selectable return bearing in a phone viewpo
   assert.equal(p.id,'verdant');assert.ok(g.flyToPlanet(p.id).ok);
   assert.ok(r.planetAt(-999,-999)===null);
 });
+
+test('orbital contacts, ore impacts and cabin lights render with selectable markers at phone and desktop sizes',()=>{
+  const {ORE,WRECK}=require('../game/core.js');
+  const {deck}=require('../game/orbital-art.js');
+  for(const [width,height] of [[384,824],[844,390],[1360,840]]){
+    const g=new Game();
+    g.collectStarterTools();g.launch();g.finishFlight();
+    const c=canvas(width,height),r=new Renderer(c,null,g);
+    r.pitch=.84;r.draw(.016);
+    assert.equal(r.siteAt(width/2,height/2),null);
+    g.scan();
+    for(const site of [ORE,WRECK]){
+      g.flyToSite(site.id);
+      for(let i=0;i<1200&&g.moveTarget;i++)g.tick(1/60);
+      r.draw(.016);
+      const tag=r.siteTags.find(t=>t.site===site);
+      assert.ok(tag&&tag.x>=0&&tag.x+tag.width<=width&&tag.y>=0&&tag.y+tag.height<=height);
+      assert.equal(r.siteAt(tag.x+8,tag.y+12),site);
+      assert.equal(r.siteAt(tag.cx,tag.cy),site);
+      if(site===ORE){
+        g.interact();g.tick(.05);r.draw(.016);
+        assert.equal(g.beam.site,site.id);
+        for(let i=0;i<240;i++)g.tick(1/60,{interact:true});
+        r.draw(.016);assert.ok(!r.siteTags.some(t=>t.site===ORE));
+      }else{
+        for(const id of ['radio','engine','bridge']){
+          assert.ok(g.exploreWreck(id).ok);
+          deck(c,g.state.salvage.rooms,id);
+          r.draw(.016);
+        }
+      }
+    }
+    assert.equal(c.ops.filter(op=>op==='save').length,c.ops.filter(op=>op==='restore').length);
+    g.warp('verdant');r.draw(.016);
+    assert.deepEqual(r.siteTags,[]);
+  }
+});

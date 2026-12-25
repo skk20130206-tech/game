@@ -519,6 +519,30 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .game-area.in-orbit .flight-height{grid-column:2;grid-row:2;justify-self:start;margin:0}
   .game-area.in-orbit .keyboard-hint{display:none}
 }
+
+/* Orbital distress call and the three decks of the Dawn. */
+#salvage-button{margin:3px 0 6px;padding:10px 6px;min-height:40px;border:1px solid #79d6d05c;border-radius:10px;background:#153e4c;color:#b4fff0;font-size:13px;font-weight:700}
+#salvage-button:hover{background:#205462}
+.space-action #salvage-button:not([hidden])+#land-button:not([hidden]){margin-top:5px}
+.wreck-room{display:grid;gap:14px}
+#wreck-deck{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #3e586a}
+.wreck-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wreck-controls button{color:#fbfbef;background:#1a3442;border-radius:12px;border:1px solid #416172;padding:13px 3px;font-size:15px;font-weight:700}
+.wreck-controls button[aria-pressed=true]{border-color:#81f8e2;background:#184d4c}
+.wreck-controls small{display:block;margin-top:6px;font-size:12px;color:#b1dfdb}
+.wreck-room p{margin:4px 0;color:#d6e6e7;font-size:15px;line-height:1.85;word-break:keep-all}
+.wreck-room strong{background:#223e3a;color:#b2f4cf;border-radius:12px;padding:13px;font-size:14px;line-height:1.6;word-break:keep-all}
+#wreck-leave{border:1px solid #9abeb84d;font-size:14px;border-radius:12px;min-height:44px}
+@media(max-width:510px),(max-height:520px){
+  .wreck-room{gap:9px}
+  .wreck-controls{gap:5px}
+  .wreck-controls button{font-size:14px;padding:10px 1px}
+  .wreck-controls small{font-size:11px}
+  .wreck-room p,.wreck-room strong{font-size:13px}
+}
+@media(max-height:520px) and (min-width:510px){
+  #wreck-deck{max-height:100px;object-fit:contain;background:#102136}
+}
 </style>
 </head>
 <body>
@@ -585,7 +609,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       <div class="touch-pad" id="touch-pad" role="group" aria-label="가상 조이스틱. 밀어서 이동하고 끝까지 밀면 가속합니다.">
         <span class="stick-face" id="stick-face" aria-hidden="true"></span>
       </div>
-      <div class="space-action glass" id="space-action" hidden><button class="subtle-button" id="garden-orbit" hidden></button><strong id="space-target-name">다음 목적지를 찾아보세요</strong><p id="space-target-help">드래그로 시점 회전 · 행성을 누르면 자동 접근</p><button id="land-button" class="primary-button" disabled>행성 가까이에서 착륙</button><button id="refuel-button" class="subtle-button">연료 합성 · 식물 3개</button></div>
+      <div class="space-action glass" id="space-action" hidden><button class="subtle-button" id="garden-orbit" hidden></button><strong id="space-target-name">다음 목적지를 찾아보세요</strong><p id="space-target-help">드래그로 시점 회전 · 행성을 누르면 자동 접근</p><button id="salvage-button" class="subtle-button" hidden>조난 신호 스캔 · Q</button><button id="land-button" class="primary-button" disabled>행성 가까이에서 착륙</button><button id="refuel-button" class="subtle-button">연료 합성 · 식물 3개</button></div>
     </main>
     <footer class="statusbar"><span><span class="status-light"></span> <span id="status-label">탐사 장비 정상</span></span><span id="phase-status">튜토리얼 · 완료 후 본게임</span><button id="settings-button">저장 관리</button></footer>
   </div>
@@ -715,6 +739,38 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const TOOLS={pickaxe:{name:'곡괭이',resource:'iron',key:'1'},axe:{name:'도끼',resource:'biomass',key:'2'},sword:{name:'칼',resource:'crystal',key:'3'}};
   const RESOURCE_TOOLS={iron:'pickaxe',biomass:'axe',crystal:'sword'},FLIGHT_DURATION=2.8;
   const RESOURCE_STATS={iron:{hp:4,yield:6},biomass:{hp:2,yield:5},crystal:{hp:3,yield:4}};
+  const ORE={id:'ore',name:'자철 소행성',x:-826,y:-241,z:-104};
+  const WRECK={id:'wreck',name:'새벽호',x:-1160,y:-522,z:128};
+  const SITE_REACH=200,ORE_RETURN=150,ORE_HP=RESOURCE_STATS.iron.hp,WRECK_ROOMS=['engine','radio','bridge'];
+  const siteDistance=(ship,site)=>Math.hypot(ship.x-site.x,ship.y-site.y,(ship.z||0)-site.z);
+  function flightRoute(ship,approach){
+    const dx=approach.x-ship.x,dy=approach.y-ship.y,dz=approach.z-ship.z;
+    const blocked=PLANETS.some(p=>{
+      if(p.id===approach.planet)return false;
+      const t=clamp(((p.x-ship.x)*dx+(p.y-ship.y)*dy-ship.z*dz)/(dx*dx+dy*dy+dz*dz||1),0,1);
+      return Math.hypot(ship.x+dx*t-p.x,ship.y+dy*t-p.y,ship.z+dz*t)<p.r+36;
+    });
+    if(blocked){
+      // Use the same side of the orbital plane as the pilot to clear the departure planet.
+      const z=ship.z<0?-280:280;
+      approach.via=[{x:approach.x,y:approach.y,z},{x:ship.x,y:ship.y,z}];
+    }
+    return approach;
+  }
+  function salvageState(saved,time){
+    const state={scanned:saved?.scanned===true,hp:ORE_HP,minedAt:null,rooms:[]};
+    if(!state.scanned)return state;
+    if(Number.isFinite(saved.minedAt)&&saved.minedAt>=0&&saved.minedAt<=time){
+      state.minedAt=saved.minedAt;
+      if(Array.isArray(saved.rooms)){
+        state.rooms=WRECK_ROOMS.slice(0,2).filter(id=>saved.rooms.includes(id));
+        if(state.rooms.length===2&&saved.rooms.includes('bridge'))state.rooms.push('bridge');
+      }
+    }
+    if(state.minedAt!==null&&time-state.minedAt<ORE_RETURN)state.hp=0;
+    else if(Number.isInteger(saved.hp)&&saved.hp>0&&saved.hp<=ORE_HP)state.hp=saved.hp;
+    return state;
+  }
   const PRODUCTION_SECONDS=60,HELPER_BONUS=2;
   function localResource(planet,resource){
     return resource==='iron'||resource==='crystal'||(resource==='biomass'&&planet.id==='verdant');
@@ -874,7 +930,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       this.travel=this.state.travel||null;delete this.state.travel;
       this.markSignal();
     }
-    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,z:0,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],toolTiers:{pickaxe:0,axe:0,sword:0},equippedTool:null,flight:null,signals:[],worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},shipParts:emptyParts(),probeQuest:{stage:'available',age:0}};}
+    fresh(){return{version:VERSION,mode:'surface',planet:'verdant',player:{x:90,y:100,angle:0},ship:{x:-480,y:245,z:0,angle:-Math.PI/2},oxygen:100,fuel:100,inventory:{iron:0,crystal:0,biomass:0},tools:[],toolTiers:{pickaxe:0,axe:0,sword:0},equippedTool:null,flight:null,signals:[],worlds:{},visited:['verdant'],discovered:[],met:[],friendship:{},creatureCare:{},companion:null,relics:[],time:0,stats:{mined:0,buildings:0,travel:0,collected:{iron:0,crystal:0,biomass:0}},rewarded:false,progression:{xp:0,shipTier:0},shipParts:emptyParts(),salvage:salvageState(),probeQuest:{stage:'available',age:0}};}
     validate(input){
       if(!input||input.version!==VERSION||!['surface','space'].includes(input.mode)||!PLANETS.some(p=>p.id===input.planet))throw Error('Invalid save');
       const s=this.fresh();s.training=input.training===true;if(s.training)s.trainingLayout=2;
@@ -944,6 +1000,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
           if(Number.isInteger(tier)&&tier>0&&tier<TOOL_TIERS.length&&level>=TOOL_TIERS[tier].level)s.toolTiers[id]=tier;
         }
       }
+      if(!s.training)s.salvage=salvageState(input.salvage,s.time);
       const warp=input.travel;
       if(s.mode==='space'&&warp&&Number.isFinite(warp.age)&&typeof warp.planet==='string'
         &&Object.hasOwn(PLANET_TIERS,warp.planet)&&(s.training||s.visited.includes(warp.planet)||s.progression.shipTier>=PLANET_TIERS[warp.planet])){
@@ -1223,9 +1280,86 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(this.state.mode!=='surface')return null;
       return this.world().nodes.find(n=>n.id===this.pendingInteraction&&n.hp>0);
     }
+    // Every activity shares one three-dimensional reach check with the HUD and impact code.
+    orbitSites(){
+      const s=this.state,d=s.salvage;
+      if(s.training||s.mode!=='space'||this.travel||!d.scanned)return [];
+      const sites=[];
+      if(d.hp>0)sites.push(ORE);
+      if(d.minedAt!==null)sites.push(WRECK);
+      return sites;
+    }
+    orbitObjective(){
+      const sites=this.orbitSites();
+      return sites.includes(WRECK)&&!this.state.salvage.rooms.includes('bridge')?WRECK:sites[0];
+    }
+    flyToSite(id){
+      const site=this.orbitSites().find(a=>a.id===id);
+      if(!site||this.paused||this.flight)return {ok:false,reason:'먼저 우주에서 조난 신호를 스캔하세요.'};
+      // Rendezvous just south of the beacon at its height, facing it with the default camera.
+      const approach={x:site.x,y:site.y+165,z:site.z,site:id};
+      this.velocity={x:0,y:0,z:0};
+      this.moveTarget=flightRoute(this.state.ship,approach);
+      return {ok:true};
+    }
+    mineAsteroid(){
+      const s=this.state;
+      if(this.paused||this.cooldown>0||!this.orbitSites().includes(ORE)||siteDistance(s.ship,ORE)>SITE_REACH)
+        return {ok:false,reason:'소행성에 더 가까이 다가가세요.'};
+      if(!s.tools.includes('pickaxe')){
+        const reason='먼저 행성에 착륙해 우주선에서 곡괭이를 받으세요.';
+        this.emit('message',{text:reason,error:true});this.waitForRelease=true;
+        return {ok:false,reason};
+      }
+      if(s.equippedTool!=='pickaxe'){
+        this.waitForRelease=true;
+        return this.equipTool('pickaxe');
+      }
+      if(s.inventory.iron+toolStats('pickaxe',s.toolTiers.pickaxe).amount>99999){
+        const reason='가방에 철광석 자리를 비워 주세요.';
+        this.waitForRelease=true;this.emit('message',{text:reason,error:true});return {ok:false,reason};
+      }
+      const motion={...this.motion.pickaxe};
+      this.cooldown=motion.duration+.06;
+      this.beam={site:ORE.id,tool:'pickaxe',life:motion.duration,duration:motion.duration,motion,hit:false};
+      return {ok:true,type:'mine',phase:'windup',resource:'iron',remaining:s.salvage.hp};
+    }
+    hitAsteroid(action){
+      const s=this.state,d=s.salvage;
+      if(this.paused||this.beam!==action||!action.hit||action.resolved||!this.orbitSites().includes(ORE)||siteDistance(s.ship,ORE)>SITE_REACH||
+          !s.tools.includes('pickaxe')||s.equippedTool!=='pickaxe')return;
+      const amount=toolStats('pickaxe',s.toolTiers.pickaxe).amount;
+      if(s.inventory.iron+amount>99999)return;
+      action.resolved=true;
+      d.hp=Math.max(0,d.hp-TOOL_TIERS[s.toolTiers.pickaxe].power);
+      if(!d.hp){
+        const first=d.minedAt===null;
+        d.minedAt=s.time;this.waitForRelease=true;
+        this.addResource('iron',amount);s.stats.mined++;
+        this.awardXp(XP_REWARDS.mine,'소행성 채굴');
+        this.emit('message',{text:'철광석 +'+amount+(first?' · 광석 속 발신기에서 새벽호 좌표를 찾았어요!':' · '+ORE_RETURN+'초 뒤 새 광맥이 드러나요.')});
+      }
+      this.emit('save');
+    }
+    exploreWreck(room){
+      const s=this.state,rooms=s.salvage.rooms;
+      if(this.paused||!this.orbitSites().includes(WRECK)||siteDistance(s.ship,WRECK)>SITE_REACH)
+        return {ok:false,reason:'새벽호에 가까이 다가가세요.'};
+      if(!WRECK_ROOMS.includes(room))return {ok:false,reason:'알 수 없는 구역이에요.'};
+      if(rooms.includes(room))return {ok:true,revisit:true};
+      if(room==='bridge'&&rooms.length<2)return {ok:false,reason:'기관실의 전원과 통신실의 인증 신호가 필요해요.'};
+      rooms.push(room);
+      if(room==='bridge')this.awardXp(XP_REWARDS.relic,'새벽호 탐사 완료');
+      this.emit('save');return {ok:true,revisit:false};
+    }
+    emergencyFuel(){return !this.state.training&&this.state.salvage.rooms.includes('bridge')?30:22;}
     nearest(range){
       if(this.flight||this.probeCinematic)return null;
       if(this.state.mode==='space'){
+        for(const entity of this.orbitSites()){
+          const d=siteDistance(this.state.ship,entity);
+          if(d<=SITE_REACH)return {kind:entity.id,entity,d};
+        }
         const p=PLANETS.map(p=>({kind:'planet',entity:p,d:orbitDistance(this.state.ship,p)})).sort((a,b)=>a.d-b.d)[0];return p.d<=105?p:null;
       }
       const p=this.state.player,w=this.world(),items=[];
@@ -1257,19 +1391,22 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(!p||this.paused||this.travel||this.flight||this.state.mode!=='space')return {ok:false,reason:'우주 비행 중 행성을 선택하세요.'};
       const access=this.planetAccess(id);
       if(!access.ok)return access;
-      this.moveTarget={x:p.x,y:p.y,z:0,planet:id};
+      const approach={x:p.x,y:p.y,z:0,planet:id};
+      if(!this.state.training)this.velocity={x:0,y:0,z:0};
+      this.moveTarget=this.state.training?approach:flightRoute(this.state.ship,approach);
       return {ok:true};
     }
     tick(dt,input={}){
       if(this.paused)return;
       dt=clamp(dt,0,.05);const s=this.state;s.time+=dt;this.pulse+=dt;
+      if(s.salvage.hp===0&&s.time-s.salvage.minedAt>=ORE_RETURN)s.salvage.hp=ORE_HP;
       if(this.probeCinematic){s.probeQuest.age+=dt;const limit=s.probeQuest.stage==='repairing'?PROBE.repairDuration:PROBE.failureDuration;if(s.probeQuest.age>=limit)this.finishProbeScene();return;}
       this.cooldown=Math.max(0,this.cooldown-dt);this.scanCooldown=Math.max(0,this.scanCooldown-dt);
       if(this.beam){const action=this.beam;action.life=Math.max(0,action.life-dt);if(!action.hit&&1-action.life/action.duration>=action.motion.impact){action.hit=true;this.applyToolImpact(action);}if(action.life<=0)this.beam=null;}
       if(this.scanRing){this.scanRing.age+=dt;if(this.scanRing.age>2)this.scanRing=null;}
       if(this.flight){this.flight.age+=dt;if(this.flight.age>=this.flight.duration)this.finishFlight();return;}
       if(this.travel){this.travel.age+=dt;if(this.travel.age>2.4)this.finishTravel();return;}
-      if(this.solarCharge>0){this.solarCharge-=dt;if(this.solarCharge<=0){s.fuel=clamp(s.fuel+22,0,100);this.emit('message',{text:'비상 태양광 충전 완료! 연료 +22'});this.emit('save');}}
+      if(this.solarCharge>0){this.solarCharge-=dt;if(this.solarCharge<=0){const charge=this.emergencyFuel();s.fuel=clamp(s.fuel+charge,0,100);this.emit('message',{text:'비상 태양광 충전 완료! 연료 +'+charge});this.emit('save');}}
       const actor=s.mode==='surface'?s.player:s.ship;
       const space=s.mode==='space';
       let dx=Number.isFinite(input.dx)?input.dx:(input.right?1:0)-(input.left?1:0),dy=Number.isFinite(input.dy)?input.dy:(input.down?1:0)-(input.up?1:0);
@@ -1282,7 +1419,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(this.selectedBuild||(this.moveTarget&&!this.pendingInteraction))this.miningTarget=null;
       if(this.moveTarget&&!dx&&!dy){
         const via=this.moveTarget.via;
-        while(via?.length&&dist(actor,via[via.length-1])<16)via.pop();
+        const distance=space?siteDistance:dist;
+        while(via?.length&&distance(actor,via.at(-1))<16){
+          via.pop();
+          if(space)this.velocity={x:0,y:0,z:0};
+        }
         const aim=via?.length?via[via.length-1]:this.moveTarget;
         const destination=space&&PLANETS.find(p=>p.id===aim.planet);
         const lift=space&&Number.isFinite(aim.z)?aim.z-(actor.z||0):0;
@@ -1290,6 +1431,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         if(d>(destination?destination.r+70:7)){dx=(aim.x-actor.x)/d;dy=(aim.y-actor.y)/d;dz=lift/d;}else{
           if(space){
             this.velocity={x:0,y:0,z:0};
+            if(aim.site){
+              const site=aim.site===ORE.id?ORE:WRECK;
+              actor.angle=Math.atan2(site.y-actor.y,site.x-actor.x);
+              this.emit('message',{text:site===ORE?'소행성 도착 · 곡괭이로 철광석을 채굴하세요.':'새벽호 도착 · 선내를 조사하세요.'});
+            }
             if(destination)this.emit('message',{text:destination.name+' 궤도 도착 · 착륙을 선택하세요.'});
           }
           if(this.moveTarget.survey&&this.waypoint?.rare===this.moveTarget.survey){
@@ -1357,7 +1503,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         if(s.oxygen<=0){s.player.x=90;s.player.y=90;s.oxygen=100;this.moveTarget=null;this.pendingInteraction=null;this.miningTarget=null;this.beam=null;this.emit('message',{text:'산소가 부족해 우주선으로 긴급 귀환했어요. 자원은 안전합니다.',error:true});this.emit('save');}
       }else{s.oxygen=100;}
       if(!input.interact)this.waitForRelease=false;
-      else if(!this.waitForRelease&&!this.pendingInteraction&&!this.selectedBuild&&this.cooldown<=0){const n=this.nearest();if(n?.kind==='node')this.interact();}
+      else if(!this.waitForRelease&&!this.pendingInteraction&&!this.selectedBuild&&this.cooldown<=0){const n=this.nearest();if(n?.kind==='node'||n?.kind==='ore')this.interact();}
     }
     addResource(type,amount){this.state.inventory[type]+=amount;this.state.stats.collected[type]+=amount;}
     interact(targetId){
@@ -1378,6 +1524,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(n.kind!=='node')this.miningTarget=null;
       if(n.kind==='npc'){this.collectStarterTools();this.emit(n.entity.id==='lumi-field'?'probe-menu':'instructor');return{ok:true,type:n.entity.id==='lumi-field'?'probe':'instructor'};}
       if(n.kind==='probe'){this.emit('probe-menu');return{ok:true,type:'probe'};}
+      if(n.kind==='ore')return this.mineAsteroid();
+      if(n.kind==='wreck'){
+        this.emit('wreck');return {ok:true,type:'wreck'};
+      }
       if(n.kind==='planet')return this.land(n.entity.id);
       if(n.kind==='node'){
         const locked=this.trainingGate(1,'루미에게 먼저 인사해 주세요. 목표 표시를 따라 접수대로 가세요.');if(locked)return locked;
@@ -1400,6 +1550,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       return{ok:false};
     }
     applyToolImpact(action){
+        if(action.site===ORE.id)return this.hitAsteroid(action);
         if(this.state.mode!=='surface'||this.flight||this.state.planet!==action.planet||!this.state.tools.includes(action.tool)||this.state.equippedTool!==action.tool)return;
         const node=this.world().nodes.find(n=>n.id===action.nodeId);
         if(!node||node.hp<=0||dist(node,this.state.player)>=160)return;
@@ -1600,7 +1751,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(this.scanCooldown>0){this.emit('message',{text:'스캐너 충전 중 · '+Math.ceil(this.scanCooldown)+'초'});return{ok:false,reason:'스캐너 충전 중'};}
       const {radius,recharge}=this.shipInfo();
       this.scanCooldown=recharge;const pos=this.state.mode==='surface'?this.state.player:this.state.ship;this.scanRing={x:pos.x,y:pos.y,z:pos.z||0,age:0,radius};this.emit('effect',{kind:'scan',scanAction:true});
-      if(this.state.mode==='space'){this.emit('message',{text:'행성 5개 감지. M 키로 성계 지도를 열어보세요.'});return{ok:true,planets:PLANETS.length};}
+      if(this.state.mode==='space'){
+        if(this.state.training){
+          this.emit('message',{text:'행성 5개 감지. M 키로 성계 지도를 열어보세요.'});
+          return {ok:true,planets:PLANETS.length};
+        }
+        const d=this.state.salvage;
+        if(!d.scanned){d.scanned=true;this.emit('save');}
+        const site=this.orbitObjective();
+        this.emit('message',{text:(d.minedAt===null?'조난 신호 포착! ':'')+site.name+' · '+Math.round(siteDistance(pos,site))+' m · 표지를 누르면 접근해요.'});
+        return {ok:true,planets:PLANETS.length,site:site.id};
+      }
       const nearby=this.world().creatures.filter(c=>dist(c,pos)<radius);let found=0;for(const c of nearby)if(this.discover(c.species))found++;
       const nodes=this.world().nodes.filter(n=>n.hp>0&&dist(n,pos)<radius).length;
       this.emit('message',{text:'스캔 완료 · 자원 '+nodes+'곳 · 생명체 '+nearby.length+'마리'+(found?' · 새 도감 +'+found:'')});return{ok:true,radius,nodes,creatures:nearby.length,discovered:found};
@@ -1643,7 +1804,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(this.paused||this.travel||this.flight||this.probeCinematic)return{ok:false,reason:'잠시 기다려주세요.'};
       if(this.state.mode!=='space')return{ok:false,reason:'이미 행성에 착륙해 있어요.'};
       const target=id?PLANETS.find(p=>p.id===id):this.nearest()?.entity;
-      if(!target||orbitDistance(this.state.ship,target)>105){this.emit('message',{text:'행성에 더 가까이 다가가거나 M으로 항로를 설정하세요.'});return{ok:false,reason:'착륙 범위 밖입니다.'};}
+      if(!target||!PLANETS.includes(target)||orbitDistance(this.state.ship,target)>105){this.emit('message',{text:'행성에 더 가까이 다가가거나 M으로 항로를 설정하세요.'});return{ok:false,reason:'착륙 범위 밖입니다.'};}
       const access=this.planetAccess(target.id);if(!access.ok){this.emit('message',{text:access.reason,error:true});return access;}
       this.state.planet=target.id;this.state.mode='surface';this.state.player={x:90,y:100,angle:0};this.state.oxygen=100;this.ensureWorld(target.id);this.moveTarget=null;
       this.startFlight('land');return{ok:true,phase:'landing',planet:target.id};
@@ -1667,7 +1828,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const access=this.planetAccess(id);if(!access.ok){this.emit('message',{text:access.reason,error:true});return access;}
       const cost=this.shipInfo().warpCost;
       if(this.state.fuel<cost){this.emit('message',{text:'연료가 '+cost+' 필요해요. 연료 합성 또는 비상 충전을 이용하세요.',error:true});return{ok:false,reason:'연료 부족'};}
-      this.velocity={x:0,y:0,z:0};this.moving=this.boosting=false;this.state.fuel-=cost;this.state.stats.travel++;this.travel={planet:id,age:0};this.moveTarget=null;this.emit('save');this.emit('effect',{kind:'warp'});this.emit('message',{text:target.name+' 궤도로 이동 중…'});return{ok:true,planet:id,cost};
+      this.beam=null;this.velocity={x:0,y:0,z:0};this.moving=this.boosting=false;this.state.fuel-=cost;this.state.stats.travel++;this.travel={planet:id,age:0};this.moveTarget=null;this.emit('save');this.emit('effect',{kind:'warp'});this.emit('message',{text:target.name+' 궤도로 이동 중…'});return{ok:true,planet:id,cost};
     }
     finishTravel(){if(!this.travel)return;const target=PLANETS.find(p=>p.id===this.travel.planet);this.state.ship={x:target.x,y:target.y+target.r+65,angle:-Math.PI/2,z:0,altitude:0};this.travel=null;this.emit('message',{text:target.name+' 궤도 도착. E 또는 착륙 버튼을 눌러주세요.'});this.emit('save');}
     refuel(){
@@ -1680,7 +1841,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
     nearbyState(){return{shipParts:{...this.state.shipParts},shipStats:this.shipInfo(),signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,SPACE_CEILING,orbitDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,ORE,WRECK,SITE_REACH,ORE_RETURN,ORE_HP,siteDistance,SPACE_CEILING,orbitDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);
@@ -2641,9 +2802,221 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 <script>
 (function(root){
   'use strict';
+  const {rand,clamp,siteDistance,SITE_REACH,ORE,ORE_HP}=root.OrbitCore;
+  const tau=Math.PI*2;
+
+  // Fixed mineral seams on a rotating, irregular polyhedron. Each hit uncovers a brighter core.
+  function asteroid(){
+    const random=rand(1844),faces=[],rows=[];
+    for(let j=0;j<4;j++){
+      rows.push(Array.from({length:10},(_,i)=>{
+        const a=(i+(j%2)*.42)*tau/10,r=(j===0||j===3?24:40)*(.84+random()*.29);
+        return [Math.cos(a)*r,Math.sin(a)*r*.93,(j-1.5)*18+random()*6];
+      }));
+    }
+    const face=(a,b,c)=>{
+      const shade=['#354058','#596780','#8996aa','#647088','#455269','#9faab6'][Math.floor(random()*6)];
+      faces.push({v:[a,b,c],shade,seam:random()>.69});
+    };
+    for(let i=0;i<10;i++){
+      const n=(i+1)%10;
+      face(rows[0][i],[3,0,-36],rows[0][n]);
+      face(rows[3][i],rows[3][n],[-3,2,36]);
+      for(let j=1;j<4;j++){
+        const a=rows[j-1],b=rows[j];
+        face(a[i],a[n],b[i]);face(b[i],a[n],b[n]);
+      }
+    }
+    return faces;
+  }
+  const facets=asteroid();
+  function rock(c,point,hp,h){
+    const {path,line}=h,faces=[];
+    for(const face of facets){
+      const v=face.v.map(point),[a,b,d]=v;
+      if(v.some(p=>p.depth<=8)||(b.x-a.x)*(d.y-a.y)-(d.x-a.x)*(b.y-a.y)>=0)continue;
+      faces.push({...face,v,depth:(a.depth+b.depth+d.depth)/3});
+    }
+    c.lineJoin='round';c.lineWidth=1;
+    for(const {v,shade,seam} of faces.sort((a,b)=>b.depth-a.depth)){
+      const [a,b,d]=v;
+      path(c,v.map(p=>[p.x,p.y]),shade,shade);
+      line(c,a.x,a.y,b.x,b.y,'#e5f5fe42',.8);
+      if(!seam)continue;
+      const x=(a.x+b.x+d.x)/3,y=(a.y+b.y+d.y)/3;
+      const inset=f=>v.map(p=>[x+(p.x-x)*f,y+(p.y-y)*f]);
+      path(c,inset(.77),'#352b32');
+      path(c,inset(.62),hp<=2?'#ffac54':'#d57942');
+      path(c,[[x,y],...inset(.55).slice(0,2)],'#fff2b5');
+      if(hp<ORE_HP)line(c,x,y,d.x,d.y,'#ffce66',1.5);
+    }
+  }
+
+  // Separate hull sections, a broken solar wing and an exposed truss around the breached bay.
+  function wreck(c,point,rooms,h){
+    const {path,line,oval,glow}=h,faces=[];
+    function panel(vertices,color){
+      const v=vertices.map(point);
+      if(v.some(p=>p.depth<=8))return;
+      faces.push({v,color,depth:v.reduce((sum,p)=>sum+p.depth,0)/v.length});
+    }
+    function box(x,y,z,w,d,height,top,side='#42536b',end='#2b354d'){
+      const X=x+w,Y=y+d,Z=z+height;
+      panel([[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]],'#222f41');
+      panel([[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]],side);
+      panel([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],side);
+      for(const e of [x,X])panel([[e,y,z],[e,Y,z],[e,Y,Z],[e,y,Z]],end);
+      panel([[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]],top);
+    }
+    const pearl='#d4dcd6',rust='#d17b42',steel='#778a94',glass='#33556b';
+    for(const side of [-1,1]){
+      const y=side>0?10:-45;
+      box(-14,y,-2,4,35,4,steel);
+      for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+        if(side>0&&i+j>3)continue;
+        const x=-33+i*10,a=y+j*10+2,z=-2+(side>0?i*.7:0);
+        box(x,a,z,9,9,1,(i+j)%2?'#467ab6':'#325f98');
+      }
+    }
+    box(-69,-10,-10,30,20,20,steel);
+    for(const y of [-14,4]){
+      box(-79,y,-6,13,10,11,'#586577');
+      box(-69,y,-7,4,10,13,rust);
+    }
+    box(-53,-12,-8,45,24,19,pearl,steel);
+    box(-36,-13,-8,6,26,20,rust,'#92563f');
+    box(-28,-8,11,24,16,7,steel);
+    for(const x of [-24,-19,-14])box(x,-5,18,2,10,1,glass);
+    for(const y of [-6,4])box(-1,y,-3,27,2,6,steel);
+    box(14,-13,-11,41,26,22,pearl,steel);
+    box(18,-14,-12,5,28,24,rust,'#995433');
+    box(31,-9,10,20,18,9,pearl,glass);
+    box(55,-10,-7,13,20,14,steel);
+    box(61,-9,-1,9,18,5,glass);
+    box(-5,-4,-13,11,11,14,'#393d50');
+    for(const [x,y,z] of [[0,14,13],[12,20,-11],[-44,28,9],[23,39,2],[11,-25,19],[-74,22,8]]){
+      box(x,y,z,5,4,4,steel);
+    }
+    c.lineJoin='round';c.lineWidth=.65;
+    for(const face of faces.sort((a,b)=>b.depth-a.depth))
+      path(c,face.v.map(p=>[p.x,p.y]),face.color,'#132233aa');
+    const mast=point([34,0,19]),tip=point([34,0,34]);
+    line(c,mast.x,mast.y,tip.x,tip.y,'#c9d3d7',2);
+    for(const [x,y,z,room] of [[34,0,34,'radio'],[-58,10,12,'engine'],[51,7,17,'bridge']]){
+      const q=point([x,y,z]),color=rooms.includes(room)?'#83ffe3':'#ff904c';
+      glow(c,q.x,q.y,12,color+'ce');oval(c,q.x,q.y,2.4,2.4,color);
+    }
+  }
+
+  function contact(c,cam,s,site,t,h){
+    const a=site===ORE?t*.16:-.24,cs=Math.cos(a),sn=Math.sin(a);
+    const point=([x,y,z])=>cam.project(site.x+x*cs-y*sn,site.y+x*sn+y*cs,site.z+z);
+    c.save();
+    if(site===ORE)rock(c,point,s.salvage.hp,h);else wreck(c,point,s.salvage.rooms,h);
+    c.restore();
+  }
+  function marker(c,view,cam,q,h){
+    const {box,line,oval,glow}=h,{site,x,y,radius:r}=q;
+    const g=view.game,s=g.state,ore=site===ORE,near=siteDistance(s.ship,site)<=SITE_REACH;
+    const color=ore?'#ffca72':'#8bf6ee',dist=Math.round(siteDistance(s.ship,site));
+    if(!q.visible)return;
+    const w=142,tx=clamp(x-w/2,5,Math.max(5,cam.width-w-5)),ty=clamp(y-r*(ore?1:.53)-41,8,cam.height-46);
+    const name=site.name+' · '+(near?(ore?'채굴':'탐사'):dist+' m');
+    c.save();c.lineWidth=1.3;
+    box(c,tx,ty,w,34,11,'#091b2df5',color);
+    c.textAlign='center';c.fillStyle=color;c.font='bold 12px sans-serif';c.fillText(name,tx+w/2,ty+21);
+    if(ore){
+      const unit=(w-18)/ORE_HP;
+      for(let i=0;i<ORE_HP;i++)box(c,tx+11+i*unit,ty+28,unit-4,3,1,i<s.salvage.hp?color:'#354865');
+      if(g.beam?.site===site.id){
+        const power=Math.sin(Math.PI*g.beam.life/g.beam.duration);
+        for(const side of [-1,1]){
+          const sx=cam.cx+side*cam.focal*29/cam.range;
+          line(c,sx,cam.cy,x,y,'#ffad495e',7*power+.1);
+          line(c,sx,cam.cy,x,y,'#fff0bc',1.3*power+.1);
+        }
+        glow(c,x,y,35*power+1,'#ffbf57df');
+        for(let i=0;i<10;i++)oval(c,x+Math.cos(i*4)*power*26,y+Math.sin(i*4)*power*22,1.6,1.6,'#fffaba');
+      }
+    }
+    c.restore();
+    view.siteTags.push({x:tx,y:ty,width:w,height:34,site,cx:x,cy:y,r:Math.max(20,r*.8)});
+  }
+  // Cross-section of the wreck. Each bay lines up with its control below the canvas.
+  function deck(canvas,rooms,selected){
+    const c=canvas.getContext('2d');
+    c.save();c.scale(canvas.width/640,canvas.height/152);
+    const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+    const line=(coords,col,width=2,fill=false)=>{
+      c.beginPath();c.moveTo(coords[0],coords[1]);
+      for(let i=2;i<coords.length;i+=2)c.lineTo(coords[i],coords[i+1]);
+      if(fill){c.fillStyle=col;c.fill();}
+      else{c.strokeStyle=col;c.lineWidth=width;c.stroke();}
+    };
+    const disc=(x,y,r,col)=>{
+      c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,tau);c.fill();
+    };
+    const lights=['engine','radio','bridge'].map((id,i)=>rooms.includes(id)?'#81f8e2':i===2&&rooms.length<2?'#687b90':'#ffbf6d');
+    const sky=c.createLinearGradient(0,0,640,152);
+    sky.addColorStop(0,'#111e37');sky.addColorStop(.72,'#0b2131');sky.addColorStop(1,'#203654');
+    rect(0,0,640,152,sky);
+    const rng=rand(1102);
+    for(let i=0;i<116;i++)disc(640*rng(),152*rng(),rng()+.25,'#b7deff96');
+    for(let x=0;x<640;x+=16)rect(x,0,1,152,'#7edaf70b');
+    for(let y=0;y<152;y+=16)rect(0,y,640,1,'#7edaf70b');
+    const hull=[46,57,78,33,174,33,190,47,244,47,264,34,389,34,409,47,460,47,481,24,528,24,561,50,609,72,622,89,593,105,561,106,532,120,475,120,458,107,392,107,384,118,263,118,252,108,187,108,164,121,76,121,46,96,46,57];
+    line(hull,'#112130',1,true);line(hull,'#7095a9',4);
+    for(const y of [54,84]){
+      rect(24,y,41,19,'#476377');rect(19,y-3,16,25,'#263e55');
+      rect(16,y,5,19,lights[0]);rect(45,y,4,19,'#95b4c6');
+    }
+    for(const x of [197,414]){
+      rect(x,42,29,72,'#436075');rect(x+5,44,19,68,'#0e1e30');
+      for(let i=0;i<6;i++)line([x+6,45+i*11,x+23,56+i*11],'#44667a',4);
+    }
+    for(let i=0;i<3;i++){
+      const x=108+i*212,lit=lights[i],active=selected===['engine','radio','bridge'][i];
+      const halo=c.createRadialGradient(x,77,0,x,77,68);
+      halo.addColorStop(0,lit+(active?'74':'36'));halo.addColorStop(1,lit+'00');
+      rect(x-70,7,140,140,halo);
+      for(const side of [-1,1]){
+        line([x+side*31,53,x+side*40,53,x+side*40,64],lit,active?3.5:2);
+        line([x+side*31,101,x+side*40,101,x+side*40,90],lit,active?3.5:2);
+      }
+      rect(x-20,39,40,4,lit);
+      line([x,113,x,132],lit);disc(x,136,4,lit);
+      if(active)line([x-25,143,x+25,143],lit,3);
+    }
+    for(const x of [154,248,371,457])for(let j=0;j<3;j++)rect(x,61+12*j,15,8,'#52677c');
+    for(const [i,x] of [149,361].entries()){
+      rect(x,73,129,8,'#142636');rect(x,75,129,3,lights[i]);
+      for(let j=0;j<4;j++)rect(x+11+j*32,72,4,9,lights[i]);
+    }
+    disc(108,77,26,'#55768c');disc(108,77,22,'#102334');
+    line([112,58,93,80,106,80,103,96,124,72,111,72],lights[0],1,true);
+    line([298,92,342,92,346,99,294,99],lights[1],1,true);
+    for(let i=0;i<9;i++){
+      const h=[5,10,21,8,36,15,10,21,5][i];
+      rect(298+i*5,72-h/2,4,h,lights[1]);
+    }
+    line([507,69,517,55,545,55,557,69,551,80,513,80],lights[2],1,true);
+    for(const x of [520,540])rect(x,55,4,26,'#132637');
+    rect(511,86,42,8,'#688498');rect(519,86,26,3,lights[2]);
+    line([575,66,605,77,611,86,573,86],'#628ca2',1,true);
+    c.restore();
+  }
+  root.OrbitSalvage={contact,marker,deck};
+  if(typeof module!=='undefined'&&module.exports)module.exports=root.OrbitSalvage;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
   const {PLANETS,rand,clamp,orbitDistance}=root.OrbitCore;
   const globe=root.OrbitGlobe||require('./planet-surface.js');
   const drawHull=root.OrbitHull||require('./flight-model.js');
+  const salvage=root.OrbitSalvage||require('./orbital-art.js');
   const TAU=Math.PI*2;
   // Horizontal coordinates match the original star chart. +Z is above its orbital plane.
   class Camera{
@@ -2791,7 +3164,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   }
   function bearingMarker(c,view,cam,helpers){
     const {box,path}=helpers,g=view.game,ship=g.state.ship,id=g.moveTarget?.planet;
-    if(g.travel||view.planetTags.some(tag=>id?tag.p.id===id:g.planetAccess(tag.p.id).ok))return;
+    if(g.travel||g.moveTarget?.site||view.planetTags.some(tag=>id?tag.p.id===id:g.planetAccess(tag.p.id).ok))return;
     // A mobile pilot has no radar. Always leave a reachable destination in view.
     const p=PLANETS.filter(p=>id?p.id===id:g.planetAccess(p.id).ok)
       .sort((a,b)=>orbitDistance(ship,a)-orbitDistance(ship,b))[0];
@@ -2813,15 +3186,26 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   function render(c,view,helpers){
     const {path,ring}=helpers,g=view.game,s=g.state;
     const cam=view.spaceCamera=new Camera(view);
-    view.planetTags=[];view.globes??=new Map();
+    view.planetTags=[];view.siteTags=[];view.globes??=new Map();
     starscape(c,view,cam,helpers);
     const planets=cam.planets(),objects=[...planets];
+    const sites=[];
+    for(const site of g.orbitSites()){
+      const q=cam.project(site.x,site.y,site.z),size=site.id==='ore'?42:80;
+      if(q.depth<size+12)continue;
+      const radius=cam.focal*size/q.depth;
+      if(q.x+radius<0||q.y+radius<0||q.x-radius>cam.width||q.y-radius>cam.height)continue;
+      const obj={...q,site,radius};
+      objects.push(obj);
+      if(!planets.some(p=>p.depth<q.depth&&Math.hypot(q.x-p.x,q.y-p.y)<p.radius))sites.push(obj);
+    }
     for(const rock of belt){
       const q=cam.project(rock.x,rock.y,rock.z);
       if(q.visible&&q.depth>65)objects.push({...q,rock});
     }
     objects.sort((a,b)=>b.depth-a.depth);
     for(const q of objects){
+      if(q.site){salvage.contact(c,cam,s,q.site,view.immersive&&view.intensity?view.time:0,helpers);continue;}
       if(q.p){planet(c,view,cam,q,helpers);continue;}
       const {x,y,depth,rock}=q,r=Math.min(20,rock.r*cam.focal/depth);
       if(r<.7)continue;
@@ -2834,10 +3218,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       orbit(c,cam,scan,scan.radius*scan.age/2,front,'#95feef',2);c.restore();
     }
     const target=g.moveTarget;
-    if(target&&!target.planet){
+    if(target&&!target.planet&&!target.site){
       const q=cam.project(target.x,target.y,target.z);
       if(q.visible)ring(c,q.x,q.y,10,'#d9ffb0',1.6);
     }
+    for(const q of sites)salvage.marker(c,view,cam,q,helpers);
     drawHull(c,view,cam,helpers);
     for(const q of planets)label(c,view,cam,q,helpers);
     bearingMarker(c,view,cam,helpers);
@@ -3455,11 +3840,15 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       this.celebrations=[];this.resize();this.reset();
     }
     resize(){const rect=this.canvas.getBoundingClientRect?.()||{width:this.canvas.width,height:this.canvas.height};this.width=Math.max(1,rect.width);this.height=Math.max(1,rect.height);this.dpr=clamp(root.devicePixelRatio||1,1,2);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.zoom=this.width<600?.8:1;}
-    reset(preserveCelebrations=false){this.mode=this.game.state.mode;this.yaw=0;this.pitch=.55;this.spaceCamera=null;this.planetTags=[];this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;}
+    reset(preserveCelebrations=false){this.mode=this.game.state.mode;this.yaw=0;this.pitch=.55;this.spaceCamera=null;this.planetTags=[];this.siteTags=[];this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;}
     get scale(){return this.zoom*(this.mode==='space'?.7:1);}
     project(x,y,z){
       if(this.mode==='space')return (this.spaceCamera||new Flight.Camera(this)).project(x,y,z);
       const a=(x-this.camera.x)*this.scale+this.width*.5,b=(y-this.camera.y)*this.scale+this.height*.53;return{x:a,y:b,visible:a>-100&&a<this.width+100&&b>-100&&b<this.height+100,depth:y};}
+    siteAt(x,y){
+      const tag=this.siteTags.find(t=>(x>=t.x&&x<=t.x+t.width&&y>=t.y&&y<=t.y+t.height)||Math.hypot(x-t.cx,y-t.cy)<=t.r);
+      return tag?.site||null;
+    }
     planetAt(x,y){
       const tag=this.planetTags.find(t=>x>=t.x&&x<=t.x+t.width&&y>=t.y&&y<=t.y+t.height);
       return tag?.p||this.spaceCamera?.pick(x,y)||null;
@@ -3649,7 +4038,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     drawRadar(){if(!this.rctx)return;const c=this.rctx,w=this.radar.width,h=this.radar.height,g=this.game,s=g.state,a=s.mode==='space'?s.ship:s.player,k=s.mode==='space'?.045:.095;c.clearRect(0,0,w,h);box(c,0,0,w,h,10,'#0e252f');c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
       if(s.mode==='space'){c.translate(w/2,h/2);c.rotate(-this.yaw);c.translate(-w/2,-h/2);}
-      const point=(x,y,r,color)=>oval(c,w/2+(x-a.x)*k,h/2+(y-a.y)*k,r,r,color);if(s.mode==='space')for(const p of PLANETS)point(p.x,p.y,Math.max(3,p.r*k),p.color);else{point(0,0,4,'#fff4b3');for(const n of g.world().nodes)if(n.hp>0)point(n.x,n.y,1.5,n.type==='crystal'?'#b9d4f3':'#91ae99');for(const v of g.world().creatures)point(v.x,v.y,2.5,'#d5eea0');for(const b of g.world().buildings)point(b.x,b.y,3,'#84d5e1');if(g.waypoint)point(g.waypoint.x,g.waypoint.y,4,'#f5cc85');}point(a.x,a.y,3.5,'#efffda');c.restore();}
+      const point=(x,y,r,color)=>oval(c,w/2+(x-a.x)*k,h/2+(y-a.y)*k,r,r,color);if(s.mode==='space'){
+        for(const p of PLANETS)point(p.x,p.y,Math.max(3,p.r*k),p.color);
+        for(const site of g.orbitSites())point(site.x,site.y,3,site.id==='ore'?'#ffca72':'#8bf6ee');
+      }else{point(0,0,4,'#fff4b3');for(const n of g.world().nodes)if(n.hp>0)point(n.x,n.y,1.5,n.type==='crystal'?'#b9d4f3':'#91ae99');for(const v of g.world().creatures)point(v.x,v.y,2.5,'#d5eea0');for(const b of g.world().buildings)point(b.x,b.y,3,'#84d5e1');if(g.waypoint)point(g.waypoint.x,g.waypoint.y,4,'#f5cc85');}point(a.x,a.y,3.5,'#efffda');c.restore();}
     draw(dt=.016){
       dt=clamp(Number(dt)||.016,0,.1);this.frameMs=this.frameMs*.94+dt*1000*.06;const s=this.game.state;if(this.mode!==s.mode)this.reset(true);if(!this.game.paused)this.time+=dt;
       const actor=this.game.probeCinematic?{x:PROBE.x,y:PROBE.y+10}:this.game.flight?{x:0,y:-75}:s.mode==='space'?s.ship:s.player;if(this.game.flight||this.game.probeCinematic)this.pan={x:0,y:0};if(this.game.moving){this.pan.x*=Math.exp(-dt*3);this.pan.y*=Math.exp(-dt*3);}const response=1-Math.exp(-dt*10);this.camera.x+=(actor.x+this.pan.x-this.camera.x)*response;this.camera.y+=(actor.y+this.pan.y-this.camera.y)*response;
@@ -3935,7 +4327,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 <script>
 (function(){
   'use strict';
-  const {Game,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,SIGNALS,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
+  const {Game,ORE,WRECK,ORE_RETURN,ORE_HP,siteDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,SIGNALS,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
   const {Renderer,drawPlanet}=window.OrbitRenderer;
   const Motion=window.OrbitMotion;
   let motionSettings=Motion.normalize();try{motionSettings=Motion.normalize(JSON.parse(localStorage.getItem(Motion.STORAGE_KEY)||'null'));}catch(e){}
@@ -4964,7 +5356,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   $('pocket-bag').onclick=showInventory;
   $('pocket-file').onclick=showSettings;
   function showHelp(){
-    showModal('탐험가를 위한 작은 안내서','FLIGHT MANUAL / 조작 방법','<p class="modal-intro"><kbd>I</kbd> 인벤토리 · <kbd>U</kbd> 우주선 강화<br>3D 비행 · 드래그로 시점 회전 · Space로 상승 · C로 하강 · 화면의 행성을 누르면 자동 접근 · 직접 조종하면 해제<br>채집·발견·건축으로 레벨을 올려 새 항로를 여세요. 서두르지 않아도 괜찮아요. 자원을 모으고 작은 집을 지으며 나만의 속도로 우주를 탐험하세요.</p><div class="help-grid"><div class="help-item"><strong>걷기 · 달리기</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키<br><kbd>Shift</kbd>를 누르면 더 빠르게 이동해요.<br>빈 땅 클릭으로 이동, 드래그로 지도 둘러보기<br>휠로 확대·축소, V로 확대 보기 전환</div><div class="help-item"><strong>채굴 · 생명체와 교류</strong>가까이 다가가 <kbd>E</kbd>를 누르세요.<br>철광석은 <kbd>1</kbd> 곡괭이, 식물은 <kbd>2</kbd> 도끼, 수정은 <kbd>3</kbd> 칼을 장착해야 해요.<br>도구는 루미나 우주선에서 받아요.<br>계속 누르면 연속 채굴해요. 터치 화면에서는 ‘채굴 / 교류’를 누르세요.</div><div class="help-item"><strong>나만의 집 짓기</strong><kbd>B</kbd> → 건물 선택 → 빈 땅 클릭<br>또는 이동 후 ‘여기에 건설’을 누르세요.<br>집은 철광석 12개와 식물 8개가 필요해요.<br>제작대 근처에서 <kbd>E</kbd>로 합금(Lv.2)·공명(Lv.5) 도구를 만들어요.</div><div class="help-item"><strong>새로운 행성으로 떠나기</strong>우주선 근처에서 <kbd>F</kbd>로 이륙<br><kbd>M</kbd> → 행성 선택 → <kbd>E</kbd> 착륙<br>방향키로 비행, Shift로 가속<br>행성 가까이에서 E 또는 F로 착륙하세요.</div><div class="help-item"><strong>스캔 · 도감</strong><kbd>Q</kbd>로 주변 자원과 생명체 탐지<br>발견한 생명체는 도감에 기록됩니다.<br>교류하면 첫 만남 선물을 받아요.</div><div class="help-item"><strong>산소 · 연료</strong>우주선과 집 근처에서는 산소 충전<br><kbd>R</kbd>로 바이오 연료 합성<br>재료가 없으면 6초 비상 충전이 가능해요.</div></div><p class="help-tips">진행 상황은 '+(fileOnly?'자동 저장이 꺼져 있어요. 종료 전에 ‘파일 저장’으로 내보내세요.':'이 기기의 브라우저에 자동 저장돼요. 다른 기기로 옮기려면 ‘저장 관리’에서 저장 파일을 내보내세요.')+' 산소가 떨어지면 자원을 보존한 채 우주선으로 돌아옵니다. 채굴한 자원은 150초 후 다시 자랍니다.</p><button class="primary-button" id="help-resume" style="margin-top:22px">탐험으로 돌아가기</button>');$('help-resume').onclick=closeModal;
+    showModal('탐험가를 위한 작은 안내서','FLIGHT MANUAL / 조작 방법','<p class="modal-intro"><kbd>I</kbd> 인벤토리 · <kbd>U</kbd> 우주선 강화<br>3D 비행 · 드래그로 시점 회전 · Space로 상승 · C로 하강 · 화면의 행성을 누르면 자동 접근 · 직접 조종하면 해제<br>본게임의 우주에서 Q로 조난 신호 탐색 · 소행성에 접근해 곡괭이로 E 길게 누르기 · 새벽호에 E로 승선<br>채집·발견·건축으로 레벨을 올려 새 항로를 여세요. 서두르지 않아도 괜찮아요. 자원을 모으고 작은 집을 지으며 나만의 속도로 우주를 탐험하세요.</p><div class="help-grid"><div class="help-item"><strong>걷기 · 달리기</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키<br><kbd>Shift</kbd>를 누르면 더 빠르게 이동해요.<br>빈 땅 클릭으로 이동, 드래그로 지도 둘러보기<br>휠로 확대·축소, V로 확대 보기 전환</div><div class="help-item"><strong>채굴 · 생명체와 교류</strong>가까이 다가가 <kbd>E</kbd>를 누르세요.<br>철광석은 <kbd>1</kbd> 곡괭이, 식물은 <kbd>2</kbd> 도끼, 수정은 <kbd>3</kbd> 칼을 장착해야 해요.<br>도구는 루미나 우주선에서 받아요.<br>계속 누르면 연속 채굴해요. 터치 화면에서는 ‘채굴 / 교류’를 누르세요.</div><div class="help-item"><strong>나만의 집 짓기</strong><kbd>B</kbd> → 건물 선택 → 빈 땅 클릭<br>또는 이동 후 ‘여기에 건설’을 누르세요.<br>집은 철광석 12개와 식물 8개가 필요해요.<br>제작대 근처에서 <kbd>E</kbd>로 합금(Lv.2)·공명(Lv.5) 도구를 만들어요.</div><div class="help-item"><strong>새로운 행성으로 떠나기</strong>우주선 근처에서 <kbd>F</kbd>로 이륙<br><kbd>M</kbd> → 행성 선택 → <kbd>E</kbd> 착륙<br>방향키로 비행, Shift로 가속<br>행성 가까이에서 E 또는 F로 착륙하세요.</div><div class="help-item"><strong>스캔 · 도감</strong><kbd>Q</kbd>로 주변 자원과 생명체 탐지<br>발견한 생명체는 도감에 기록됩니다.<br>교류하면 첫 만남 선물을 받아요.</div><div class="help-item"><strong>산소 · 연료</strong>우주선과 집 근처에서는 산소 충전<br><kbd>R</kbd>로 바이오 연료 합성<br>재료가 없으면 6초 비상 충전이 가능해요.</div></div><p class="help-tips">진행 상황은 '+(fileOnly?'자동 저장이 꺼져 있어요. 종료 전에 ‘파일 저장’으로 내보내세요.':'이 기기의 브라우저에 자동 저장돼요. 다른 기기로 옮기려면 ‘저장 관리’에서 저장 파일을 내보내세요.')+' 산소가 떨어지면 자원을 보존한 채 우주선으로 돌아옵니다. 채굴한 자원은 150초 후 다시 자랍니다.</p><button class="primary-button" id="help-resume" style="margin-top:22px">탐험으로 돌아가기</button>');$('help-resume').onclick=closeModal;
     if(fileOnly)return;
     const replay=document.createElement('button');replay.id='tutorial-replay';replay.className='subtle-button';replay.textContent='튜토리얼 다시 시작';replay.onclick=restartTutorial;$('modal-content').append(replay);
   }
@@ -5142,6 +5534,73 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     $('building-close').onclick=closeModal;modal.querySelectorAll('[data-building-action]').forEach(button=>button.onclick=()=>{closeModal();const result=game.useBuilding(id,button.dataset.buildingAction);if(!result.ok)toast(result.reason,true);processEvents();hud(true);});
   }
+  const cabins=[
+    {id:'engine',name:'기관실',action:'전원 복구',log:'끊어진 전선을 이어 붙이자 복도에 등이 하나씩 켜졌다. 태양 전지에서 모은 전력이 함교로 흐른다.'},
+    {id:'radio',name:'통신실',action:'기록 재생',log:'“승무원 전원 탈출 완료. 혹시 이 신호를 듣는다면 함교에 남겨 둔 충전 회로를 가져가세요.” 마지막 교신에서 함교 인증 신호를 받았다.'},
+    {id:'bridge',name:'함교',action:'회로 회수',log:'창 너머로 구조선의 긴 궤적이 남아 있다. 새벽호의 태양광 회로를 내 우주선에 연결했다.'}
+  ];
+  function showWreck(selected){
+    const owner=game,rooms=owner.state.salvage.rooms,complete=rooms.includes('bridge');
+    const current=cabins.find(c=>c.id===(selected||(complete?'bridge':rooms.at(-1))));
+    const prompt=complete?'비상 태양광 충전 +22 → +30 · 영구 적용':rooms.length===2?'함교 잠금 해제 · 태양광 회로를 회수하세요.':
+      rooms.length?'이제 '+cabins.find(c=>!rooms.includes(c.id)).name+'을 조사하세요.':'기관실과 통신실을 조사하면 함교가 열려요.';
+    showModal('표류선 새벽호','SOS  /  선내 조사 '+rooms.length+' / 3',`
+      <section class="wreck-room">
+        <canvas id="wreck-deck" width="1280" height="304" aria-hidden="true"></canvas>
+        <div class="wreck-controls">${cabins.map(c=>{
+          const done=rooms.includes(c.id),locked=c.id==='bridge'&&rooms.length<2;
+          return `<button data-room="${c.id}" aria-pressed="${c===current}" ${locked?'disabled':''}>
+            ${c.name}<small>${done?'✓ 기록 보기':locked?'잠김':c.action}</small></button>`;
+        }).join('')}</div>
+        <p>${current?current.log:'소행성에서 건진 발신기가 가리킨 곳에는 동력이 꺼진 배 한 척이 떠 있다. 깜빡이는 구조등 옆에 낡은 승선용 해치가 보인다.'}</p>
+        <strong>${prompt}</strong>
+        <button class="subtle-button" id="wreck-leave">내 우주선으로 돌아가기</button>
+      </section>`);
+    window.OrbitSalvage.deck($('wreck-deck'),rooms,current?.id);
+    $('wreck-leave').onclick=closeModal;
+    modal.querySelectorAll('[data-room]').forEach(button=>button.onclick=()=>{
+      if(owner!==game||!modal.open)return;
+      closeModal();
+      const result=game.exploreWreck(button.dataset.room);
+      processEvents();hud(true);
+      if(result.ok)showWreck(button.dataset.room);
+      else toast(result.reason,true);
+    });
+    if(selected)modal.querySelector('[data-room="'+selected+'"]').focus({preventScroll:true});
+  }
+  function salvageTarget(near){
+    const next=game.orbitObjective();
+    if(game.moveTarget?.site)return game.orbitSites().find(site=>site.id===game.moveTarget.site);
+    // A pilot can still open the recovered log with E while the route points back to fresh ore.
+    if(near?.kind==='wreck'&&game.state.salvage.rooms.includes('bridge')&&next===ORE)return ORE;
+    return near?.kind==='ore'||near?.kind==='wreck'?near.entity:next;
+  }
+  function useSalvage(site=salvageTarget(game.nearest())){
+    const s=game.state;
+    if(s.mode!=='space'||game.paused||game.travel||game.flight||s.training)return;
+    if(!site)game.scan();
+    else if(game.moveTarget?.site===site.id){
+      game.moveTarget=null;clearInput();
+    }else if(game.nearest()?.entity===site)game.interact();
+    else{
+      const result=game.flyToSite(site.id);
+      if(result.ok){
+        renderer.yaw=0;renderer.pitch=.84;
+        toast(site.name+' 자동 접근 · 직접 조종하면 해제돼요.');
+      }else toast(result.reason,true);
+    }
+    processEvents();hud(true);
+  }
+  function salvageLabel(near){
+    const s=game.state,site=salvageTarget(near),d=s.salvage;
+    if(!site)return '조난 신호 스캔 · Q';
+    if(game.moveTarget?.site)return site.name+' 접근 중 · 취소';
+    if(near?.entity!==site)return site.name+' · '+Math.round(siteDistance(s.ship,site))+' m 접근';
+    if(site===WRECK)return d.rooms.includes('bridge')?'새벽호 · 기록 보기':'새벽호 승선 · '+d.rooms.length+'/3';
+    if(!s.tools.includes('pickaxe'))return '착륙 후 곡괭이 받기';
+    if(s.equippedTool!=='pickaxe')return '채굴용 곡괭이 장착';
+    return '자철 소행성 채굴 · '+(ORE_HP-d.hp)+'/'+ORE_HP;
+  }
   function discovery(title,detail){clearTimeout(bannerTimer);$('discovery-title').textContent=title;$('discovery-detail').textContent=detail;$('discovery-banner').hidden=false;bannerTimer=setTimeout(()=>$('discovery-banner').hidden=true,4300);sound('discovery');}
   function processEvents(){
     while(game.events.length){const e=game.events.shift();if(e.type==='launch'||e.type==='land')clearTutorialWaypoint();tutorial.event(e,game);
@@ -5152,6 +5611,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       else if(e.type==='save'){if(fileOnly)fileDirty=true;save();if(buildOpen)renderBuildOptions();}
       else if(e.type==='dialogue')showDialogue(e);
       else if(e.type==='instructor')showInstructor();
+      else if(e.type==='wreck')showWreck();
       else if(e.type==='probe-menu'||e.type==='probe-update'){showProbeQuest();}
       else if(e.type==='probe-scene'){clearInput();renderer.pan={x:0,y:0};if(buildOpen)toggleBuild(false);hud(true);}
       else if(e.type==='building-menu')showBuilding(e.id);
@@ -5192,6 +5652,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   function hud(force=false){
     updateProductionNotice(force);
     const s=game.state,p=game.planet(),space=s.mode==='space',nearest=game.nearest(),flight=game.flight;
+    const nearSite=nearest?.kind==='ore'||nearest?.kind==='wreck'?nearest.entity:null;
     const growth=game.levelInfo(),nextShip=SHIP_TIERS[s.progression.shipTier+1];
     setText('player-level','Lv.'+growth.level);setText('player-xp',s.training?'훈련 중':growth.needed?growth.current+' / '+growth.needed+' XP':'MAX LEVEL');
     $('player-xp-fill').style.width=growth.percent+'%';$('player-xp-meter').setAttribute('aria-valuenow',String(Math.floor(growth.percent)));
@@ -5216,7 +5677,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     if(flight){const t=flight.age/flight.duration,launch=flight.kind==='launch';setText('flight-phase',launch?'TAKEOFF / 이륙 중':'LANDING / 착륙 중');setText('flight-title',Motion.flightPose(flight.kind,flight.motion||Motion.DEFAULTS[flight.kind],t).phase);$('flight-progress').style.width=Math.min(100,t*100)+'%';}
     for(const r of ['iron','crystal','biomass'])setText(r+'-count',s.inventory[r]);
     setText('oxygen-text',Math.ceil(s.oxygen)+'%');$('oxygen-bar').style.width=s.oxygen+'%';$('oxygen-bar').style.background=s.oxygen<25?'#ffb196':'';setText('fuel-text',Math.floor(s.fuel)+'%');$('fuel-bar').style.width=s.fuel+'%';setText('journal-count',s.discovered.length);
-    const loc=space?'space':p.id;if(locationSignature!==loc||force){locationSignature=loc;setText('location-code',space?'SIGMA SYSTEM / 3D FLIGHT':'시그마 성계 / '+String(PLANETS.indexOf(p)+1).padStart(2,'0'));$('location-name').innerHTML=(space?'시그마 성계':p.name)+'<span class="planet-tag">'+(space?'비행 중':'탐험 중')+'</span>';$('location-description').textContent=space?'새로운 행성으로 향하는 중':environmentText(p);$('location-description').title=space?'':p.kind+' · 탐험 지역 기온 / 표면 중력 (1 g = 지구 중력)';setText('ship-label',space?'착륙':'우주선');$('scan-button').title=space?'주변 행성 스캔':'주변 자원과 생명체 스캔';}
+    const loc=space?'space':p.id;if(locationSignature!==loc||force){locationSignature=loc;setText('location-code',space?'SIGMA SYSTEM / 3D FLIGHT':'시그마 성계 / '+String(PLANETS.indexOf(p)+1).padStart(2,'0'));$('location-name').innerHTML=(space?'시그마 성계':p.name)+'<span class="planet-tag">'+(space?'비행 중':'탐험 중')+'</span>';$('location-description').textContent=space?'새로운 행성으로 향하는 중':environmentText(p);$('location-description').title=space?'':p.kind+' · 탐험 지역 기온 / 표면 중력 (1 g = 지구 중력)';setText('ship-label',space?'착륙':'우주선');$('scan-button').title=space&&!s.training?'행성과 조난 신호 스캔':space?'주변 행성 스캔':'주변 자원과 생명체 스캔';}
     if(s.training){setText('location-code','TRAINING SIMULATION / 전용 공간');$('location-name').innerHTML=(space?'비행 시뮬레이터':s.planet==='verdant'?'시그마 훈련 기지':'모의 착륙 구역')+'<span class="planet-tag">훈련 중</span>';$('location-description').textContent=space?'모의 항로 · 다른 행성에 착륙해 보세요':s.planet==='verdant'?'실내 22°C · 인공 중력 1.00 g · 이동 1.00배':environmentText(p);$('location-description').title=space?'비행 시뮬레이터':s.planet==='verdant'?'시그마 훈련 기지의 실내 환경 · 1 g = 지구 중력':'모의 착륙 구역 · '+p.kind+' · 1 g = 지구 중력';}
     updateTutorial();$('space-action').hidden=!space||!$('tutorial-card').hidden;$('mission-card').hidden=space||session.active||!$('tutorial-card').hidden;
     if(space){
@@ -5226,14 +5687,28 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       $('garden-orbit').disabled=!!game.travel;
       $('space-target-name').hidden=!!route?.planet;
       if(route?.planet)setText('garden-orbit',planetName(route.planet)+(route.species?' 희귀 친구':' 기지')+' · '+route.count+'/'+route.required+' →');
-      setText('space-target-name',target?target.name+' 궤도':game.moveTarget?.planet?planetName(game.moveTarget.planet)+' 자동 접근 중':'3D 자유 비행');setText('space-target-help',target?environmentText(target)+' · 지표 환경':'드래그로 시점 회전 · 행성을 누르면 자동 접근');$('land-button').disabled=!target||!!game.travel||(target&&!game.planetAccess(target.id).ok);setText('land-button',target?(game.planetAccess(target.id).ok?target.name+'에 착륙':game.planetAccess(target.id).reason):'행성 가까이에서 착륙');setText('refuel-button',game.solarCharge>0?'태양광 비상 충전 · '+Math.ceil(game.solarCharge)+'초':s.inventory.biomass>=3?'연료 합성 · 식물 3개':'비상 태양광 충전 · 6초');}
+      const d=s.salvage;
+      $('salvage-button').hidden=s.training||!!game.travel;
+      if(!s.training&&!game.travel)setText('salvage-button',salvageLabel(nearest));
+      setText('space-target-name',nearSite?nearSite.name:target?target.name+' 궤도':game.moveTarget?.planet?planetName(game.moveTarget.planet)+' 자동 접근 중':'3D 자유 비행');
+      const cooldown=d.hp===0?Math.max(0,Math.ceil(d.minedAt+ORE_RETURN-s.time)):0;
+      setText('space-target-help',nearSite===ORE?(!s.tools.includes('pickaxe')?'착륙 후 우주선에서 도구를 받으세요.':'E 또는 채굴 버튼 길게 누르기'):
+        target?environmentText(target)+' · 지표 환경':cooldown?'소행성 광맥 재생까지 '+cooldown+'초':nearSite?'승선해 기록을 확인하세요.':'드래그로 시점 회전 · 행성을 누르면 자동 접근');
+      $('land-button').hidden=!target&&!s.training;
+      $('land-button').disabled=!target||!!game.travel||(target&&!game.planetAccess(target.id).ok);
+      setText('land-button',target?(game.planetAccess(target.id).ok?target.name+'에 착륙':game.planetAccess(target.id).reason):'행성 가까이에서 착륙');
+      setText('refuel-button',game.solarCharge>0?'태양광 비상 충전 · '+Math.ceil(game.solarCharge)+'초':s.inventory.biomass>=3?'연료 합성 · 식물 3개':'비상 태양광 충전 +'+game.emergencyFuel()+' · 6초');
+    }
     let hint='자원 가까이에서 E를 누르세요',key='E';
     if(game.selectedBuild){hint='빈 땅 클릭 또는 E · 건설 배치';key='B';}
+    else if(nearSite===ORE)hint=!s.tools.includes('pickaxe')?'착륙 후 도구 받기':s.equippedTool==='pickaxe'?'길게 눌러 소행성 채굴':'곡괭이 장착';
+    else if(nearSite===WRECK)hint='새벽호 승선';
+    else if(space&&!s.training&&!nearest&&!game.travel)hint=game.moveTarget?.site?'자동 접근 취소':s.salvage.scanned?'신호에 자동 접근':'조난 신호 스캔';
     else if(space){hint=game.travel?'워프 항로를 따라 이동하고 있어요':nearest?nearest.entity.name+'에 착륙':'성계 지도 · 드래그로 시점 회전';key=nearest?'E':'M';}
     else if(nearest){if(nearest.kind==='node'){const id=RESOURCE_TOOLS[nearest.entity.type],tool=TOOLS[id];hint=RESOURCE_NAMES[nearest.entity.type]+' · '+(!s.tools.includes(id)?tool.name+' 필요 · 도구 받기':s.equippedTool!==id?tool.key+'번 '+tool.name+' 장착 필요':tool.name+'로 채굴 · E 길게 누르기');}else if(nearest.kind==='creature')hint=SPECIES[nearest.entity.species].name+'에게 인사하기';else if(nearest.kind==='ship')hint='우주선 탑승 · 이륙';else if(nearest.kind==='npc')hint='루미 · 대화하기';else if(nearest.kind==='probe')hint='루미의 탐사기 · 복구 임무';else if(nearest.kind==='relic')hint=nearest.entity.id===game.signalTarget()?.id?'별빛 신호 · 유적을 눌러 해독하기':nearest.entity.name+' · 별빛 기록 조사';else hint=BUILDINGS[nearest.entity.type].name+' · 사용하기';}
     $('interaction-hint').querySelector('kbd').textContent=key;$('interaction-hint').querySelector('span').textContent=hint;
     const gathering=nearest?.kind==='node'&&s.equippedTool===RESOURCE_TOOLS[nearest.entity.type];
-    setText('interact-label',gathering?RESOURCE_NAMES[nearest.entity.type]+' 채집':nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':space?'착륙':nearest?.kind==='probe'?'탐사기 확인':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':nearest?.kind==='relic'?(game.signalTarget()?.id===nearest.entity.id?'신호 해독':'조사하기'):nearest?.kind==='building'?'사용하기':'채굴 / 교류');
+    setText('interact-label',gathering?RESOURCE_NAMES[nearest.entity.type]+' 채집':nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':nearSite===ORE?(s.equippedTool==='pickaxe'?'채굴':'곡괭이'):nearSite===WRECK?'승선':space&&!s.training&&!nearest?'신호':space?'착륙':nearest?.kind==='probe'?'탐사기 확인':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':nearest?.kind==='relic'?(game.signalTarget()?.id===nearest.entity.id?'신호 해독':'조사하기'):nearest?.kind==='building'?'사용하기':'채굴 / 교류');
     setText('field-status',s.training?'TRAINING / 안전한 실습 공간':'유적 '+s.relics.length+' / 15'+(s.companion?' · 동행 중':'')+' · '+Math.round(1000/renderer.frameMs)+' FPS');const actor=space?s.ship:s.player;setText('coordinate-label','X '+String(Math.round(actor.x)).padStart(4,'0')+' / Y '+String(Math.round(actor.y)).padStart(4,'0'));setText('day-label','탐험 '+(Math.floor(s.time/600)+1)+'일째');
     const nearHome=!space&&(dist(s.player,{x:0,y:0})<180||game.world().buildings.some(b=>b.type==='habitat'&&dist(s.player,b)<150));
     setText('status-label',game.paused?'탐험 일시 정지':s.training?'훈련 기지 · 산소 안전 공급':nearHome?'안전 구역 · 산소 충전 중':s.oxygen<25?'산소 부족 · 집이나 우주선으로 돌아가세요':space?'항법 장치 정상':'2D 탐사 장비 정상');
@@ -5245,13 +5720,41 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       $('world-label').hidden=pt.x<40||pt.x>renderer.width-40||pt.y<100||pt.y>renderer.height-100;$('world-label').style.left=pt.x+'px';$('world-label').style.top=(pt.y-12)+'px';setText('world-label',nearest.kind==='node'?RESOURCE_NAMES[e.type]:nearest.kind==='creature'?SPECIES[e.species].name:(['relic','npc','probe'].includes(nearest.kind))?e.name:e.production?productionLabel(productionStatus(e,s.time)):BUILDINGS[e.type].name);
     }else $('world-label').hidden=true;
   }
-  function interact(){sound('click');const wasBuilding=!!game.selectedBuild;const result=game.interact();if(wasBuilding&&result.ok)toggleBuild(false);processEvents();}
+  function interact(){
+    if(game.state.mode==='space'&&!game.state.training&&!game.nearest())return useSalvage();
+    sound('click');const wasBuilding=!!game.selectedBuild;
+    const result=game.interact();
+    if(wasBuilding&&result.ok)toggleBuild(false);
+    processEvents();
+  }
   $('inventory-button').onclick=showInventory;$('upgrade-button').onclick=()=>showShipUpgrade();
   $('explore-tab').onclick=()=>{if(modal.open)closeModal();};$('map-tab').onclick=showMap;$('radar-button').onclick=showMap;$('journal-tab').onclick=showJournal;$('help-button').onclick=showHelp;$('motion-button').onclick=showMotionEditor;$('settings-button').onclick=showSettings;
   $('view-button').onclick=toggleCamera;$('immersion-button').onclick=showImmersion;
   $('fullscreen-button').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.querySelector('.app-shell').requestFullscreen)await document.querySelector('.app-shell').requestFullscreen();else toast('이 브라우저에서는 전체 화면 버튼을 사용할 수 없어요.');}catch(e){toast('전체 화면을 열지 못했어요. 브라우저 설정을 확인해주세요.');}};
   $('pause-button').onclick=()=>{showModal('잠시, 별을 바라보세요','EXPEDITION PAUSED','<div class="pause-content"><p>탐험을 잠시 멈췄어요.<br>준비가 되면 언제든 다시 떠나세요.</p><button id="resume-button" class="primary-button">이어서 탐험하기</button></div>');$('resume-button').onclick=closeModal;save();};
   $('sound-button').onclick=()=>{soundEnabled=!soundEnabled;try{localStorage.setItem(SOUND_KEY,soundEnabled?'on':'off');}catch(e){}updateSoundButton();sound('click');updateEngineAudio();};
+  // Holding the large ore button works like holding E. Consume the trailing click even
+  // if the last hit changes this button into the next destination under the finger.
+  const salvageButton=$('salvage-button');
+  let miningPointer=null;
+  salvageButton.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    miningPointer=null;
+    if(game.paused||game.state.training||game.state.equippedTool!=='pickaxe'||
+        game.nearest()?.entity!==ORE||game.moveTarget?.site)return;
+    e.preventDefault();miningPointer=e.pointerId;
+    salvageButton.setPointerCapture?.(e.pointerId);
+    keys.interact=true;interact();
+  });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])salvageButton.addEventListener(ev,e=>{
+    if(e.pointerId===miningPointer)keys.interact=false;
+  });
+  salvageButton.onclick=e=>{
+    if(miningPointer!==null&&e.detail!==0&&(e.pointerId===undefined||e.pointerId===miningPointer)){
+      miningPointer=null;return;
+    }
+    useSalvage();
+  };
   $('scan-button').onclick=()=>{game.scan();processEvents();};$('build-button').onclick=()=>toggleBuild();$('build-close').onclick=()=>toggleBuild(false);$('place-building').onclick=placeBuilding;
   document.querySelectorAll('[data-tool]').forEach(button=>button.onclick=()=>{game.equipTool(button.dataset.tool);processEvents();hud(true);$('world').focus({preventScroll:true});});
   $('starter-tools').onclick=()=>{game.collectStarterTools();processEvents();hud(true);};
@@ -5305,6 +5808,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   function clickWorld(event){
     if(game.paused||game.travel||game.flight||game.probeCinematic)return;const r=$('world').getBoundingClientRect(),p=renderer.unproject(event.clientX-r.left,event.clientY-r.top);$('world').focus({preventScroll:true});
     if(game.state.mode==='space'){
+      const site=renderer.siteAt(event.clientX-r.left,event.clientY-r.top);
+      if(site){useSalvage(site);return;}
       const target=renderer.planetAt(event.clientX-r.left,event.clientY-r.top);
       if(target){
         const result=game.flyToPlanet(target.id);
