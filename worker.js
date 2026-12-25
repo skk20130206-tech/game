@@ -5,7 +5,7 @@ import shareFeature from "./patch/share-feature.txt";
 import siteReady from "./patch/adsense-ready.txt";
 import {homePage,guidePage,resourcesPage,planetsPage,motionPage,savesPage,aboutPage,updatesPage,privacyPage,termsPage,contactPage,notFoundPage,robots,sitemap,CONTENT_PATHS,SITE_PATHS} from "./site.js";
 
-const BUILD="justgame-survey-20261226-v46";
+const BUILD="justgame-habitat-20261226-v47";
 const ADSENSE_CLIENT="ca-pub-6073295964667681";
 // Ownership verification does not require loading an advertising script.
 // Ad serving remains off until approval, placement and CMP configuration are reviewed.
@@ -78,7 +78,7 @@ export default {
       try{
         if(!gameHtmlPromise) gameHtmlPromise=loadGameHtml();
         const html=await gameHtmlPromise;
-        return new Response(JSON.stringify({ok:true,build:BUILD,rendering:"Canvas 2D",perspective:"top-down",spaceRendering:"3D perspective",flightAxes:3,orbitalSalvage:true,shieldRanks:2,mineralSurveys:true,surfaceMinerals:"3D perspective",webglRequired:false,immersive:true,mobileControls:true,signalMissions:4,habitatExhibits:5,starGarden:true,expeditionImport:true,tutorialSteps:7,motionEditor:true,creatureCare:true,companions:true,relics:15,htmlLength:html.length,creatures:16,rareSpecies:5,shipModules:4,mystic:true,startScreen:true,share:true,adsenseClient:ADSENSE_CLIENT,adsenseVerification:"meta-and-ads.txt",adsenseSnippetOnContentPages:false,adServingEnabled:false,gameRoute:"/play",contentPages:CONTENT_PATHS,playAds:false,preApprovalAdPlaceholders:false}),{headers:{"content-type":"application/json; charset=UTF-8","cache-control":"no-store","x-robots-tag":"noindex",...securityHeaders}});
+        return new Response(JSON.stringify({ok:true,build:BUILD,rendering:"Canvas 2D",perspective:"top-down",spaceRendering:"3D perspective",flightAxes:3,orbitalSalvage:true,shieldRanks:2,mineralSurveys:true,surfaceMinerals:"3D perspective",habitatRendering:"3D perspective",webglRequired:false,immersive:true,mobileControls:true,signalMissions:4,habitatExhibits:5,starGarden:true,expeditionImport:true,tutorialSteps:7,motionEditor:true,creatureCare:true,companions:true,relics:15,htmlLength:html.length,creatures:16,rareSpecies:5,shipModules:4,mystic:true,startScreen:true,share:true,adsenseClient:ADSENSE_CLIENT,adsenseVerification:"meta-and-ads.txt",adsenseSnippetOnContentPages:false,adServingEnabled:false,gameRoute:"/play",contentPages:CONTENT_PATHS,playAds:false,preApprovalAdPlaceholders:false}),{headers:{"content-type":"application/json; charset=UTF-8","cache-control":"no-store","x-robots-tag":"noindex",...securityHeaders}});
       }catch(error){
         gameHtmlPromise=undefined;
         return new Response(JSON.stringify({ok:false,build:BUILD,error:error instanceof Error?error.message:String(error)}),{status:500,headers:{"content-type":"application/json; charset=UTF-8","cache-control":"no-store",...securityHeaders}});

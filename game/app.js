@@ -1544,8 +1544,7 @@
     if(s.oxygen<25&&!lowOxygenWarned){toast('산소가 얼마 남지 않았어요. 집이나 우주선 근처에서 충전하세요.',true);lowOxygenWarned=true;}if(s.oxygen>50)lowOxygenWarned=false;
     updateProbeHud();
     if(nearest&&!space&&!game.selectedBuild&&!['ship','npc'].includes(nearest.kind)){
-      const e=nearest.entity,roof=window.Orbit2D.roofBounds(e);
-      const pt=renderer.project(e.x,roof?roof.top:e.y-65);
+      const e=nearest.entity,pt=renderer.labelPoint(e);
       $('world-label').hidden=pt.x<40||pt.x>renderer.width-40||pt.y<100||pt.y>renderer.height-100;$('world-label').style.left=pt.x+'px';$('world-label').style.top=(pt.y-12)+'px';setText('world-label',nearest.kind==='node'?RESOURCE_NAMES[e.type]:nearest.kind==='creature'?SPECIES[e.species].name:(['relic','npc','probe'].includes(nearest.kind))?e.name:e.production?productionLabel(productionStatus(e,s.time)):BUILDINGS[e.type].name);
     }else $('world-label').hidden=true;
   }
@@ -1650,11 +1649,7 @@
     if(game.selectedBuild){const result=game.build(game.selectedBuild,p.x,p.y);if(result.ok)toggleBuild(false);processEvents();return;}
     if(game.state.mode==='surface'){
       const candidates=[...game.world().nodes.filter(n=>n.hp>0),...game.world().creatures,...game.world().buildings,...game.world().relics,...(game.trainingNpc()?[game.trainingNpc()]:[]),...game.questEntities()];
-      const roof=game.world().buildings.find(b=>{
-        const bounds=window.Orbit2D.roofBounds(b);
-        return bounds&&p.x>=bounds.left&&p.x<=bounds.right&&p.y>=bounds.top&&p.y<=bounds.bottom;
-      });
-      const target=roof||renderer.mineralAt(event.clientX-r.left,event.clientY-r.top)||candidates.map(n=>({n,point:renderer.project(n.x,n.y-20)})).filter(v=>v.point.visible&&Math.hypot(v.point.x-(event.clientX-r.left),v.point.y-(event.clientY-r.top))<42).sort((a,b)=>Math.hypot(a.point.x-(event.clientX-r.left),a.point.y-(event.clientY-r.top))-Math.hypot(b.point.x-(event.clientX-r.left),b.point.y-(event.clientY-r.top)))[0]?.n;
+      const target=renderer.surfaceAt(event.clientX-r.left,event.clientY-r.top)||candidates.map(n=>({n,point:renderer.project(n.x,n.y-20)})).filter(v=>v.point.visible&&Math.hypot(v.point.x-(event.clientX-r.left),v.point.y-(event.clientY-r.top))<42).sort((a,b)=>Math.hypot(a.point.x-(event.clientX-r.left),a.point.y-(event.clientY-r.top))-Math.hypot(b.point.x-(event.clientX-r.left),b.point.y-(event.clientY-r.top)))[0]?.n;
       if(target&&dist(target,game.state.player)<145){game.pendingInteraction=null;game.moveTarget=null;game.interact(target.id);processEvents();return;}
       if(target){if(session.active){game.pendingInteraction=target.id;game.moveTarget={x:target.x,y:target.y};}else if(!game.approach(target.id))return;toast('대상에게 다가가 상호작용합니다.');return;}
     }

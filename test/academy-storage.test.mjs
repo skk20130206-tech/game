@@ -40,9 +40,13 @@ function academy({denied=false,main=null}={}){
   }
   for(const [id,el] of index(shell))elements.set(id,el);
   const ui=id=>controls.get(id)||get(id);
-  class Renderer{reset(){} stopHaptics(){} draw(){} effect(){} input(keys){return keys;} project(){return {x:0,y:0};}}
+  class Renderer{
+    reset(){} stopHaptics(){} draw(){} effect(){} input(keys){return keys;}
+    project(){return {x:0,y:0};}
+    labelPoint(){return this.project();}
+  }
   const win={OrbitCore,OrbitTutorial,OrbitMotion,OrbitRenderer:{Renderer},
-    OrbitMobile:{bindStick:()=>({reset:noop,read:keys=>keys})},Orbit2D:{roofBounds:()=>null},localStorage:storage,
+    OrbitMobile:{bindStick:()=>({reset:noop,read:keys=>keys})},Orbit2D:{},localStorage:storage,
     document:{...element(),getElementById:ui,createElement:element,body:element()},navigator:{},
     performance,Blob,URL:{createObjectURL:b=>{file=b;return 'blob:test';}},requestAnimationFrame:fn=>{frame=fn;},
     HTMLInputElement:class{},HTMLTextAreaElement:class{},
