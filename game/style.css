@@ -534,3 +534,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 @media(max-height:520px) and (min-width:510px){
   #wreck-deck{max-height:100px;object-fit:contain;background:#102136}
 }
+
+/* Dawn salvage, visible only after recovering the bridge circuit. */
+.shield-panel,.nebula-link{border:1px solid #87d6fb66;border-radius:15px;background:linear-gradient(112deg,#16394a,#212c48);color:#dcf8ff}
+.shield-panel{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:15px 17px;margin:0 0 16px}
+.shield-copy{border-left:3px solid #89f2ee;padding-left:12px;word-break:keep-all}
+.shield-copy h3{font-size:16px;margin:0}
+.shield-copy h3 span{color:#b6d0fc;font-size:13px;padding-left:5px}
+.shield-copy p{font-size:14px;margin:6px 0 2px}
+.shield-copy b{color:#83ffe4}
+.shield-copy small{display:block;color:#c4d9ee;font-size:12px;line-height:1.6}
+.shield-panel button,.nebula-link{min-height:44px;padding:10px 14px;font-size:13px;font-weight:700}
+.shield-panel button{flex-shrink:0;background:#98f3ea;color:#102933;border-radius:11px}
+.nebula-link{width:100%;margin-top:10px}
+@media(max-width:540px){.shield-panel{display:grid;grid-template-columns:1fr;padding:12px}.shield-copy small{font-size:12px}}

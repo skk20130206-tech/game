@@ -63,6 +63,31 @@
     }
     return faces;
   }
+  // The bow deflector banks and pitches with the same local axes as the wing tips.
+  const shieldBands=[.02,.46,.92,1.24,1.48].map(angle=>
+    Array.from({length:18},(_,i)=>{
+      const a=i*Math.PI/9,r=Math.sin(angle);
+      return [Math.cos(a)*r*73,Math.cos(angle)*83,Math.sin(a)*r*47];
+    }));
+  function deflector(c,point,rank,t,helpers){
+    const {path,line,glow}=helpers;
+    const bands=shieldBands.map(band=>band.map(point));
+    const color=rank===2?'#b5a1ff':'#67eaff';
+    c.save();c.lineJoin='round';c.lineWidth=.8;
+    for(let j=1;j<bands.length;j++){
+      const outer=bands[j],inner=bands[j-1];
+      for(let i=0;i<outer.length;i++){
+        const next=(i+1)%outer.length;
+        const a=outer[i],b=outer[next],d=inner[i],e=inner[next];
+        const pulse=Math.sin(i*Math.PI/3+t*3+j);
+        const rim=j===3||rank===2&&j===4;
+        path(c,[[a.x,a.y],[b.x,b.y],[e.x,e.y],[d.x,d.y]],color+(pulse>.55?'20':'0a'),color+'39');
+        if(rim&&i%3!==2)line(c,a.x,a.y,b.x,b.y,rank===2&&j===3?'#73faff':color,1.7);
+        if(j===3&&i%3===0)glow(c,a.x,a.y,8+2*pulse,color+'bb');
+      }
+    }
+    c.restore();
+  }
   function drawHull(c,view,cam,helpers){
     const {path,glow,oval}=helpers;
     const g=view.game,s=g.state,a=s.ship,v=g.velocity,parts=s.shipParts;
@@ -94,6 +119,7 @@
       visible.push({p:p.map(k=>[k.x,k.y]),depth,color});
     }
     const effects=view.immersive&&view.intensity>0,t=effects?view.time:0;
+    if(g.boosting&&!g.travel&&!s.training&&s.salvage.shield)deflector(c,point,s.salvage.shield,t,helpers);
     const power=g.travel?1:g.boosting?.85:g.moving?.55:.09;
     const length=power*(43+Math.sin(t*39)*3);
     // The plumes use the same transformed engine sockets as the mesh.

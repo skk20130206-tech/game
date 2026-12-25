@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const {rand,clamp,siteDistance,SITE_REACH,ORE,ORE_HP}=root.OrbitCore;
+  const {rand,clamp,siteDistance,SITE_REACH,ORE,ORE_HP,rareVein}=root.OrbitCore;
   const tau=Math.PI*2;
 
   // Fixed mineral seams on a rotating, irregular polyhedron. Each hit uncovers a brighter core.
@@ -28,7 +28,7 @@
     return faces;
   }
   const facets=asteroid();
-  function rock(c,point,hp,h){
+  function rock(c,point,hp,h,rare){
     const {path,line}=h,faces=[];
     for(const face of facets){
       const v=face.v.map(point),[a,b,d]=v;
@@ -43,10 +43,14 @@
       if(!seam)continue;
       const x=(a.x+b.x+d.x)/3,y=(a.y+b.y+d.y)/3;
       const inset=f=>v.map(p=>[x+(p.x-x)*f,y+(p.y-y)*f]);
-      path(c,inset(.77),'#352b32');
-      path(c,inset(.62),hp<=2?'#ffac54':'#d57942');
-      path(c,[[x,y],...inset(.55).slice(0,2)],'#fff2b5');
-      if(hp<ORE_HP)line(c,x,y,d.x,d.y,'#ffce66',1.5);
+      path(c,inset(.77),rare?'#312d65':'#352b32');
+      path(c,inset(.62),rare?(hp<=2?'#5bffe7':'#35acff'):(hp<=2?'#ffac54':'#d57942'));
+      path(c,[[x,y],...inset(.55).slice(0,2)],rare?'#caffff':'#fff2b5');
+      if(rare){
+        line(c,x,y,b.x,b.y,'#63fff688',1.2);
+        if(hp<=2)h.glow(c,x,y,7,'#61eaff93');
+      }
+      if(hp<ORE_HP)line(c,x,y,d.x,d.y,rare?'#baffff':'#ffce66',1.5);
     }
   }
 
@@ -110,16 +114,17 @@
     const a=site===ORE?t*.16:-.24,cs=Math.cos(a),sn=Math.sin(a);
     const point=([x,y,z])=>cam.project(site.x+x*cs-y*sn,site.y+x*sn+y*cs,site.z+z);
     c.save();
-    if(site===ORE)rock(c,point,s.salvage.hp,h);else wreck(c,point,s.salvage.rooms,h);
+    if(site===ORE)rock(c,point,s.salvage.hp,h,rareVein(s));else wreck(c,point,s.salvage.rooms,h);
     c.restore();
   }
   function marker(c,view,cam,q,h){
     const {box,line,oval,glow}=h,{site,x,y,radius:r}=q;
     const g=view.game,s=g.state,ore=site===ORE,near=siteDistance(s.ship,site)<=SITE_REACH;
-    const color=ore?'#ffca72':'#8bf6ee',dist=Math.round(siteDistance(s.ship,site));
+    const rare=ore&&rareVein(s);
+    const color=rare?'#88deff':ore?'#ffca72':'#8bf6ee',dist=Math.round(siteDistance(s.ship,site));
     if(!q.visible)return;
     const w=142,tx=clamp(x-w/2,5,Math.max(5,cam.width-w-5)),ty=clamp(y-r*(ore?1:.53)-41,8,cam.height-46);
-    const name=site.name+' · '+(near?(ore?'채굴':'탐사'):dist+' m');
+    const name=(rare?'성운석 광맥':site.name)+' · '+(near?(ore?'채굴':'탐사'):dist+' m');
     c.save();c.lineWidth=1.3;
     box(c,tx,ty,w,34,11,'#091b2df5',color);
     c.textAlign='center';c.fillStyle=color;c.font='bold 12px sans-serif';c.fillText(name,tx+w/2,ty+21);

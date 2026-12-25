@@ -52,6 +52,9 @@
   const ORE={id:'ore',name:'자철 소행성',x:-826,y:-241,z:-104};
   const WRECK={id:'wreck',name:'새벽호',x:-1160,y:-522,z:128};
   const SITE_REACH=200,ORE_RETURN=150,ORE_HP=RESOURCE_STATS.iron.hp,WRECK_ROOMS=['engine','radio','bridge'];
+  const SHIELD={iron:6,savings:[0,25,50]};
+  const maxShield=SHIELD.savings.length-1;
+  const rareVein=s=>!s.training&&s.salvage.rooms.includes('bridge')&&s.salvage.nebula+s.salvage.shield<maxShield;
   const siteDistance=(ship,site)=>Math.hypot(ship.x-site.x,ship.y-site.y,(ship.z||0)-site.z);
   function flightRoute(ship,approach){
     const dx=approach.x-ship.x,dy=approach.y-ship.y,dz=approach.z-ship.z;
@@ -68,7 +71,7 @@
     return approach;
   }
   function salvageState(saved,time){
-    const state={scanned:saved?.scanned===true,hp:ORE_HP,minedAt:null,rooms:[]};
+    const state={scanned:saved?.scanned===true,hp:ORE_HP,minedAt:null,rooms:[],nebula:0,shield:0};
     if(!state.scanned)return state;
     if(Number.isFinite(saved.minedAt)&&saved.minedAt>=0&&saved.minedAt<=time){
       state.minedAt=saved.minedAt;
@@ -77,7 +80,15 @@
         if(state.rooms.length===2&&saved.rooms.includes('bridge'))state.rooms.push('bridge');
       }
     }
-    if(state.minedAt!==null&&time-state.minedAt<ORE_RETURN)state.hp=0;
+    const recovered=state.rooms.includes('bridge');
+    if(recovered){
+      if(Number.isInteger(saved.shield)&&saved.shield>0&&saved.shield<=maxShield)state.shield=saved.shield;
+      if(Number.isInteger(saved.nebula)&&saved.nebula>0&&saved.nebula<=maxShield-state.shield)state.nebula=saved.nebula;
+    }
+    // The bridge exposes the first seam even on a v44 save during cooldown.
+    // Installing a shield transfers a stone into a rank, so the sum never decreases.
+    const firstSeam=recovered&&!state.nebula&&!state.shield;
+    if(!firstSeam&&state.minedAt!==null&&time-state.minedAt<ORE_RETURN)state.hp=0;
     else if(Number.isInteger(saved.hp)&&saved.hp>0&&saved.hp<=ORE_HP)state.hp=saved.hp;
     return state;
   }
@@ -325,6 +336,42 @@
     shipInfo(tier=this.state.progression.shipTier){
       if(this.state.training)tier=0;
       return {...SHIP_TIERS[tier],...shipStats(tier,this.state.training?emptyParts():this.state.shipParts,this.state.training?0:this.state.signals.length)};
+    }
+    shieldStatus(){
+      const s=this.state,{shield:rank,nebula}=s.salvage;
+      const status={ok:false,rank,nebula,saving:SHIELD.savings[rank],next:SHIELD.savings[rank+1]};
+      if(s.training||!s.salvage.rooms.includes('bridge'))return {...status,locked:true,reason:'새벽호 함교를 조사하세요.'};
+      if(rank===maxShield)return {...status,max:true,reason:'강화를 마쳤어요. 가속하면 보호막이 자동으로 켜져요.'};
+      if(!nebula)return {...status,reason:s.salvage.hp?'자철 소행성에서 푸른 광맥을 채굴하세요.':
+        '다음 성운석 광맥까지 '+Math.ceil(s.salvage.minedAt+ORE_RETURN-s.time)+'초 · 탐험 중에만 시간이 흘러요.'};
+      if(s.inventory.iron<SHIELD.iron)return {...status,reason:'철광석 '+(SHIELD.iron-s.inventory.iron)+'개가 더 필요해요.'};
+      if(this.flight||this.travel||this.probeCinematic||this.selectedBuild||this.beam)return {...status,reason:'다른 작업이 끝나면 장착할 수 있어요.'};
+      if(s.mode!=='surface')return {...status,reason:'행성에 착륙한 뒤 우주선 곁에서 장착하세요.'};
+      if(dist(s.player,{x:0,y:0})>190)return {...status,needsShip:true,reason:'우주선 곁에서 장착할 수 있어요.'};
+      return {...status,ok:true};
+    }
+    installShield(expectedRank){
+      if(this.paused)return {ok:false,reason:'탐험을 재개한 뒤 장착하세요.'};
+      const status=this.shieldStatus();
+      if(!status.ok)return status;
+      if(expectedRank!==status.rank)return {ok:false,reason:'현재 보호막 단계를 다시 확인하세요.'};
+      const s=this.state;
+      s.salvage.nebula--;
+      s.inventory.iron-=SHIELD.iron;
+      s.salvage.shield++;
+      this.emit('effect',{kind:'build',x:0,y:0,color:'#82eaff'});
+      this.emit('save');
+      return {ok:true,rank:s.salvage.shield,saving:status.next};
+    }
+    shieldDock(){
+      const s=this.state;
+      if(s.training||s.mode!=='space'||this.travel||!s.salvage.nebula||(s.salvage.hp&&rareVein(s)))return null;
+      let nearest=null,best=Infinity;
+      for(const p of PLANETS){
+        const distance=orbitDistance(s.ship,p);
+        if(distance<best&&this.planetAccess(p.id).ok){nearest=p;best=distance;}
+      }
+      return nearest;
     }
     partStatus(id){
       if(typeof id!=='string'||!Object.hasOwn(SHIP_PARTS,id))return{ok:false,reason:'알 수 없는 부품이에요.'};
@@ -644,10 +691,14 @@
       d.hp=Math.max(0,d.hp-TOOL_TIERS[s.toolTiers.pickaxe].power);
       if(!d.hp){
         const first=d.minedAt===null;
+        const rare=rareVein(s);
+        if(rare)d.nebula++;
         d.minedAt=s.time;this.waitForRelease=true;
         this.addResource('iron',amount);s.stats.mined++;
         this.awardXp(XP_REWARDS.mine,'소행성 채굴');
-        this.emit('message',{text:'철광석 +'+amount+(first?' · 광석 속 발신기에서 새벽호 좌표를 찾았어요!':' · '+ORE_RETURN+'초 뒤 새 광맥이 드러나요.')});
+        const hint=rare?'성운석 +1 · 착륙 후 우주선 강화에서 보호막을 장착하세요.':
+          first?'광석 속 발신기에서 새벽호 좌표를 찾았어요!':ORE_RETURN+'초 뒤 새 광맥이 드러나요.';
+        this.emit('message',{text:'철광석 +'+amount+' · '+hint});
       }
       this.emit('save');
     }
@@ -659,7 +710,11 @@
       if(rooms.includes(room))return {ok:true,revisit:true};
       if(room==='bridge'&&rooms.length<2)return {ok:false,reason:'기관실의 전원과 통신실의 인증 신호가 필요해요.'};
       rooms.push(room);
-      if(room==='bridge')this.awardXp(XP_REWARDS.relic,'새벽호 탐사 완료');
+      if(room==='bridge'){
+        // Preserve any partial progress if the original vein was already back.
+        if(!s.salvage.hp)s.salvage.hp=ORE_HP;
+        this.awardXp(XP_REWARDS.relic,'새벽호 탐사 완료');
+      }
       this.emit('save');return {ok:true,revisit:false};
     }
     emergencyFuel(){return !this.state.training&&this.state.salvage.rooms.includes('bridge')?30:22;}
@@ -785,9 +840,11 @@
           if(this.moveTarget){this.moveTarget=null;this.emit('message',{text:p.name+' 궤도예요. 상승하거나 방향을 바꾸세요.'});}
         }
       }
-      this.moving=Math.hypot(this.velocity.x,this.velocity.y,this.velocity.z)>2;this.boosting=this.moving&&!!input.run;
+      this.moving=Math.hypot(this.velocity.x,this.velocity.y,this.velocity.z)>2;this.boosting=this.moving&&!!input.run&&(!space||s.fuel>0);
       if(space){
-        if(this.moving)s.fuel=clamp(s.fuel-dt*(input.run?.8:.28)*(warpFor(tier,s.training?0:s.shipParts.recycler)/18),0,100);
+        const saving=this.boosting&&!s.training?SHIELD.savings[s.salvage.shield]:0;
+        const burn=this.boosting?.8*(1-saving/100):.28;
+        if(this.moving)s.fuel=clamp(s.fuel-dt*burn*(warpFor(tier,s.training?0:s.shipParts.recycler)/18),0,100);
       }
       if(s.mode==='surface'){
         const w=this.world(),p=s.player;
@@ -1068,8 +1125,14 @@
         }
         const d=this.state.salvage;
         if(!d.scanned){d.scanned=true;this.emit('save');}
+        const dock=this.shieldDock();
+        if(dock){
+          this.emit('message',{text:'성운석 보유 · '+dock.name+'에 착륙한 뒤 U로 보호막을 장착하세요.'});
+          return {ok:true,planets:PLANETS.length,planet:dock.id};
+        }
         const site=this.orbitObjective();
-        this.emit('message',{text:(d.minedAt===null?'조난 신호 포착! ':'')+site.name+' · '+Math.round(siteDistance(pos,site))+' m · 표지를 누르면 접근해요.'});
+        const prefix=d.minedAt===null?'조난 신호 포착! ':site===ORE&&rareVein(this.state)?'성운석 발견 · ':'';
+        this.emit('message',{text:prefix+site.name+' · '+Math.round(siteDistance(pos,site))+' m · 표지를 누르면 접근해요.'});
         return {ok:true,planets:PLANETS.length,site:site.id};
       }
       const nearby=this.world().creatures.filter(c=>dist(c,pos)<radius);let found=0;for(const c of nearby)if(this.discover(c.species))found++;
@@ -1128,7 +1191,10 @@
       if(kind==='launch'){this.state.mode='space';this.state.ship={x:p.x,y:p.y+p.r+155,angle:-Math.PI/2,z:0,altitude:0};this.emit('message',{text:'이륙 완료! 드래그로 둘러보고 행성을 눌러 접근하세요. 지도에서 워프할 수도 있어요.'});}
       else{if(!this.state.visited.includes(p.id)){this.state.visited.push(p.id);this.awardXp(XP_REWARDS.planet,'새 행성 착륙');this.emit('planet-discovery',{planet:p.id});}this.emit('message',{text:p.name+'에 착륙했어요. 새로운 탐험을 시작하세요!'});}
       this.motionMode=this.state.mode;
-      if(kind==='land')this.markSignal();
+      if(kind==='land'){
+        this.markSignal();
+        if(!this.state.training&&this.state.salvage.nebula)this.emit('message',{text:'우주선 강화(U)에서 성운석으로 보호막을 장착할 수 있어요.'});
+      }
       this.emit(kind);this.emit('save');
     }
     warp(id){
@@ -1151,7 +1217,7 @@
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
     nearbyState(){return{shipParts:{...this.state.shipParts},shipStats:this.shipInfo(),signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,ORE,WRECK,SITE_REACH,ORE_RETURN,ORE_HP,siteDistance,SPACE_CEILING,orbitDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,SHIELD,rareVein,ORE,WRECK,SITE_REACH,ORE_RETURN,ORE_HP,siteDistance,SPACE_CEILING,orbitDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);

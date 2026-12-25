@@ -106,7 +106,7 @@ test('v43 saves gain a fresh signal, swings persist at impact, and only the fini
   delete old.salvage;old.inventory.crystal=42;
   let g=new Game(parseMain(JSON.stringify(old)));
   assert.equal(g.state.inventory.crystal,42);
-  assert.deepEqual(g.state.salvage,{scanned:false,hp:4,minedAt:null,rooms:[]});
+  assert.deepEqual(g.state.salvage,{scanned:false,hp:4,minedAt:null,rooms:[],nebula:0,shield:0});
   g.scan();g=reload(g);fly(g,ORE);
   for(let i=1;i<=4;i++){
     g.events=[];
@@ -183,7 +183,7 @@ test('invalid salvage data cannot bypass the distress call or training boundarie
   assert.deepEqual(new Game(data).state.salvage.rooms,['engine']);
   assert.equal(new Game(data).state.salvage.hp,0);
   d.rooms=['radio','engine','bridge'];d.minedAt=data.time+10;d.hp=-1;
-  assert.deepEqual(new Game(data).state.salvage,{scanned:true,hp:4,minedAt:null,rooms:[]});
+  assert.deepEqual(new Game(data).state.salvage,{scanned:true,hp:4,minedAt:null,rooms:[],nebula:0,shield:0});
   d.minedAt=data.time;d.scanned='yes';
   assert.equal(new Game(data).emergencyFuel(),22);
   d.scanned=true;data.training=true;
@@ -206,4 +206,126 @@ test('return flight from the asteroid can bypass Verdant en route to unlocked Ni
   assert.equal(g.state.stats.travel,0);
   assert.equal(g.nearest()?.entity.id,'nix');
   assert.equal(g.land().planet,'nix');
+});
+
+function recovered(){
+  const g=atWreck();
+  for(const room of ['radio','engine','bridge'])assert.ok(g.exploreWreck(room).ok);
+  return g;
+}
+function harvestAndLand(g){
+  fly(g,ORE);step(g,240,{interact:true});
+  const dock=g.shieldDock();
+  assert.equal(dock.id,'verdant');
+  assert.equal(g.scan().planet,dock.id);
+  assert.equal(g.installShield(g.state.salvage.shield).ok,false);
+  assert.ok(g.flyToPlanet(dock.id).ok);
+  for(let i=0;i<1200&&g.moveTarget;i++)g.tick(1/60);
+  assert.equal(g.land().planet,dock.id);
+  assert.equal(g.installShield(g.state.salvage.shield).ok,false);
+  step(g,210);
+}
+
+test('the bridge exposes a rare seam immediately, including old saves and mid-vein reloads',()=>{
+  const g=recovered();
+  assert.ok(g.state.time-g.state.salvage.minedAt<ORE_RETURN);
+  assert.equal(g.orbitObjective(),ORE);
+  assert.equal(g.state.salvage.nebula,0);
+  const old=g.snapshot();
+  delete old.salvage.nebula;delete old.salvage.shield;old.salvage.hp=0;
+  const migrated=new Game(parseMain(JSON.stringify(old)));
+  assert.equal(migrated.state.salvage.hp,ORE_HP);
+  assert.equal(migrated.state.salvage.shield,0);
+  assert.equal(migrated.state.salvage.nebula,0);
+  assert.equal(migrated.state.progression.xp,old.progression.xp);
+  fly(migrated,ORE);
+  migrated.interact();step(migrated,60);
+  const partial=reload(migrated);
+  assert.equal(partial.state.salvage.hp,ORE_HP-1);
+  assert.equal(partial.state.salvage.nebula,0);
+  step(partial,240,{interact:true});
+  assert.equal(partial.state.inventory.iron,12);
+  const after=reload(partial);
+  assert.equal(after.state.salvage.nebula,1);
+  assert.equal(after.state.salvage.hp,0);
+  fly(after,WRECK);
+  assert.ok(after.exploreWreck('bridge').revisit);
+  assert.equal(after.flyToSite(ORE.id).ok,false);
+  assert.equal(after.state.salvage.nebula,1);
+});
+
+test('two permanent fittings use the two space minerals exactly once and leave ordinary ore intact',()=>{
+  let g=recovered();
+  for(const rank of [0,1]){
+    harvestAndLand(g);
+    const s=g.state,before=s.inventory.iron;
+    assert.equal(s.salvage.nebula,1);
+    assert.ok(g.shieldStatus().ok);
+    const xp=s.progression.xp;
+    s.player.x=410;assert.ok(g.shieldStatus().needsShip);
+    assert.equal(g.installShield(rank).ok,false);
+    s.player.x=90;s.inventory.iron=5;
+    assert.equal(g.installShield(rank).ok,false);
+    s.inventory.iron=before;g.paused=true;
+    assert.equal(g.installShield(rank).ok,false);
+    g.paused=false;
+    assert.equal(g.installShield(rank+1).ok,false);
+    assert.equal(s.inventory.iron,before);assert.equal(s.salvage.nebula,1);
+    g.events=[];
+    assert.equal(g.installShield(rank).saving,(rank+1)*25);
+    assert.equal(g.installShield(rank).ok,false);
+    assert.equal(g.events.filter(e=>e.type==='save').length,1);
+    g=reload(g);
+    assert.equal(g.state.salvage.nebula,0);assert.equal(g.state.salvage.shield,rank+1);
+    assert.equal(g.state.inventory.iron,before-6);assert.equal(g.state.progression.xp,xp);
+    assert.equal(g.state.salvage.hp,0);
+    g.launch();step(g,210);assert.equal(g.flyToSite('ore').ok,false);
+    g.frameTime(ORE_RETURN);step(g,6);
+  }
+  assert.ok(g.shieldStatus().max);
+  const previous=g.state.inventory.iron;
+  fly(g,ORE);step(g,240,{interact:true});
+  assert.equal(g.state.inventory.iron,previous+6);
+  assert.equal(g.state.salvage.nebula,0);
+  assert.equal(g.shieldDock(),null);
+});
+
+test('boost shielding stacks with the recycler and never discounts cruising or a warp',()=>{
+  const base=recovered().snapshot();
+  function drain(rank,boost,recycler){
+    const g=new Game({...base,salvage:{...base.salvage,shield:rank},shipParts:{...base.shipParts,recycler}});
+    const initial=g.state.fuel;
+    step(g,120,{left:true,run:boost});
+    const fuel=g.state.fuel;
+    assert.equal(g.boosting,boost);
+    assert.ok(g.warp('verdant').ok);assert.ok(Math.abs(fuel-g.state.fuel-(18-recycler))<1e-8);
+    return initial-fuel;
+  }
+  for(const recycler of [0,1]){
+    const factor=(18-recycler)/18;
+    for(const rank of [0,1,2]){
+      assert.ok(Math.abs(drain(rank,true,recycler)-[1.6,1.2,.8][rank]*factor)<1e-8);
+      assert.ok(Math.abs(drain(rank,false,recycler)-.56*factor)<1e-8);
+    }
+  }
+});
+
+test('shield data is bounded, requires a recovered bridge and never enters the academy',()=>{
+  const old=recovered().snapshot();
+  for(const [shield,nebula] of [[3,8],[-1,Infinity],['1',1.1],[1.5,-1]]){
+    const g=new Game({...old,salvage:{...old.salvage,shield,nebula}});
+    assert.equal(g.state.salvage.shield,0);
+    assert.equal(g.state.salvage.nebula,0);
+  }
+  old.salvage.shield=1;old.salvage.nebula=2;
+  assert.equal(new Game(old).state.salvage.nebula,0);
+  old.salvage.nebula=1;
+  for(const data of [{...old,training:true},{...old,salvage:{...old.salvage,rooms:['engine','bridge']}}]){
+    const g=new Game(data);
+    assert.ok(g.shieldStatus().locked);
+    assert.equal(g.state.salvage.nebula,0);
+    assert.equal(g.state.salvage.shield,0);
+    assert.equal(g.installShield(0).ok,false);
+    assert.equal(g.shieldDock(),null);
+  }
 });

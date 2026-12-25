@@ -116,3 +116,26 @@ test('orbital contacts, ore impacts and cabin lights render with selectable mark
     assert.deepEqual(r.siteTags,[]);
   }
 });
+
+test('both deflectors follow boost in a phone viewport with motion effects disabled',()=>{
+  const g=new Game();
+  g.launch();g.finishFlight();
+  g.state.salvage={scanned:true,hp:0,minedAt:0,rooms:['engine','radio','bridge'],nebula:0,shield:1};
+  const c=canvas(384,824),view=new Renderer(c,null,g);
+  view.immersive=false;
+  function strokes(){
+    c.ops.length=0;view.draw(0);
+    assert.equal(c.ops.filter(op=>op==='save').length,c.ops.filter(op=>op==='restore').length);
+    return c.ops.filter(op=>op==='stroke').length;
+  }
+  g.tick(1/60,{right:true,ascend:true,run:true});
+  assert.equal(g.boosting,true);
+  const first=strokes();
+  g.state.salvage.shield=2;const second=strokes();
+  g.tick(1/60,{right:true,ascend:true});
+  assert.equal(g.boosting,false);
+  assert.ok(second>first&&first>strokes());
+  g.state.fuel=0;
+  g.tick(1/60,{right:true,run:true});
+  assert.equal(g.boosting,false);
+});
