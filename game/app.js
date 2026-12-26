@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const {Game,SHIELD,rareVein,ORE,WRECK,ORE_RETURN,ORE_HP,siteDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,SIGNALS,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
+  const {Game,solarRate,SHIELD,rareVein,ORE,WRECK,ORE_RETURN,ORE_HP,siteDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,SIGNALS,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
   const {Renderer,drawPlanet}=window.OrbitRenderer;
   const Motion=window.OrbitMotion;
   let motionSettings=Motion.normalize();try{motionSettings=Motion.normalize(JSON.parse(localStorage.getItem(Motion.STORAGE_KEY)||'null'));}catch(e){}
@@ -1337,8 +1337,11 @@
     const b=game.world().buildings.find(v=>v.id===id);if(!b)return;
     const definition=BUILDINGS[b.type],level=b.level===2?2:1;
     if(b.type==='workbench'){showWorkbench(id,recipe);return;}
-    const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:b.type==='solar'?['charge','충전 상태 확인','주변에서 초당 '+(level===2?7:3)+'% 충전']:['scan','주변 탐색','미탐사 유적의 방향을 표시해요'];
-    showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+definition.description+'</p>'+(b.type==='habitat'?surveyLink('house-survey'):'')+productionPanel(b)+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
+    const description=b.type==='solar'
+      ? '이 충전기는 초당 '+solarRate(b)+'%를 채워요. 범위가 겹치면 가장 빠른 한 대만 작동해요. 메뉴를 닫으면 자동으로 충전돼요.'
+      : definition.description;
+    const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:b.type==='solar'?['charge','충전 상태 확인',game.solarReadout()]:['scan','주변 탐색','미탐사 유적의 방향을 표시해요'];
+    showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+description+'</p>'+(b.type==='habitat'?surveyLink('house-survey'):'')+productionPanel(b)+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
     if(!session.active&&b.type==='habitat'){
       bindProduction(b);
       if($('house-survey'))$('house-survey').onclick=showSurvey;
@@ -1501,6 +1504,10 @@
     for(const id of ['interact-button','scan-button','build-button','ship-button','map-tab','radar-button'])$(id).disabled=!!flight||game.probeCinematic;
     if(flight){const t=flight.age/flight.duration,launch=flight.kind==='launch';setText('flight-phase',launch?'TAKEOFF / 이륙 중':'LANDING / 착륙 중');setText('flight-title',Motion.flightPose(flight.kind,flight.motion||Motion.DEFAULTS[flight.kind],t).phase);$('flight-progress').style.width=Math.min(100,t*100)+'%';}
     for(const r of ['iron','crystal','biomass'])setText(r+'-count',s.inventory[r]);
+    const solar=game.solarSource(),rate=!game.paused&&s.fuel<100?solarRate(solar):0;
+    setText('fuel-name',rate?'충전 +'+rate+'%/초':'우주선 연료');
+    const indicator=$('fuel-indicator'),short=rate?'+'+rate+'/초':'연료';
+    if(indicator.dataset.label!==short)indicator.dataset.label=short;
     setText('oxygen-text',Math.ceil(s.oxygen)+'%');$('oxygen-bar').style.width=s.oxygen+'%';$('oxygen-bar').style.background=s.oxygen<25?'#ffb196':'';setText('fuel-text',Math.floor(s.fuel)+'%');$('fuel-bar').style.width=s.fuel+'%';setText('journal-count',s.discovered.length);
     const loc=space?'space':p.id;if(locationSignature!==loc||force){locationSignature=loc;setText('location-code',space?'SIGMA SYSTEM / 3D FLIGHT':'시그마 성계 / '+String(PLANETS.indexOf(p)+1).padStart(2,'0'));$('location-name').innerHTML=(space?'시그마 성계':p.name)+'<span class="planet-tag">'+(space?'비행 중':'탐험 중')+'</span>';$('location-description').textContent=space?'새로운 행성으로 향하는 중':environmentText(p);$('location-description').title=space?'':p.kind+' · 탐험 지역 기온 / 표면 중력 (1 g = 지구 중력)';setText('ship-label',space?'착륙':'우주선');$('scan-button').title=space&&!s.training?'행성과 조난 신호 스캔':space?'주변 행성 스캔':'주변 자원과 생명체 스캔';}
     if(s.training){setText('location-code','TRAINING SIMULATION / 전용 공간');$('location-name').innerHTML=(space?'비행 시뮬레이터':s.planet==='verdant'?'시그마 훈련 기지':'모의 착륙 구역')+'<span class="planet-tag">훈련 중</span>';$('location-description').textContent=space?'모의 항로 · 다른 행성에 착륙해 보세요':s.planet==='verdant'?'실내 22°C · 인공 중력 1.00 g · 이동 1.00배':environmentText(p);$('location-description').title=space?'비행 시뮬레이터':s.planet==='verdant'?'시그마 훈련 기지의 실내 환경 · 1 g = 지구 중력':'모의 착륙 구역 · '+p.kind+' · 1 g = 지구 중력';}

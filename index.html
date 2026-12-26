@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .top-hud .resource strong{font-size:12px;letter-spacing:0}
   .top-hud .vitals{flex:0 0 83px;flex-direction:column;gap:0;justify-content:center}
   .top-hud .vitals>div:not(.meter){line-height:16px;margin:0;width:100%;font-size:10px;gap:3px;white-space:nowrap}
-  .top-hud .vitals small{display:none}.top-hud .vitals .fuel-line span:after{content:' 연료'}
+  .top-hud .vitals small{display:none}.top-hud .vitals .fuel-line span:after{content:' ' attr(data-label)}
   .top-hud .vitals strong{font-size:11px;font-variant-numeric:tabular-nums;color:#cefbf1}
   .game-area .mission-card{top:58px;left:var(--edge);padding:0;width:min(210px,60vw);border:0;background:none;box-shadow:none;backdrop-filter:none}
   .game-area .mission-heading,.game-area #mission-title,.game-area #mission-description,.game-area #mission-list,.game-area #mission-note,.game-area .mission-progress{display:none}
@@ -625,7 +625,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         </section>
         <section class="vitals glass" aria-label="탐험가 상태">
           <div><span>O₂ <small>산소</small></span><strong id="oxygen-text">100%</strong></div><div class="meter"><i id="oxygen-bar"></i></div>
-          <div class="fuel-line"><span>▰ <small>우주선 연료</small></span><strong id="fuel-text">100%</strong></div><div class="meter fuel"><i id="fuel-bar"></i></div>
+          <div class="fuel-line"><span id="fuel-indicator" data-label="연료">▰ <small id="fuel-name">우주선 연료</small></span><strong id="fuel-text">100%</strong></div><div class="meter fuel"><i id="fuel-bar"></i></div>
         </section>
       </div>
       <section id="probe-scene" class="probe-scene" aria-label="탐사기 이야기 장면" hidden><div class="probe-scene-kicker">LUMI / SIGNAL LOST</div><h2 id="probe-scene-title">탐사기 가동</h2><p id="probe-scene-line" role="status"></p><div class="probe-scene-meter"><i id="probe-scene-progress"></i></div><div class="probe-scene-buttons"><button id="probe-scene-pause">장면 일시 정지</button><button id="probe-scene-skip">장면 건너뛰기 →</button></div></section>
@@ -776,6 +776,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     workbench:{name:'제작대',icon:'⚒',cost:{iron:16,crystal:4,biomass:8},description:'Lv.2 합금 도구와 Lv.5 공명 도구를 만들어요.',radius:56}
   };
   const RESOURCE_NAMES={iron:'철광석',crystal:'수정',biomass:'식물'};
+  const solarRate=b=>b?.type==='solar'?(b.level===2?7:3):0;
   const TOOLS={pickaxe:{name:'곡괭이',resource:'iron',key:'1'},axe:{name:'도끼',resource:'biomass',key:'2'},sword:{name:'칼',resource:'crystal',key:'3'}};
   const RESOURCE_TOOLS={iron:'pickaxe',biomass:'axe',crystal:'sword'},FLIGHT_DURATION=2.8;
   const RESOURCE_STATS={iron:{hp:4,yield:6},biomass:{hp:2,yield:5},crystal:{hp:3,yield:4}};
@@ -1516,6 +1517,37 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       this.emit('save');return {ok:true,revisit:false};
     }
     emergencyFuel(){return !this.state.training&&this.state.salvage.rooms.includes('bridge')?30:22;}
+    // Keep the source available while the building menu pauses the simulation.
+    // One charger supplies the ship. Equal outputs use the closest panel.
+    solarSource(){
+      const s=this.state;
+      if(s.mode!=='surface'||s.training||this.flight||this.travel||this.probeCinematic)return null;
+      let best=null,nearest=Infinity;
+      for(const b of this.world().buildings){
+        if(b.type!=='solar')continue;
+        const d2=(s.player.x-b.x)**2+(s.player.y-b.y)**2;
+        if(d2>=200*200)continue;
+        if(!best||solarRate(b)>solarRate(best)||(solarRate(b)===solarRate(best)&&d2<nearest)){
+          best=b;nearest=d2;
+        }
+      }
+      return best;
+    }
+    chargeFromSolar(seconds){
+      const s=this.state;
+      if(this.paused||s.fuel>=100||seconds<=0)return;
+      const source=this.solarSource();
+      if(!source)return;
+      const next=s.fuel+seconds*solarRate(source);
+      s.fuel=next>=100-1e-9?100:next;
+    }
+    solarReadout(){
+      const source=this.solarSource();
+      if(!source)return '충전 범위 밖';
+      if(this.state.fuel>=100)return '연료 충전 완료 · 100%';
+      const rate=solarRate(source),seconds=Math.max(1,Math.ceil((100-this.state.fuel)/rate-1e-9));
+      return '초당 '+rate+'% · 완충까지 약 '+seconds+'초';
+    }
     nearest(range){
       if(this.flight||this.probeCinematic)return null;
       if(this.state.mode==='space'){
@@ -1546,7 +1578,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     frameTime(seconds){
       if(this.paused||!Number.isFinite(seconds)||seconds<=0)return 0;
       const physics=Math.min(.1,seconds);
-      if(!this.state.training)this.state.time+=seconds-physics;
+      if(!this.state.training&&seconds>physics){
+        // Only the excess is skipped by tick(). Charging uses expedition time.
+        this.state.time+=seconds-physics;
+        this.chargeFromSolar(seconds-physics);
+      }
       return physics;
     }
     flyToPlanet(id){
@@ -1670,7 +1706,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         for(const n of w.nodes)if(n.hp<=0&&s.time>=n.respawnAt)n.hp=n.maxHp;
         const safe=dist(p,{x:0,y:0})<180||w.buildings.some(b=>b.type==='habitat'&&dist(p,b)<150);
         s.oxygen=s.training?100:clamp(s.oxygen+dt*(safe?15:-this.planet().oxygen*(1-this.oxygenSaving()/100)*(input.run?1.6:1)),0,100);
-        const solar=w.buildings.find(b=>b.type==='solar'&&dist(p,b)<200);if(solar)s.fuel=clamp(s.fuel+dt*(solar.level===2?7:3),0,100);
+        this.chargeFromSolar(dt);
         if(s.oxygen<=0){s.player.x=90;s.player.y=90;s.oxygen=100;this.moveTarget=null;this.pendingInteraction=null;this.miningTarget=null;this.beam=null;this.emit('message',{text:'산소가 부족해 우주선으로 긴급 귀환했어요. 자원은 안전합니다.',error:true});this.emit('save');}
       }else{s.oxygen=100;}
       if(!input.interact)this.waitForRelease=false;
@@ -1867,7 +1903,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         this.emit('effect',{kind:'rest',x:b.x,y:b.y,color:'#b2f6da'});
         this.emit('message',{text:'집에서 숨을 골랐어요. 산소 100%'+(b.level===2?' · 연료 +10':'')});
       }else if(action==='charge'&&b.type==='solar'){
-        this.waypoint={x:b.x,y:b.y,label:'태양광 충전 중'};this.emit('message',{text:'이곳에 머무르면 연료가 초당 '+(b.level===2?7:3)+'% 충전됩니다.'});
+        this.emit('message',{text:'태양광 · '+this.solarReadout()});
       }else if(action==='scan'&&b.type==='beacon'){
         this.scanCooldown=0;const result=this.scan();
         const target=this.world().relics.filter(r=>!s.relics.includes(r.id)).sort((a,c)=>dist(a,b)-dist(c,b))[0];
@@ -2043,7 +2079,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
     nearbyState(){return{shipParts:{...this.state.shipParts},shipStats:this.shipInfo(),signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,SHIELD,rareVein,ORE,WRECK,SITE_REACH,ORE_RETURN,ORE_HP,siteDistance,SPACE_CEILING,orbitDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,solarRate,SHIELD,rareVein,ORE,WRECK,SITE_REACH,ORE_RETURN,ORE_HP,siteDistance,SPACE_CEILING,orbitDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);
@@ -3629,7 +3665,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const cache=new WeakMap();
   const crate={x:-47,y:14,halfWidth:19,halfHeight:17};
-  // Shared by the house and workbench. The floor stays fixed at z=0.
+  // Shared by the buildings. The floor stays fixed at z=0.
   function mesh(dx,dy){
     const point=(x,y,z)=>{
       const k=1/(1-z/820);
@@ -3641,7 +3677,19 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if((b[0]-a[0])*(c[1]-a[1])<=(c[0]-a[0])*(b[1]-a[1]))return;
       faces.push({points,color,edge,recipe});
     }
-    return {point,faces,face};
+    // The camera always looks from above and south. The visible end
+    // of each solid switches sides as the camera moves.
+    const seam='#193849';
+    function block(x,y,z,w,d,h,front,top,side){
+      const ring=height=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([u,v])=>point(u,v,height));
+      const low=ring(z),high=ring(z+h);
+      for(let i=1;i<4;i++){
+        const j=(i+1)%4;
+        face([low[i],low[j],high[j],high[i]],i===2?front:side,seam);
+      }
+      face(high,top,seam);
+    }
+    return {point,faces,face,block};
   }
   function contains(points,x,y){
     return points.every(([u,v],i)=>{
@@ -3732,18 +3780,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   function project(b,camera=b){
     const {dx,dy}=camera===b?{dx:0,dy:0}:view(b,camera),last=cache.get(b);
     if(last&&last.dx===dx&&last.dy===dy)return last;
-    const {point,faces,face}=mesh(dx,dy),seam='#193849';
-    // The camera always looks from above and south. The visible end
-    // of each solid switches sides as the camera passes the bench.
-    function block(x,y,z,w,d,h,front,top,side){
-      const ring=height=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([u,v])=>point(u,v,height));
-      const low=ring(z),high=ring(z+h);
-      for(let i=1;i<4;i++){
-        const j=(i+1)%4;
-        face([low[i],low[j],high[j],high[i]],i===2?front:side,seam);
-      }
-      face(high,top,seam);
-    }
+    const {point,faces,face,block}=mesh(dx,dy),seam='#193849';
     const strip=(x,y,z,w,d,fill)=>face([point(x,y,z),point(x+w,y,z),point(x+w,y+d,z),point(x,y+d,z)],fill);
     const steel=['#709895','#c7ddd0','#375863'];
     block(-43,7,5,86,5,5,...steel);
@@ -3816,11 +3853,75 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 <script>
 (function(root){
   'use strict';
+  const {mesh,contains}=root.OrbitHabitat||require('./habitat.js');
+  const {view}=root.OrbitMinerals||require('./minerals.js');
+  const cache=new WeakMap();
+
+  function project(b,camera=b){
+    const {dx,dy}=camera===b?{dx:0,dy:0}:view(b,camera),upgraded=b.level===2;
+    const last=cache.get(b);
+    if(last&&last.dx===dx&&last.dy===dy&&last.upgraded===upgraded)return last;
+    const {point,faces,face,block}=mesh(dx,dy);
+    const frame=upgraded?'#ffce75':'#c3ded0',edge='#16374b';
+    block(-31,9,5,62,6,5,'#4c7477','#80a39c','#345365');
+    for(const x of [-29,20]){
+      block(x-4,0,0,17,27,5,'#385365','#81a39b','#1c3949');
+      block(x,4,5,9,11,24,'#799696',frame,'#365267');
+    }
+    // The indicator stays fixed on the front of the ground unit.
+    block(-17,16,0,34,17,13,'#315767',frame,'#254559');
+    const mark=(x,y)=>point(x,y,13);
+    face([mark(0,19),mark(6,19),mark(1,26),mark(-6,26)],edge);
+    face([mark(-1,24),mark(6,24),mark(-5,32)],edge);
+    const bars=[];
+    for(let x=-14;x<14;x+=6){
+      bars.push([point(x,33,10),point(x+4,33,10),point(x+4,33,3),point(x,33,3)]);
+    }
+    // All cells and trim share a sloped plane. The lower rim is four
+    // units beneath it, so the panel shows a different end as we pass.
+    const glass=(u,v,dz=0)=>point(u,v,33-.65*v+dz);
+    const pane=(x,y,w,d,dz=0)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]]
+      .map(([u,v])=>glass(u,v,dz));
+    const panelStart=faces.length,rim=pane(-54,-18,108,38),lower=pane(-54,-18,108,38,-4);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      face([lower[i],lower[j],rim[j],rim[i]],i===2?'#4b7882':'#33566a',edge);
+    }
+    face(rim,frame,edge);
+    face(pane(-51,-16,102,34),'#142e4f');
+    const blue=['#5b92bc','#376faa','#264a81'];
+    for(let row=0;row<3;row++){
+      for(let col=0;col<6;col++){
+        const x=-50+col*16.8,y=-15+row*11;
+        face(pane(x,y,15.4,9.6),blue[row]);
+      }
+    }
+    const glint=8-dx*60;
+    face([glass(glint,-16),glass(glint+13,-16),glass(glint-6,18),glass(glint-19,18)],'#a7f7ff40');
+    face(pane(-1,-17,2,36),frame);
+    const shape={dx,dy,upgraded,faces,bars,panelStart,top:rim[0][1],labelX:(rim[0][0]+rim[1][0])/2};
+    cache.set(b,shape);
+    return shape;
+  }
+  function hit(b,camera,p){
+    const x=p.x-b.x,y=p.y-b.y;
+    if(Math.abs(x)>80||y< -74||y>34)return false;
+    return project(b,camera).faces.some(f=>contains(f.points,x,y));
+  }
+  root.OrbitSolarPanel={project,hit};
+  if(typeof module!=='undefined')module.exports=root.OrbitSolarPanel;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
   const {Game,productionStatus,PROBE,probePose,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   const Habitat=root.OrbitHabitat||require('./habitat.js');
   const {roofBounds}=Habitat;
   const Workbench=root.OrbitWorkbench||require('./workbench.js');
+  const SolarPanel=root.OrbitSolarPanel||require('./solar-panel.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
   const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
@@ -4308,7 +4409,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     box(c,-13,9,Math.max(2,26*job.progress),4,2,color);
     c.restore();
   }
-  function building(c,b,time=0,met=[],clock=time,camera=b,player=null){
+  function building(c,b,time=0,met=[],clock=time,camera=b,player=null,charge=null){
     const definition=BUILDINGS[b.type];oval(c,0,14,definition.radius||50,16,'#09283142');
     if(b.type==='habitat'){
       const {faces,port,mast}=Habitat.project(b,camera);
@@ -4329,7 +4430,19 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       c.restore();
       if(b.production)supplyCrate(c,productionStatus(b,clock));
     }else if(b.type==='solar'){
-      line(c,-23,-2,-23,27,'#80938d',7);line(c,24,-2,24,27,'#80938d',7);box(c,-52,-45,104,50,4,'#2c5879','#9bbfbc');for(let x=-44;x<50;x+=23)line(c,x,-39,x,0,'#5685a0',1.5);for(let y=-29;y<0;y+=14)line(c,-49,y,49,y,'#5685a0',1.5);box(c,-16,16,32,17,4,'#d3dbc4');
+      const {faces,panelStart,bars,top,labelX}=SolarPanel.project(b,camera);
+      const behind=player&&player.y<b.y&&player.y+12>=b.y+top&&Math.abs(player.x-b.x-labelX)<76;
+      c.save();c.lineJoin='round';c.lineWidth=1;
+      for(let i=0;i<faces.length;i++){
+        if(behind&&i===panelStart)c.globalAlpha*=.28;
+        const {points,color,edge}=faces[i];
+        path(c,points,color,edge);
+      }
+      c.restore();
+      const lit=charge===null?0:Math.floor(charge/20);
+      for(let i=0;i<bars.length;i++){
+        path(c,bars[i],i<lit?'#abffb3':charge!==null&&i===lit?'#ffcf66':'#173643');
+      }
     }else if(b.type==='workbench'){
       const {faces,rackStart,rackEnd,top,labelX}=Workbench.project(b,camera);
       const behind=player&&player.y<b.y&&player.y+12>=b.y+top&&
@@ -4404,13 +4517,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       for(const b of this.game.world().buildings){
         if(front&&b.y<front.entity.y)continue;
         if(b.type==='habitat'&&Habitat.hit(b,this.camera,point))front={entity:b};
+        if(b.type==='solar'&&SolarPanel.hit(b,this.camera,point))front={entity:b};
         if(b.type==='workbench')front=Workbench.pick(b,this.camera,point)||front;
       }
       return front;
     }
     labelPoint(e){
-      if(e.type==='workbench'){
-        const shape=Workbench.project(e,this.camera);
+      if(e.type==='workbench'||e.type==='solar'){
+        const shape=(e.type==='solar'?SolarPanel:Workbench).project(e,this.camera);
         return this.project(e.x+shape.labelX,e.y+shape.top);
       }
       if(e.type!=='habitat')return this.project(e.x,e.y-65);
@@ -4533,11 +4647,12 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       if(g.moveTarget){ring(c,g.moveTarget.x,g.moveTarget.y,10+Math.sin(this.time*5)*2,'#edf7c7',1.5);}
       const nearest=g.nearest(),sample=g.surveyNode(),actors=[{kind:'ship',x:0,y:0},...w.nodes.filter(n=>n.hp>0).map(n=>({x:n.x,y:n.y,id:n.id,type:n.type,node:n,kind:'node'})),...w.buildings.map(b=>({x:b.x,y:b.y,id:b.id,building:b,kind:'building'})),...w.relics.map(r=>({...r,kind:'relic'})),...w.creatures.map(v=>({...v,kind:'creature'})),{...s.player,kind:'player'}];
+      const solar=g.solarSource();
       actors.sort((a,b)=>a.y-b.y);
       const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!((a.building?.type==='habitat'||a.building?.type==='workbench')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!(a.building&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-42*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
@@ -4559,7 +4674,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
           }
           resource(c,a.node,this.time,this.camera);
         }
-        if(a.kind==='building')building(c,a.building,this.immersive&&this.intensity>0?this.time:0,s.met,s.time,this.camera,s.player);
+        if(a.kind==='building')building(c,a.building,this.immersive&&this.intensity>0?this.time:0,s.met,s.time,this.camera,s.player,a.building===solar?s.fuel:null);
         if(a.kind==='probe'){if(g.probeCinematic)c.scale(1.65,1.65);drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0);}
         if(a.kind==='creature'){
           const rare=SPECIES[a.species].home;
@@ -4915,7 +5030,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 <script>
 (function(){
   'use strict';
-  const {Game,SHIELD,rareVein,ORE,WRECK,ORE_RETURN,ORE_HP,siteDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,SIGNALS,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
+  const {Game,solarRate,SHIELD,rareVein,ORE,WRECK,ORE_RETURN,ORE_HP,siteDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PROBE,SIGNALS,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,WORLD_LIMIT,dist,clamp}=window.OrbitCore;
   const {Renderer,drawPlanet}=window.OrbitRenderer;
   const Motion=window.OrbitMotion;
   let motionSettings=Motion.normalize();try{motionSettings=Motion.normalize(JSON.parse(localStorage.getItem(Motion.STORAGE_KEY)||'null'));}catch(e){}
@@ -6252,8 +6367,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     const b=game.world().buildings.find(v=>v.id===id);if(!b)return;
     const definition=BUILDINGS[b.type],level=b.level===2?2:1;
     if(b.type==='workbench'){showWorkbench(id,recipe);return;}
-    const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:b.type==='solar'?['charge','충전 상태 확인','주변에서 초당 '+(level===2?7:3)+'% 충전']:['scan','주변 탐색','미탐사 유적의 방향을 표시해요'];
-    showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+definition.description+'</p>'+(b.type==='habitat'?surveyLink('house-survey'):'')+productionPanel(b)+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
+    const description=b.type==='solar'
+      ? '이 충전기는 초당 '+solarRate(b)+'%를 채워요. 범위가 겹치면 가장 빠른 한 대만 작동해요. 메뉴를 닫으면 자동으로 충전돼요.'
+      : definition.description;
+    const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:b.type==='solar'?['charge','충전 상태 확인',game.solarReadout()]:['scan','주변 탐색','미탐사 유적의 방향을 표시해요'];
+    showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+description+'</p>'+(b.type==='habitat'?surveyLink('house-survey'):'')+productionPanel(b)+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
     if(!session.active&&b.type==='habitat'){
       bindProduction(b);
       if($('house-survey'))$('house-survey').onclick=showSurvey;
@@ -6416,6 +6534,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     for(const id of ['interact-button','scan-button','build-button','ship-button','map-tab','radar-button'])$(id).disabled=!!flight||game.probeCinematic;
     if(flight){const t=flight.age/flight.duration,launch=flight.kind==='launch';setText('flight-phase',launch?'TAKEOFF / 이륙 중':'LANDING / 착륙 중');setText('flight-title',Motion.flightPose(flight.kind,flight.motion||Motion.DEFAULTS[flight.kind],t).phase);$('flight-progress').style.width=Math.min(100,t*100)+'%';}
     for(const r of ['iron','crystal','biomass'])setText(r+'-count',s.inventory[r]);
+    const solar=game.solarSource(),rate=!game.paused&&s.fuel<100?solarRate(solar):0;
+    setText('fuel-name',rate?'충전 +'+rate+'%/초':'우주선 연료');
+    const indicator=$('fuel-indicator'),short=rate?'+'+rate+'/초':'연료';
+    if(indicator.dataset.label!==short)indicator.dataset.label=short;
     setText('oxygen-text',Math.ceil(s.oxygen)+'%');$('oxygen-bar').style.width=s.oxygen+'%';$('oxygen-bar').style.background=s.oxygen<25?'#ffb196':'';setText('fuel-text',Math.floor(s.fuel)+'%');$('fuel-bar').style.width=s.fuel+'%';setText('journal-count',s.discovered.length);
     const loc=space?'space':p.id;if(locationSignature!==loc||force){locationSignature=loc;setText('location-code',space?'SIGMA SYSTEM / 3D FLIGHT':'시그마 성계 / '+String(PLANETS.indexOf(p)+1).padStart(2,'0'));$('location-name').innerHTML=(space?'시그마 성계':p.name)+'<span class="planet-tag">'+(space?'비행 중':'탐험 중')+'</span>';$('location-description').textContent=space?'새로운 행성으로 향하는 중':environmentText(p);$('location-description').title=space?'':p.kind+' · 탐험 지역 기온 / 표면 중력 (1 g = 지구 중력)';setText('ship-label',space?'착륙':'우주선');$('scan-button').title=space&&!s.training?'행성과 조난 신호 스캔':space?'주변 행성 스캔':'주변 자원과 생명체 스캔';}
     if(s.training){setText('location-code','TRAINING SIMULATION / 전용 공간');$('location-name').innerHTML=(space?'비행 시뮬레이터':s.planet==='verdant'?'시그마 훈련 기지':'모의 착륙 구역')+'<span class="planet-tag">훈련 중</span>';$('location-description').textContent=space?'모의 항로 · 다른 행성에 착륙해 보세요':s.planet==='verdant'?'실내 22°C · 인공 중력 1.00 g · 이동 1.00배':environmentText(p);$('location-description').title=space?'비행 시뮬레이터':s.planet==='verdant'?'시그마 훈련 기지의 실내 환경 · 1 g = 지구 중력':'모의 착륙 구역 · '+p.kind+' · 1 g = 지구 중력';}

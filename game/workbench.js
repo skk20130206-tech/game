@@ -6,18 +6,7 @@
   function project(b,camera=b){
     const {dx,dy}=camera===b?{dx:0,dy:0}:view(b,camera),last=cache.get(b);
     if(last&&last.dx===dx&&last.dy===dy)return last;
-    const {point,faces,face}=mesh(dx,dy),seam='#193849';
-    // The camera always looks from above and south. The visible end
-    // of each solid switches sides as the camera passes the bench.
-    function block(x,y,z,w,d,h,front,top,side){
-      const ring=height=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([u,v])=>point(u,v,height));
-      const low=ring(z),high=ring(z+h);
-      for(let i=1;i<4;i++){
-        const j=(i+1)%4;
-        face([low[i],low[j],high[j],high[i]],i===2?front:side,seam);
-      }
-      face(high,top,seam);
-    }
+    const {point,faces,face,block}=mesh(dx,dy),seam='#193849';
     const strip=(x,y,z,w,d,fill)=>face([point(x,y,z),point(x+w,y,z),point(x+w,y+d,z),point(x,y+d,z)],fill);
     const steel=['#709895','#c7ddd0','#375863'];
     block(-43,7,5,86,5,5,...steel);

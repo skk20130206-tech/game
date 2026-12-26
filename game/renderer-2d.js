@@ -5,6 +5,7 @@
   const Habitat=root.OrbitHabitat||require('./habitat.js');
   const {roofBounds}=Habitat;
   const Workbench=root.OrbitWorkbench||require('./workbench.js');
+  const SolarPanel=root.OrbitSolarPanel||require('./solar-panel.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
   const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
@@ -492,7 +493,7 @@
     box(c,-13,9,Math.max(2,26*job.progress),4,2,color);
     c.restore();
   }
-  function building(c,b,time=0,met=[],clock=time,camera=b,player=null){
+  function building(c,b,time=0,met=[],clock=time,camera=b,player=null,charge=null){
     const definition=BUILDINGS[b.type];oval(c,0,14,definition.radius||50,16,'#09283142');
     if(b.type==='habitat'){
       const {faces,port,mast}=Habitat.project(b,camera);
@@ -513,7 +514,19 @@
       c.restore();
       if(b.production)supplyCrate(c,productionStatus(b,clock));
     }else if(b.type==='solar'){
-      line(c,-23,-2,-23,27,'#80938d',7);line(c,24,-2,24,27,'#80938d',7);box(c,-52,-45,104,50,4,'#2c5879','#9bbfbc');for(let x=-44;x<50;x+=23)line(c,x,-39,x,0,'#5685a0',1.5);for(let y=-29;y<0;y+=14)line(c,-49,y,49,y,'#5685a0',1.5);box(c,-16,16,32,17,4,'#d3dbc4');
+      const {faces,panelStart,bars,top,labelX}=SolarPanel.project(b,camera);
+      const behind=player&&player.y<b.y&&player.y+12>=b.y+top&&Math.abs(player.x-b.x-labelX)<76;
+      c.save();c.lineJoin='round';c.lineWidth=1;
+      for(let i=0;i<faces.length;i++){
+        if(behind&&i===panelStart)c.globalAlpha*=.28;
+        const {points,color,edge}=faces[i];
+        path(c,points,color,edge);
+      }
+      c.restore();
+      const lit=charge===null?0:Math.floor(charge/20);
+      for(let i=0;i<bars.length;i++){
+        path(c,bars[i],i<lit?'#abffb3':charge!==null&&i===lit?'#ffcf66':'#173643');
+      }
     }else if(b.type==='workbench'){
       const {faces,rackStart,rackEnd,top,labelX}=Workbench.project(b,camera);
       const behind=player&&player.y<b.y&&player.y+12>=b.y+top&&
@@ -588,13 +601,14 @@
       for(const b of this.game.world().buildings){
         if(front&&b.y<front.entity.y)continue;
         if(b.type==='habitat'&&Habitat.hit(b,this.camera,point))front={entity:b};
+        if(b.type==='solar'&&SolarPanel.hit(b,this.camera,point))front={entity:b};
         if(b.type==='workbench')front=Workbench.pick(b,this.camera,point)||front;
       }
       return front;
     }
     labelPoint(e){
-      if(e.type==='workbench'){
-        const shape=Workbench.project(e,this.camera);
+      if(e.type==='workbench'||e.type==='solar'){
+        const shape=(e.type==='solar'?SolarPanel:Workbench).project(e,this.camera);
         return this.project(e.x+shape.labelX,e.y+shape.top);
       }
       if(e.type!=='habitat')return this.project(e.x,e.y-65);
@@ -717,11 +731,12 @@
       }
       if(g.moveTarget){ring(c,g.moveTarget.x,g.moveTarget.y,10+Math.sin(this.time*5)*2,'#edf7c7',1.5);}
       const nearest=g.nearest(),sample=g.surveyNode(),actors=[{kind:'ship',x:0,y:0},...w.nodes.filter(n=>n.hp>0).map(n=>({x:n.x,y:n.y,id:n.id,type:n.type,node:n,kind:'node'})),...w.buildings.map(b=>({x:b.x,y:b.y,id:b.id,building:b,kind:'building'})),...w.relics.map(r=>({...r,kind:'relic'})),...w.creatures.map(v=>({...v,kind:'creature'})),{...s.player,kind:'player'}];
+      const solar=g.solarSource();
       actors.sort((a,b)=>a.y-b.y);
       const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!((a.building?.type==='habitat'||a.building?.type==='workbench')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!(a.building&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-42*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
@@ -743,7 +758,7 @@
           }
           resource(c,a.node,this.time,this.camera);
         }
-        if(a.kind==='building')building(c,a.building,this.immersive&&this.intensity>0?this.time:0,s.met,s.time,this.camera,s.player);
+        if(a.kind==='building')building(c,a.building,this.immersive&&this.intensity>0?this.time:0,s.met,s.time,this.camera,s.player,a.building===solar?s.fuel:null);
         if(a.kind==='probe'){if(g.probeCinematic)c.scale(1.65,1.65);drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0);}
         if(a.kind==='creature'){
           const rare=SPECIES[a.species].home;

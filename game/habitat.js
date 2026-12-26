@@ -3,7 +3,7 @@
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const cache=new WeakMap();
   const crate={x:-47,y:14,halfWidth:19,halfHeight:17};
-  // Shared by the house and workbench. The floor stays fixed at z=0.
+  // Shared by the buildings. The floor stays fixed at z=0.
   function mesh(dx,dy){
     const point=(x,y,z)=>{
       const k=1/(1-z/820);
@@ -15,7 +15,19 @@
       if((b[0]-a[0])*(c[1]-a[1])<=(c[0]-a[0])*(b[1]-a[1]))return;
       faces.push({points,color,edge,recipe});
     }
-    return {point,faces,face};
+    // The camera always looks from above and south. The visible end
+    // of each solid switches sides as the camera moves.
+    const seam='#193849';
+    function block(x,y,z,w,d,h,front,top,side){
+      const ring=height=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([u,v])=>point(u,v,height));
+      const low=ring(z),high=ring(z+h);
+      for(let i=1;i<4;i++){
+        const j=(i+1)%4;
+        face([low[i],low[j],high[j],high[i]],i===2?front:side,seam);
+      }
+      face(high,top,seam);
+    }
+    return {point,faces,face,block};
   }
   function contains(points,x,y){
     return points.every(([u,v],i)=>{

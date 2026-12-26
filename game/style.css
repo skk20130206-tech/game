@@ -266,7 +266,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   .top-hud .resource strong{font-size:12px;letter-spacing:0}
   .top-hud .vitals{flex:0 0 83px;flex-direction:column;gap:0;justify-content:center}
   .top-hud .vitals>div:not(.meter){line-height:16px;margin:0;width:100%;font-size:10px;gap:3px;white-space:nowrap}
-  .top-hud .vitals small{display:none}.top-hud .vitals .fuel-line span:after{content:' 연료'}
+  .top-hud .vitals small{display:none}.top-hud .vitals .fuel-line span:after{content:' ' attr(data-label)}
   .top-hud .vitals strong{font-size:11px;font-variant-numeric:tabular-nums;color:#cefbf1}
   .game-area .mission-card{top:58px;left:var(--edge);padding:0;width:min(210px,60vw);border:0;background:none;box-shadow:none;backdrop-filter:none}
   .game-area .mission-heading,.game-area #mission-title,.game-area #mission-description,.game-area #mission-list,.game-area #mission-note,.game-area .mission-progress{display:none}

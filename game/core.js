@@ -46,6 +46,7 @@
     workbench:{name:'제작대',icon:'⚒',cost:{iron:16,crystal:4,biomass:8},description:'Lv.2 합금 도구와 Lv.5 공명 도구를 만들어요.',radius:56}
   };
   const RESOURCE_NAMES={iron:'철광석',crystal:'수정',biomass:'식물'};
+  const solarRate=b=>b?.type==='solar'?(b.level===2?7:3):0;
   const TOOLS={pickaxe:{name:'곡괭이',resource:'iron',key:'1'},axe:{name:'도끼',resource:'biomass',key:'2'},sword:{name:'칼',resource:'crystal',key:'3'}};
   const RESOURCE_TOOLS={iron:'pickaxe',biomass:'axe',crystal:'sword'},FLIGHT_DURATION=2.8;
   const RESOURCE_STATS={iron:{hp:4,yield:6},biomass:{hp:2,yield:5},crystal:{hp:3,yield:4}};
@@ -786,6 +787,37 @@
       this.emit('save');return {ok:true,revisit:false};
     }
     emergencyFuel(){return !this.state.training&&this.state.salvage.rooms.includes('bridge')?30:22;}
+    // Keep the source available while the building menu pauses the simulation.
+    // One charger supplies the ship. Equal outputs use the closest panel.
+    solarSource(){
+      const s=this.state;
+      if(s.mode!=='surface'||s.training||this.flight||this.travel||this.probeCinematic)return null;
+      let best=null,nearest=Infinity;
+      for(const b of this.world().buildings){
+        if(b.type!=='solar')continue;
+        const d2=(s.player.x-b.x)**2+(s.player.y-b.y)**2;
+        if(d2>=200*200)continue;
+        if(!best||solarRate(b)>solarRate(best)||(solarRate(b)===solarRate(best)&&d2<nearest)){
+          best=b;nearest=d2;
+        }
+      }
+      return best;
+    }
+    chargeFromSolar(seconds){
+      const s=this.state;
+      if(this.paused||s.fuel>=100||seconds<=0)return;
+      const source=this.solarSource();
+      if(!source)return;
+      const next=s.fuel+seconds*solarRate(source);
+      s.fuel=next>=100-1e-9?100:next;
+    }
+    solarReadout(){
+      const source=this.solarSource();
+      if(!source)return '충전 범위 밖';
+      if(this.state.fuel>=100)return '연료 충전 완료 · 100%';
+      const rate=solarRate(source),seconds=Math.max(1,Math.ceil((100-this.state.fuel)/rate-1e-9));
+      return '초당 '+rate+'% · 완충까지 약 '+seconds+'초';
+    }
     nearest(range){
       if(this.flight||this.probeCinematic)return null;
       if(this.state.mode==='space'){
@@ -816,7 +848,11 @@
     frameTime(seconds){
       if(this.paused||!Number.isFinite(seconds)||seconds<=0)return 0;
       const physics=Math.min(.1,seconds);
-      if(!this.state.training)this.state.time+=seconds-physics;
+      if(!this.state.training&&seconds>physics){
+        // Only the excess is skipped by tick(). Charging uses expedition time.
+        this.state.time+=seconds-physics;
+        this.chargeFromSolar(seconds-physics);
+      }
       return physics;
     }
     flyToPlanet(id){
@@ -940,7 +976,7 @@
         for(const n of w.nodes)if(n.hp<=0&&s.time>=n.respawnAt)n.hp=n.maxHp;
         const safe=dist(p,{x:0,y:0})<180||w.buildings.some(b=>b.type==='habitat'&&dist(p,b)<150);
         s.oxygen=s.training?100:clamp(s.oxygen+dt*(safe?15:-this.planet().oxygen*(1-this.oxygenSaving()/100)*(input.run?1.6:1)),0,100);
-        const solar=w.buildings.find(b=>b.type==='solar'&&dist(p,b)<200);if(solar)s.fuel=clamp(s.fuel+dt*(solar.level===2?7:3),0,100);
+        this.chargeFromSolar(dt);
         if(s.oxygen<=0){s.player.x=90;s.player.y=90;s.oxygen=100;this.moveTarget=null;this.pendingInteraction=null;this.miningTarget=null;this.beam=null;this.emit('message',{text:'산소가 부족해 우주선으로 긴급 귀환했어요. 자원은 안전합니다.',error:true});this.emit('save');}
       }else{s.oxygen=100;}
       if(!input.interact)this.waitForRelease=false;
@@ -1137,7 +1173,7 @@
         this.emit('effect',{kind:'rest',x:b.x,y:b.y,color:'#b2f6da'});
         this.emit('message',{text:'집에서 숨을 골랐어요. 산소 100%'+(b.level===2?' · 연료 +10':'')});
       }else if(action==='charge'&&b.type==='solar'){
-        this.waypoint={x:b.x,y:b.y,label:'태양광 충전 중'};this.emit('message',{text:'이곳에 머무르면 연료가 초당 '+(b.level===2?7:3)+'% 충전됩니다.'});
+        this.emit('message',{text:'태양광 · '+this.solarReadout()});
       }else if(action==='scan'&&b.type==='beacon'){
         this.scanCooldown=0;const result=this.scan();
         const target=this.world().relics.filter(r=>!s.relics.includes(r.id)).sort((a,c)=>dist(a,b)-dist(c,b))[0];
@@ -1313,7 +1349,7 @@
     goals(){const s=this.state;return[{text:'철광석 12개, 식물 8개 모으기',done:s.stats.collected.iron>=12&&s.stats.collected.biomass>=8},{text:'나만의 집 한 채 짓기',done:Object.values(s.worlds).some(w=>w.buildings.some(b=>b.type==='habitat'))},{text:'낯선 생명체와 친구 되기',done:s.met.length>0},{text:'우주선을 타고 두 번째 행성 탐험',done:s.visited.length>=2}];}
     nearbyState(){return{shipParts:{...this.state.shipParts},shipStats:this.shipInfo(),signals:[...this.state.signals],oxygenSaving:this.oxygenSaving(),level:this.levelInfo(),shipTier:this.state.progression.shipTier,shipUpgrade:this.shipUpgradeStatus(),mode:this.state.mode,planet:this.planet().name,player:{...this.state.player},ship:{...this.state.ship},inventory:{...this.state.inventory},tools:[...this.state.tools],toolTiers:{...this.state.toolTiers},equippedTool:this.state.equippedTool,flight:this.flight?{...this.flight}:null,oxygen:Math.round(this.state.oxygen),fuel:Math.round(this.state.fuel),visited:[...this.state.visited],discovered:[...this.state.discovered],met:[...this.state.met],goals:this.goals(),nearby:this.state.mode==='surface'?{resources:this.world().nodes.filter(n=>n.hp>0&&dist(n,this.state.player)<350).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,hp:n.hp})),creatures:this.world().creatures.filter(c=>dist(c,this.state.player)<500).map(c=>({id:c.id,species:c.species,x:c.x,y:c.y})),buildings:this.world().buildings}:null};}
   }
-  const exports={Game,SHIELD,rareVein,ORE,WRECK,SITE_REACH,ORE_RETURN,ORE_HP,siteDistance,SPACE_CEILING,orbitDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
+  const exports={Game,solarRate,SHIELD,rareVein,ORE,WRECK,SITE_REACH,ORE_RETURN,ORE_HP,siteDistance,SPACE_CEILING,orbitDistance,PRODUCTION_SECONDS,HELPER_BONUS,productionStatus,SHIP_PARTS,STAR_GARDEN,exhibitStatus,SIGNALS,TOOL_TIERS,toolStats,MAX_LEVEL,XP_REWARDS,SHIP_TIERS,PLANET_TIERS,xpForLevel,levelProgress,PROBE,probePose,PLANETS,surfaceSpeedMultiplier,SPECIES,BUILDINGS,RESOURCE_NAMES,TOOLS,RESOURCE_TOOLS,FLIGHT_DURATION,SURFACE_MAP_SCALE,WORLD_LIMIT,TERRAIN_LIMIT,rand,clamp,dist};
   if(typeof module!=='undefined'&&module.exports)module.exports=exports;
   root.OrbitCore=exports;
 })(typeof globalThis!=='undefined'?globalThis:this);
