@@ -1320,7 +1320,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       return{ok:true,count:s.signals.length,complete:s.signals.length===SIGNALS.length,xp:this.levelInfo().xp-before};
     }
     // Only queue a real object in the current scene. Movement keys cancel the route.
-    approach(id){
+    approach(id,recipe){
       if(this.state.mode!=='surface'||this.paused||this.flight||this.travel||this.probeCinematic||this.selectedBuild)return false;
       const w=this.world(),s=this.state;
       const target=[...w.nodes.filter(n=>n.hp>0),...w.buildings,...w.creatures,...w.relics,...this.questEntities()].find(t=>t.id===id);
@@ -1328,6 +1328,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       this.miningTarget=null;
       this.pendingInteraction=id;
       this.moveTarget={x:target.x,y:target.y,via:surfaceRoute(w,s.player,target,93)};
+      // A rack tap only preselects a recipe. It expires with this walk.
+      if(target.type==='workbench'&&recipe)this.moveTarget.recipe=recipe;
       return true;
     }
     returnToShip(){
@@ -1656,8 +1658,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         if(this.pendingInteraction){
           const target=[...w.nodes,...w.creatures,...w.buildings,...w.relics,...(this.trainingNpc()?[this.trainingNpc()]:[]),...this.questEntities()].find(n=>n.id===this.pendingInteraction);
           if(!target||(target.hp!==undefined&&target.hp<=0)){this.pendingInteraction=null;this.moveTarget=null;}
-          else if(dist(p,target)<110&&this.cooldown<=0){this.pendingInteraction=null;this.moveTarget=null;this.velocity.x=this.velocity.y=0;this.interact(target.id);}
-          else if(!this.moveTarget?.via?.length)this.moveTarget={x:target.x,y:target.y};
+          else if(dist(p,target)<110&&this.cooldown<=0){
+            const recipe=this.moveTarget?.recipe;
+            this.pendingInteraction=null;this.moveTarget=null;this.velocity.x=this.velocity.y=0;
+            this.interact(target.id,recipe);
+          }else if(!this.moveTarget?.via?.length){
+            this.moveTarget??={};
+            this.moveTarget.x=target.x;this.moveTarget.y=target.y;
+          }
         }
         for(const n of w.nodes)if(n.hp<=0&&s.time>=n.respawnAt)n.hp=n.maxHp;
         const safe=dist(p,{x:0,y:0})<180||w.buildings.some(b=>b.type==='habitat'&&dist(p,b)<150);
@@ -1669,7 +1677,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       else if(!this.waitForRelease&&!this.pendingInteraction&&!this.selectedBuild&&this.cooldown<=0){const n=this.nearest();if(n?.kind==='node'||n?.kind==='ore')this.interact();}
     }
     addResource(type,amount){this.state.inventory[type]+=amount;this.state.stats.collected[type]+=amount;}
-    interact(targetId){
+    interact(targetId,recipe){
       if(this.paused||this.travel||this.flight||this.probeCinematic||this.cooldown>0)return{ok:false,reason:'잠시 기다려주세요.'};
       if(this.selectedBuild)return this.build(this.selectedBuild,this.state.player.x+Math.cos(this.state.player.angle)*105,this.state.player.y+Math.sin(this.state.player.angle)*105);
       if(!targetId&&this.pendingInteraction&&this.gatherFocus())return{ok:false,reason:'채집 지점으로 이동 중입니다.'};
@@ -1705,7 +1713,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       if(n.kind==='creature')return this.befriend(n.entity);
       if(n.kind==='ship')return this.launch();
-      if(n.kind==='building'){this.emit('building-menu',{id:n.entity.id});return{ok:true,type:'building'};}
+      if(n.kind==='building'){
+        const menu={id:n.entity.id};
+        if(n.entity.type==='workbench'&&typeof recipe==='string'&&Object.hasOwn(TOOLS,recipe))menu.recipe=recipe;
+        this.emit('building-menu',menu);return{ok:true,type:'building'};
+      }
       if(n.kind==='relic'){
         if(this.signalTarget()?.id===n.entity.id&&this.state.relics.includes(n.entity.id)){
           this.emit('signal-puzzle',{id:n.entity.id});return{ok:true,type:'signal'};
@@ -3617,23 +3629,32 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const cache=new WeakMap();
   const crate={x:-47,y:14,halfWidth:19,halfHeight:17};
-  // One local coordinate system for the placement ghost, finished house and taps.
-  // Like mineral veins, the floor stays fixed at z=0 as the camera moves.
-  function project(b,camera=b){
-    const {dx,dy}=camera===b?{dx:0,dy:0}:Minerals.view(b,camera);
-    const old=cache.get(b);
-    if(old&&old.dx===dx&&old.dy===dy&&old.lit===b.lit&&old.level===b.level)return old;
+  // Shared by the house and workbench. The floor stays fixed at z=0.
+  function mesh(dx,dy){
     const point=(x,y,z)=>{
       const k=1/(1-z/820);
       return [(x+dx*z)*k,(y+z*(dy-.84))*k];
     };
     const faces=[];
-    const seam='#244857';
-    function face(points,color,edge){
+    function face(points,color,edge,recipe){
       const [a,b,c]=points;
       if((b[0]-a[0])*(c[1]-a[1])<=(c[0]-a[0])*(b[1]-a[1]))return;
-      faces.push({points,color,edge});
+      faces.push({points,color,edge,recipe});
     }
+    return {point,faces,face};
+  }
+  function contains(points,x,y){
+    return points.every(([u,v],i)=>{
+      const [a,d]=points[(i+1)%points.length];
+      return (a-u)*(y-v)>=(d-v)*(x-u)-.001;
+    });
+  }
+  function project(b,camera=b){
+    const {dx,dy}=camera===b?{dx:0,dy:0}:Minerals.view(b,camera);
+    const old=cache.get(b);
+    if(old&&old.dx===dx&&old.dy===dy&&old.lit===b.lit&&old.level===b.level)return old;
+    const {point,faces,face}=mesh(dx,dy);
+    const seam='#244857';
     function ring(w,d,cut,z){
       return [[cut-w,-d],[w-cut,-d],[w,cut-d],[w,d-cut],[w-cut,d],[cut-w,d],[-w,d-cut],[-w,cut-d]]
         .map(([x,y])=>point(x,y,z));
@@ -3695,13 +3716,100 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     const {faces,mast}=project(b,camera),roof=roofBounds(b,camera);
     if(roof&&p.x>=roof.left&&p.x<=roof.right&&p.y>=roof.top&&p.y<=roof.bottom)return true;
     if(!b.exhibit&&Math.hypot(x-mast[0],y-mast[1])<=7)return true;
-    return faces.some(({points})=>points.every(([u,v],i)=>{
-      const [a,d]=points[(i+1)%points.length];
-      return (a-u)*(y-v)>=(d-v)*(x-u)-.001;
-    }));
+    return faces.some(({points})=>contains(points,x,y));
   }
-  root.OrbitHabitat={project,hit,crate,roofBounds};
+  root.OrbitHabitat={project,hit,crate,roofBounds,mesh,contains};
   if(typeof module!=='undefined')module.exports=root.OrbitHabitat;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const {mesh,contains}=root.OrbitHabitat||require('./habitat.js');
+  const {view}=root.OrbitMinerals||require('./minerals.js');
+  const cache=new WeakMap();
+  function project(b,camera=b){
+    const {dx,dy}=camera===b?{dx:0,dy:0}:view(b,camera),last=cache.get(b);
+    if(last&&last.dx===dx&&last.dy===dy)return last;
+    const {point,faces,face}=mesh(dx,dy),seam='#193849';
+    // The camera always looks from above and south. The visible end
+    // of each solid switches sides as the camera passes the bench.
+    function block(x,y,z,w,d,h,front,top,side){
+      const ring=height=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([u,v])=>point(u,v,height));
+      const low=ring(z),high=ring(z+h);
+      for(let i=1;i<4;i++){
+        const j=(i+1)%4;
+        face([low[i],low[j],high[j],high[i]],i===2?front:side,seam);
+      }
+      face(high,top,seam);
+    }
+    const strip=(x,y,z,w,d,fill)=>face([point(x,y,z),point(x+w,y,z),point(x+w,y+d,z),point(x,y+d,z)],fill);
+    const steel=['#709895','#c7ddd0','#375863'];
+    block(-43,7,5,86,5,5,...steel);
+    for(const x of [-47,36]){
+      block(x,-14,0,11,34,20,...steel);
+      block(x-2,13,0,15,10,5,'#294c5a','#699193',seam);
+    }
+    block(-57,-20,19,114,40,8,'#a56343','#e8ba80','#905538');
+    strip(-56,17,27,112,2,'#ffe5ac');
+    strip(-55,-9,27,110,6,'#9c6742');
+    strip(-51,0,27,18,13,'#895439');
+    for(const y of [2,6,10])strip(-48,y,27,12,1.5,'#eabd86');
+    block(-27,-4,27,54,19,1,'#477873','#347475','#295761');
+    for(let x=-20;x<=20;x+=5)strip(x,10+(x%10?2:0),28,1.5,x%10?2:4,'#91dad1');
+    const rackStart=faces.length;
+    block(-52,-18,27,104,9,47,'#305767','#719b98','#274458');
+    strip(-51,-12,74,102,2,'#c0dfc8');
+    strip(-27,-17,74,54,4,'#214751');
+    strip(-22,-16,74,44,2,'#baffdb');
+    for(const x of [-48,-42,39,45])strip(x,-17,74,3,5,'#345964');
+    // Each recessed plate is one convex touch target. Project the tool
+    // silhouettes in the same vertical plane, including the grips and bevels.
+    for(const [x,id,fill,edge] of [[-34,'pickaxe','#163e4a','#7ce3da'],[0,'axe','#244947','#c4ee9a'],[34,'sword','#303d62','#bdbbff']]){
+      const plate=(u,z)=>point(x+u,-9,z);
+      const points=[plate(-16,72),plate(16,72),plate(16,29),plate(-16,29)];
+      face(points,fill,edge,id);
+      const detail=(color,...corners)=>face(corners.map(([u,z])=>plate(u,z)),color,null,id);
+      const grip=id==='axe'?-5:0;
+      detail('#efb168',[grip-2,61],[grip+2,61],[grip+2,34],[grip-2,34]);
+      detail('#aa6747',[grip,61],[grip+2,61],[grip+2,34],[grip,34]);
+      if(id==='pickaxe'){
+        detail('#dbf9ea',[-8,64],[0,67],[0,61],[-7,59]);
+        detail('#c2ede5',[0,67],[8,64],[7,59],[0,61]);
+        detail(edge,[-8,64],[-7,59],[-14,53]);
+        detail(edge,[8,64],[14,53],[7,59]);
+        detail('#fada8b',[-2,65],[2,65],[2,59],[-2,59]);
+      }else if(id==='axe'){
+        detail('#effadb',[-10,63],[7,67],[12,58],[9,49],[-10,55]);
+        detail(edge,[7,67],[12,58],[9,49],[5,54]);
+        detail('#df9f56',[-7,63],[-3,63],[-3,56],[-7,56]);
+      }else{
+        detail('#ecf8ff',[0,69],[4,61],[3,43],[-3,43],[-4,61]);
+        detail(edge,[0,69],[4,61],[3,43],[0,43]);
+        detail('#ffda89',[-9,46],[9,46],[7,42],[-7,42]);
+      }
+    }
+    const rackEnd=faces.length;
+    block(29,-2,27,18,16,5,...steel);
+    for(const y of [-2,9])block(28,y,32,20,5,5,...steel);
+    const [labelX,top]=point(0,-18,74);
+    const shape={dx,dy,faces,rackStart,rackEnd,labelX,top};
+    cache.set(b,shape);
+    return shape;
+  }
+  function pick(b,camera,p){
+    const x=p.x-b.x,y=p.y-b.y;
+    if(Math.abs(x)>96||y< -115||y>24)return null;
+    const {faces}=project(b,camera);
+    for(let i=faces.length-1;i>=0;i--){
+      const f=faces[i];
+      if(contains(f.points,x,y))return {entity:b,recipe:f.recipe};
+    }
+    return null;
+  }
+  root.OrbitWorkbench={project,pick};
+  if(typeof module!=='undefined')module.exports=root.OrbitWorkbench;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
@@ -3712,6 +3820,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   const Habitat=root.OrbitHabitat||require('./habitat.js');
   const {roofBounds}=Habitat;
+  const Workbench=root.OrbitWorkbench||require('./workbench.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
   const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
@@ -4222,15 +4331,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }else if(b.type==='solar'){
       line(c,-23,-2,-23,27,'#80938d',7);line(c,24,-2,24,27,'#80938d',7);box(c,-52,-45,104,50,4,'#2c5879','#9bbfbc');for(let x=-44;x<50;x+=23)line(c,x,-39,x,0,'#5685a0',1.5);for(let y=-29;y<0;y+=14)line(c,-49,y,49,y,'#5685a0',1.5);box(c,-16,16,32,17,4,'#d3dbc4');
     }else if(b.type==='workbench'){
-      // Broad worktop, braced legs, tool board and a small vise.
-      line(c,-39,-6,-39,29,'#526b72',9);line(c,39,-6,39,29,'#526b72',9);line(c,-36,19,36,19,'#8aada4',5);
-      box(c,-49,-69,98,42,5,'#365967','#8bb7b1');
-      for(const x of [-31,-10,11,32])for(const y of [-59,-43])oval(c,x,y,1.5,1.5,'#769a9d');
-      line(c,-27,-54,-27,-28,'#ddb582',4);line(c,-37,-54,-17,-54,'#c5e0db',7);
-      line(c,10,-57,10,-31,'#9ee3d4',4);ring(c,10,-57,5,'#d6f0d5',3);
-      box(c,-58,-25,116,19,5,'#c49d6c','#6c6557');line(c,-48,-21,46,-21,'#ebce97',2);
-      box(c,26,-32,19,10,2,'#98c5c0');line(c,35,-35,35,-18,'#c7e6d9',3);line(c,26,-17,44,-17,'#c7e6d9',3);
-      box(c,-13,-22,23,7,2,'#8ee0cc');
+      const {faces,rackStart,rackEnd,top,labelX}=Workbench.project(b,camera);
+      const behind=player&&player.y<b.y&&player.y+12>=b.y+top&&
+        Math.abs(player.x-b.x-labelX*.7)<80;
+      c.save();c.lineJoin='round';c.lineWidth=1;
+      const alpha=c.globalAlpha;
+      for(let i=0;i<faces.length;i++){
+        if(behind&&i===rackStart)c.globalAlpha=alpha*.35;
+        if(behind&&i===rackEnd)c.globalAlpha=alpha;
+        const {points,color,edge}=faces[i];
+        path(c,points,color,edge);
+      }
+      c.restore();
     }else{
       box(c,-18,5,36,16,5,'#a2bbae');path(c,[[-11,4],[-6,-54],[6,-54],[11,4]],'#c8d8c2','#628d90');oval(c,0,-55,15,8,'#a6e0d6');ring(c,0,-55,19+Math.sin(time*2)*3,'#baf9e477',2);oval(c,0,-55,6,5,'#e6ffc4');
     }
@@ -4283,17 +4395,24 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       return front;
     }
-    surfaceAt(x,y){
+    surfaceAt(x,y){return this.pickSurface(x,y)?.entity||null;}
+    pickSurface(x,y){
       if(this.mode!=='surface')return null;
-      const point=this.unproject(x,y);
-      let front=this.mineralAt(x,y);
-      // Match the surface's back-to-front order, including a vein in front of a roof.
+      const point=this.unproject(x,y),ore=this.mineralAt(x,y);
+      let front=ore?{entity:ore}:null;
+      // Use the same back-to-front order as the surface drawing.
       for(const b of this.game.world().buildings){
-        if(b.type==='habitat'&&(!front||b.y>=front.y)&&Habitat.hit(b,this.camera,point))front=b;
+        if(front&&b.y<front.entity.y)continue;
+        if(b.type==='habitat'&&Habitat.hit(b,this.camera,point))front={entity:b};
+        if(b.type==='workbench')front=Workbench.pick(b,this.camera,point)||front;
       }
       return front;
     }
     labelPoint(e){
+      if(e.type==='workbench'){
+        const shape=Workbench.project(e,this.camera);
+        return this.project(e.x+shape.labelX,e.y+shape.top);
+      }
       if(e.type!=='habitat')return this.project(e.x,e.y-65);
       const roof=roofBounds(e,this.camera);
       if(roof)return this.project((roof.left+roof.right)/2,roof.top);
@@ -4418,7 +4537,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!(a.building?.type==='habitat'&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!((a.building?.type==='habitat'||a.building?.type==='workbench')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-42*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
@@ -6129,10 +6248,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     });
   }
   $('survey-open').onclick=showSurvey;
-  function showBuilding(id){
+  function showBuilding(id,recipe){
     const b=game.world().buildings.find(v=>v.id===id);if(!b)return;
     const definition=BUILDINGS[b.type],level=b.level===2?2:1;
-    if(b.type==='workbench'){showWorkbench(id);return;}
+    if(b.type==='workbench'){showWorkbench(id,recipe);return;}
     const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:b.type==='solar'?['charge','충전 상태 확인','주변에서 초당 '+(level===2?7:3)+'% 충전']:['scan','주변 탐색','미탐사 유적의 방향을 표시해요'];
     showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+definition.description+'</p>'+(b.type==='habitat'?surveyLink('house-survey'):'')+productionPanel(b)+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
     if(!session.active&&b.type==='habitat'){
@@ -6231,7 +6350,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       else if(e.type==='wreck')showWreck();
       else if(e.type==='probe-menu'||e.type==='probe-update'){showProbeQuest();}
       else if(e.type==='probe-scene'){clearInput();renderer.pan={x:0,y:0};if(buildOpen)toggleBuild(false);hud(true);}
-      else if(e.type==='building-menu')showBuilding(e.id);
+      else if(e.type==='building-menu')showBuilding(e.id,e.recipe);
       else if(e.type==='signal-puzzle'){showSignalPuzzle(e.id);}
       else if(e.type==='relic-story'&&game.signalTarget()?.id===e.id){showSignalPuzzle(e.id,true);}
       else if(e.type==='relic-story'){
@@ -6445,9 +6564,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     if(game.selectedBuild){const result=game.build(game.selectedBuild,p.x,p.y);if(result.ok)toggleBuild(false);processEvents();return;}
     if(game.state.mode==='surface'){
       const candidates=[...game.world().nodes.filter(n=>n.hp>0),...game.world().creatures,...game.world().buildings,...game.world().relics,...(game.trainingNpc()?[game.trainingNpc()]:[]),...game.questEntities()];
-      const target=renderer.surfaceAt(event.clientX-r.left,event.clientY-r.top)||candidates.map(n=>({n,point:renderer.project(n.x,n.y-20)})).filter(v=>v.point.visible&&Math.hypot(v.point.x-(event.clientX-r.left),v.point.y-(event.clientY-r.top))<42).sort((a,b)=>Math.hypot(a.point.x-(event.clientX-r.left),a.point.y-(event.clientY-r.top))-Math.hypot(b.point.x-(event.clientX-r.left),b.point.y-(event.clientY-r.top)))[0]?.n;
-      if(target&&dist(target,game.state.player)<145){game.pendingInteraction=null;game.moveTarget=null;game.interact(target.id);processEvents();return;}
-      if(target){if(session.active){game.pendingInteraction=target.id;game.moveTarget={x:target.x,y:target.y};}else if(!game.approach(target.id))return;toast('대상에게 다가가 상호작용합니다.');return;}
+      const hit=renderer.pickSurface(event.clientX-r.left,event.clientY-r.top);
+      const target=hit?.entity||candidates.map(n=>({n,point:renderer.project(n.x,n.y-20)})).filter(v=>v.point.visible&&Math.hypot(v.point.x-(event.clientX-r.left),v.point.y-(event.clientY-r.top))<42).sort((a,b)=>Math.hypot(a.point.x-(event.clientX-r.left),a.point.y-(event.clientY-r.top))-Math.hypot(b.point.x-(event.clientX-r.left),b.point.y-(event.clientY-r.top)))[0]?.n;
+      if(target&&dist(target,game.state.player)<145){game.pendingInteraction=null;game.moveTarget=null;game.interact(target.id,hit?.recipe);processEvents();return;}
+      if(target){if(session.active){game.pendingInteraction=target.id;game.moveTarget={x:target.x,y:target.y};}else if(!game.approach(target.id,hit?.recipe))return;toast('대상에게 다가가 상호작용합니다.');return;}
     }
     game.pendingInteraction=null;const limit=game.state.mode==='surface'?WORLD_LIMIT-40:2250;game.moveTarget={x:clamp(p.x,-limit,limit),y:clamp(p.y,-limit,limit)};
   }

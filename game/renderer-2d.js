@@ -4,6 +4,7 @@
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   const Habitat=root.OrbitHabitat||require('./habitat.js');
   const {roofBounds}=Habitat;
+  const Workbench=root.OrbitWorkbench||require('./workbench.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
   const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
@@ -514,15 +515,18 @@
     }else if(b.type==='solar'){
       line(c,-23,-2,-23,27,'#80938d',7);line(c,24,-2,24,27,'#80938d',7);box(c,-52,-45,104,50,4,'#2c5879','#9bbfbc');for(let x=-44;x<50;x+=23)line(c,x,-39,x,0,'#5685a0',1.5);for(let y=-29;y<0;y+=14)line(c,-49,y,49,y,'#5685a0',1.5);box(c,-16,16,32,17,4,'#d3dbc4');
     }else if(b.type==='workbench'){
-      // Broad worktop, braced legs, tool board and a small vise.
-      line(c,-39,-6,-39,29,'#526b72',9);line(c,39,-6,39,29,'#526b72',9);line(c,-36,19,36,19,'#8aada4',5);
-      box(c,-49,-69,98,42,5,'#365967','#8bb7b1');
-      for(const x of [-31,-10,11,32])for(const y of [-59,-43])oval(c,x,y,1.5,1.5,'#769a9d');
-      line(c,-27,-54,-27,-28,'#ddb582',4);line(c,-37,-54,-17,-54,'#c5e0db',7);
-      line(c,10,-57,10,-31,'#9ee3d4',4);ring(c,10,-57,5,'#d6f0d5',3);
-      box(c,-58,-25,116,19,5,'#c49d6c','#6c6557');line(c,-48,-21,46,-21,'#ebce97',2);
-      box(c,26,-32,19,10,2,'#98c5c0');line(c,35,-35,35,-18,'#c7e6d9',3);line(c,26,-17,44,-17,'#c7e6d9',3);
-      box(c,-13,-22,23,7,2,'#8ee0cc');
+      const {faces,rackStart,rackEnd,top,labelX}=Workbench.project(b,camera);
+      const behind=player&&player.y<b.y&&player.y+12>=b.y+top&&
+        Math.abs(player.x-b.x-labelX*.7)<80;
+      c.save();c.lineJoin='round';c.lineWidth=1;
+      const alpha=c.globalAlpha;
+      for(let i=0;i<faces.length;i++){
+        if(behind&&i===rackStart)c.globalAlpha=alpha*.35;
+        if(behind&&i===rackEnd)c.globalAlpha=alpha;
+        const {points,color,edge}=faces[i];
+        path(c,points,color,edge);
+      }
+      c.restore();
     }else{
       box(c,-18,5,36,16,5,'#a2bbae');path(c,[[-11,4],[-6,-54],[6,-54],[11,4]],'#c8d8c2','#628d90');oval(c,0,-55,15,8,'#a6e0d6');ring(c,0,-55,19+Math.sin(time*2)*3,'#baf9e477',2);oval(c,0,-55,6,5,'#e6ffc4');
     }
@@ -575,17 +579,24 @@
       }
       return front;
     }
-    surfaceAt(x,y){
+    surfaceAt(x,y){return this.pickSurface(x,y)?.entity||null;}
+    pickSurface(x,y){
       if(this.mode!=='surface')return null;
-      const point=this.unproject(x,y);
-      let front=this.mineralAt(x,y);
-      // Match the surface's back-to-front order, including a vein in front of a roof.
+      const point=this.unproject(x,y),ore=this.mineralAt(x,y);
+      let front=ore?{entity:ore}:null;
+      // Use the same back-to-front order as the surface drawing.
       for(const b of this.game.world().buildings){
-        if(b.type==='habitat'&&(!front||b.y>=front.y)&&Habitat.hit(b,this.camera,point))front=b;
+        if(front&&b.y<front.entity.y)continue;
+        if(b.type==='habitat'&&Habitat.hit(b,this.camera,point))front={entity:b};
+        if(b.type==='workbench')front=Workbench.pick(b,this.camera,point)||front;
       }
       return front;
     }
     labelPoint(e){
+      if(e.type==='workbench'){
+        const shape=Workbench.project(e,this.camera);
+        return this.project(e.x+shape.labelX,e.y+shape.top);
+      }
       if(e.type!=='habitat')return this.project(e.x,e.y-65);
       const roof=roofBounds(e,this.camera);
       if(roof)return this.project((roof.left+roof.right)/2,roof.top);
@@ -710,7 +721,7 @@
       const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!(a.building?.type==='habitat'&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!((a.building?.type==='habitat'||a.building?.type==='workbench')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-42*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){

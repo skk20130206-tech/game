@@ -590,7 +590,7 @@
       return{ok:true,count:s.signals.length,complete:s.signals.length===SIGNALS.length,xp:this.levelInfo().xp-before};
     }
     // Only queue a real object in the current scene. Movement keys cancel the route.
-    approach(id){
+    approach(id,recipe){
       if(this.state.mode!=='surface'||this.paused||this.flight||this.travel||this.probeCinematic||this.selectedBuild)return false;
       const w=this.world(),s=this.state;
       const target=[...w.nodes.filter(n=>n.hp>0),...w.buildings,...w.creatures,...w.relics,...this.questEntities()].find(t=>t.id===id);
@@ -598,6 +598,8 @@
       this.miningTarget=null;
       this.pendingInteraction=id;
       this.moveTarget={x:target.x,y:target.y,via:surfaceRoute(w,s.player,target,93)};
+      // A rack tap only preselects a recipe. It expires with this walk.
+      if(target.type==='workbench'&&recipe)this.moveTarget.recipe=recipe;
       return true;
     }
     returnToShip(){
@@ -926,8 +928,14 @@
         if(this.pendingInteraction){
           const target=[...w.nodes,...w.creatures,...w.buildings,...w.relics,...(this.trainingNpc()?[this.trainingNpc()]:[]),...this.questEntities()].find(n=>n.id===this.pendingInteraction);
           if(!target||(target.hp!==undefined&&target.hp<=0)){this.pendingInteraction=null;this.moveTarget=null;}
-          else if(dist(p,target)<110&&this.cooldown<=0){this.pendingInteraction=null;this.moveTarget=null;this.velocity.x=this.velocity.y=0;this.interact(target.id);}
-          else if(!this.moveTarget?.via?.length)this.moveTarget={x:target.x,y:target.y};
+          else if(dist(p,target)<110&&this.cooldown<=0){
+            const recipe=this.moveTarget?.recipe;
+            this.pendingInteraction=null;this.moveTarget=null;this.velocity.x=this.velocity.y=0;
+            this.interact(target.id,recipe);
+          }else if(!this.moveTarget?.via?.length){
+            this.moveTarget??={};
+            this.moveTarget.x=target.x;this.moveTarget.y=target.y;
+          }
         }
         for(const n of w.nodes)if(n.hp<=0&&s.time>=n.respawnAt)n.hp=n.maxHp;
         const safe=dist(p,{x:0,y:0})<180||w.buildings.some(b=>b.type==='habitat'&&dist(p,b)<150);
@@ -939,7 +947,7 @@
       else if(!this.waitForRelease&&!this.pendingInteraction&&!this.selectedBuild&&this.cooldown<=0){const n=this.nearest();if(n?.kind==='node'||n?.kind==='ore')this.interact();}
     }
     addResource(type,amount){this.state.inventory[type]+=amount;this.state.stats.collected[type]+=amount;}
-    interact(targetId){
+    interact(targetId,recipe){
       if(this.paused||this.travel||this.flight||this.probeCinematic||this.cooldown>0)return{ok:false,reason:'잠시 기다려주세요.'};
       if(this.selectedBuild)return this.build(this.selectedBuild,this.state.player.x+Math.cos(this.state.player.angle)*105,this.state.player.y+Math.sin(this.state.player.angle)*105);
       if(!targetId&&this.pendingInteraction&&this.gatherFocus())return{ok:false,reason:'채집 지점으로 이동 중입니다.'};
@@ -975,7 +983,11 @@
       }
       if(n.kind==='creature')return this.befriend(n.entity);
       if(n.kind==='ship')return this.launch();
-      if(n.kind==='building'){this.emit('building-menu',{id:n.entity.id});return{ok:true,type:'building'};}
+      if(n.kind==='building'){
+        const menu={id:n.entity.id};
+        if(n.entity.type==='workbench'&&typeof recipe==='string'&&Object.hasOwn(TOOLS,recipe))menu.recipe=recipe;
+        this.emit('building-menu',menu);return{ok:true,type:'building'};
+      }
       if(n.kind==='relic'){
         if(this.signalTarget()?.id===n.entity.id&&this.state.relics.includes(n.entity.id)){
           this.emit('signal-puzzle',{id:n.entity.id});return{ok:true,type:'signal'};

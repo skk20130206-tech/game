@@ -3,23 +3,32 @@
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const cache=new WeakMap();
   const crate={x:-47,y:14,halfWidth:19,halfHeight:17};
-  // One local coordinate system for the placement ghost, finished house and taps.
-  // Like mineral veins, the floor stays fixed at z=0 as the camera moves.
-  function project(b,camera=b){
-    const {dx,dy}=camera===b?{dx:0,dy:0}:Minerals.view(b,camera);
-    const old=cache.get(b);
-    if(old&&old.dx===dx&&old.dy===dy&&old.lit===b.lit&&old.level===b.level)return old;
+  // Shared by the house and workbench. The floor stays fixed at z=0.
+  function mesh(dx,dy){
     const point=(x,y,z)=>{
       const k=1/(1-z/820);
       return [(x+dx*z)*k,(y+z*(dy-.84))*k];
     };
     const faces=[];
-    const seam='#244857';
-    function face(points,color,edge){
+    function face(points,color,edge,recipe){
       const [a,b,c]=points;
       if((b[0]-a[0])*(c[1]-a[1])<=(c[0]-a[0])*(b[1]-a[1]))return;
-      faces.push({points,color,edge});
+      faces.push({points,color,edge,recipe});
     }
+    return {point,faces,face};
+  }
+  function contains(points,x,y){
+    return points.every(([u,v],i)=>{
+      const [a,d]=points[(i+1)%points.length];
+      return (a-u)*(y-v)>=(d-v)*(x-u)-.001;
+    });
+  }
+  function project(b,camera=b){
+    const {dx,dy}=camera===b?{dx:0,dy:0}:Minerals.view(b,camera);
+    const old=cache.get(b);
+    if(old&&old.dx===dx&&old.dy===dy&&old.lit===b.lit&&old.level===b.level)return old;
+    const {point,faces,face}=mesh(dx,dy);
+    const seam='#244857';
     function ring(w,d,cut,z){
       return [[cut-w,-d],[w-cut,-d],[w,cut-d],[w,d-cut],[w-cut,d],[cut-w,d],[-w,d-cut],[-w,cut-d]]
         .map(([x,y])=>point(x,y,z));
@@ -81,11 +90,8 @@
     const {faces,mast}=project(b,camera),roof=roofBounds(b,camera);
     if(roof&&p.x>=roof.left&&p.x<=roof.right&&p.y>=roof.top&&p.y<=roof.bottom)return true;
     if(!b.exhibit&&Math.hypot(x-mast[0],y-mast[1])<=7)return true;
-    return faces.some(({points})=>points.every(([u,v],i)=>{
-      const [a,d]=points[(i+1)%points.length];
-      return (a-u)*(y-v)>=(d-v)*(x-u)-.001;
-    }));
+    return faces.some(({points})=>contains(points,x,y));
   }
-  root.OrbitHabitat={project,hit,crate,roofBounds};
+  root.OrbitHabitat={project,hit,crate,roofBounds,mesh,contains};
   if(typeof module!=='undefined')module.exports=root.OrbitHabitat;
 })(typeof globalThis!=='undefined'?globalThis:this);
