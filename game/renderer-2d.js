@@ -6,6 +6,7 @@
   const {roofBounds}=Habitat;
   const Workbench=root.OrbitWorkbench||require('./workbench.js');
   const SolarPanel=root.OrbitSolarPanel||require('./solar-panel.js');
+  const Beacon=root.OrbitBeacon||require('./beacon.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
   const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
@@ -493,7 +494,7 @@
     box(c,-13,9,Math.max(2,26*job.progress),4,2,color);
     c.restore();
   }
-  function building(c,b,time=0,met=[],clock=time,camera=b,player=null,charge=null){
+  function building(c,b,time=0,met=[],clock=time,camera=b,player=null,readout=null){
     const definition=BUILDINGS[b.type];oval(c,0,14,definition.radius||50,16,'#09283142');
     if(b.type==='habitat'){
       const {faces,port,mast}=Habitat.project(b,camera);
@@ -523,7 +524,7 @@
         path(c,points,color,edge);
       }
       c.restore();
-      const lit=charge===null?0:Math.floor(charge/20);
+      const charge=readout,lit=charge===null?0:Math.floor(charge/20);
       for(let i=0;i<bars.length;i++){
         path(c,bars[i],i<lit?'#abffb3':charge!==null&&i===lit?'#ffcf66':'#173643');
       }
@@ -540,8 +541,19 @@
         path(c,points,color,edge);
       }
       c.restore();
-    }else{
-      box(c,-18,5,36,16,5,'#a2bbae');path(c,[[-11,4],[-6,-54],[6,-54],[11,4]],'#c8d8c2','#628d90');oval(c,0,-55,15,8,'#a6e0d6');ring(c,0,-55,19+Math.sin(time*2)*3,'#baf9e477',2);oval(c,0,-55,6,5,'#e6ffc4');
+    }else if(b.type==='beacon'){
+      const {faces,lamps,mastStart,pulse,top,labelX}=Beacon.project(b,camera);
+      const behind=player&&player.y<b.y&&player.y+12>=b.y+top&&Math.abs(player.x-b.x-labelX*.7)<48;
+      c.save();c.lineJoin='round';c.lineWidth=1;
+      for(let i=0;i<faces.length;i++){
+        if(behind&&i===mastStart)c.globalAlpha*=.3;
+        const {points,color,edge}=faces[i];
+        path(c,points,color,edge);
+      }
+      c.translate(...pulse);c.scale(1,.58);
+      ring(c,0,0,27+Math.sin(time*2)*3,'#baf9e492',1.6);
+      c.restore();
+      lamps.forEach((points,i)=>path(c,points,i<readout?'#c4ffa3':'#112f45'));
     }
     if(b.level===2){c.fillStyle='#e2edb0';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('II',0,39);}
   }
@@ -602,13 +614,14 @@
         if(front&&b.y<front.entity.y)continue;
         if(b.type==='habitat'&&Habitat.hit(b,this.camera,point))front={entity:b};
         if(b.type==='solar'&&SolarPanel.hit(b,this.camera,point))front={entity:b};
+        if(b.type==='beacon'&&Beacon.hit(b,this.camera,point))front={entity:b};
         if(b.type==='workbench')front=Workbench.pick(b,this.camera,point)||front;
       }
       return front;
     }
     labelPoint(e){
-      if(e.type==='workbench'||e.type==='solar'){
-        const shape=(e.type==='solar'?SolarPanel:Workbench).project(e,this.camera);
+      if(e.type==='workbench'||e.type==='solar'||e.type==='beacon'){
+        const shape=(e.type==='beacon'?Beacon:e.type==='solar'?SolarPanel:Workbench).project(e,this.camera);
         return this.project(e.x+shape.labelX,e.y+shape.top);
       }
       if(e.type!=='habitat')return this.project(e.x,e.y-65);
@@ -732,6 +745,8 @@
       if(g.moveTarget){ring(c,g.moveTarget.x,g.moveTarget.y,10+Math.sin(this.time*5)*2,'#edf7c7',1.5);}
       const nearest=g.nearest(),sample=g.surveyNode(),actors=[{kind:'ship',x:0,y:0},...w.nodes.filter(n=>n.hp>0).map(n=>({x:n.x,y:n.y,id:n.id,type:n.type,node:n,kind:'node'})),...w.buildings.map(b=>({x:b.x,y:b.y,id:b.id,building:b,kind:'building'})),...w.relics.map(r=>({...r,kind:'relic'})),...w.creatures.map(v=>({...v,kind:'creature'})),{...s.player,kind:'player'}];
       const solar=g.solarSource();
+      const studied=g.selectedBuild==='beacon'||w.buildings.some(b=>b.type==='beacon')
+        ?w.relics.filter(r=>s.relics.includes(r.id)).length:0;
       actors.sort((a,b)=>a.y-b.y);
       const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
@@ -758,7 +773,10 @@
           }
           resource(c,a.node,this.time,this.camera);
         }
-        if(a.kind==='building')building(c,a.building,this.immersive&&this.intensity>0?this.time:0,s.met,s.time,this.camera,s.player,a.building===solar?s.fuel:null);
+        if(a.kind==='building'){
+          const b=a.building;
+          building(c,b,this.immersive&&this.intensity>0?this.time:0,s.met,s.time,this.camera,s.player,b===solar?s.fuel:b.type==='beacon'?studied:null);
+        }
         if(a.kind==='probe'){if(g.probeCinematic)c.scale(1.65,1.65);drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0);}
         if(a.kind==='creature'){
           const rare=SPECIES[a.species].home;
@@ -786,7 +804,7 @@
       if(g.beam&&g.beam.hit){const b=g.beam,t=clamp((1-b.life/b.duration-b.motion.impact)/(1-b.motion.impact),0,1);c.save();c.globalAlpha=(1-t)*.7;c.translate(b.x,b.y-20);c.rotate(s.player.angle);c.beginPath();c.arc(-12,0,24+t*18,-1.15,1.15);c.strokeStyle=b.tool==='sword'?'#b7efff':b.tool==='axe'?'#d2fa92':'#ffe1a5';c.lineWidth=5*(1-t)+1;c.stroke();c.restore();}
       if(g.scanRing){const t=g.scanRing.age;c.globalAlpha=Math.max(0,1-t/2);ring(c,g.scanRing.x,g.scanRing.y,t*g.scanRing.radius/2,p.accent,3);c.globalAlpha=1;}
       if(g.waypoint&&(!g.waypoint.id||g.waypoint.id!==g.signalTarget()?.id)){const t=g.waypoint;ring(c,t.x,t.y,36+Math.sin(this.time*3)*4,p.accent,3);if(!(s.training&&g.trainingStep===0)){line(c,t.x,t.y-11,t.x,t.y-78,p.accent,2);path(c,[[t.x-8,t.y-76],[t.x+8,t.y-76],[t.x,t.y-66]],p.accent);c.fillStyle='#f2ffd7';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText(t.label||'목표',t.x,t.y-87);}}
-      if(g.selectedBuild){const target=this.mouse||{x:s.player.x+Math.cos(s.player.angle)*105,y:s.player.y+Math.sin(s.player.angle)*105},valid=g.canPlace(g.selectedBuild,target.x,target.y).ok;c.globalAlpha=.65;c.save();c.translate(target.x,target.y);building(c,{type:g.selectedBuild,x:target.x,y:target.y},this.time,s.met,s.time,this.camera);ring(c,0,5,BUILDINGS[g.selectedBuild].radius+8,valid?'#d2ff99':'#ff9b8e',3);c.restore();c.globalAlpha=1;}
+      if(g.selectedBuild){const target=this.mouse||{x:s.player.x+Math.cos(s.player.angle)*105,y:s.player.y+Math.sin(s.player.angle)*105},valid=g.canPlace(g.selectedBuild,target.x,target.y).ok;c.globalAlpha=.65;c.save();c.translate(target.x,target.y);building(c,{type:g.selectedBuild,x:target.x,y:target.y},this.time,s.met,s.time,this.camera,null,g.selectedBuild==='beacon'?studied:null);ring(c,0,5,BUILDINGS[g.selectedBuild].radius+8,valid?'#d2ff99':'#ff9b8e',3);c.restore();c.globalAlpha=1;}
       this.drawEffects(c,dt);c.restore();
       if(!s.training&&this.immersive&&this.intensity>0)this.atmosphere(c,p);
       this.waypointArrow(c);

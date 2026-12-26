@@ -6,7 +6,7 @@ export async function build() {
   let html = await read('game/shell.html');
   const css = await read('game/style.css');
   html = html.replace(/<link[^>]*href="style.css"[^>]*>/, () => `<style>${css}</style>`);
-  for (const name of ['motion', 'core', 'saves', 'portraits', 'landscape', 'planet-surface', 'flight-model', 'orbital-art', 'space-flight', 'minerals', 'habitat', 'workbench', 'solar-panel', 'renderer-2d', 'tutorial', 'motion-editor', 'mobile', 'app']) {
+  for (const name of ['motion', 'core', 'saves', 'portraits', 'landscape', 'planet-surface', 'flight-model', 'orbital-art', 'space-flight', 'minerals', 'habitat', 'workbench', 'solar-panel', 'beacon', 'renderer-2d', 'tutorial', 'motion-editor', 'mobile', 'app']) {
     const js = await read(`game/${name}.js`);
     if (/<\/script/i.test(js)) throw new Error(`Unsafe closing script tag in ${name}`);
     html = html.replace(`<script src="${name}.js"></script>`, () => `<script>\n${js}\n</script>`);

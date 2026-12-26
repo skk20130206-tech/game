@@ -42,7 +42,7 @@
   const BUILDINGS={
     habitat:{name:'탐험가의 집',icon:'⌂',cost:{iron:12,biomass:8},description:'머무르면 산소를 충전해요.',radius:67},
     solar:{name:'태양광 충전기',icon:'▦',cost:{iron:8,crystal:6},description:'근처에서 우주선 연료를 충전해요.',radius:52},
-    beacon:{name:'탐사 비콘',icon:'⌁',cost:{iron:6,crystal:4},description:'주변 자원과 생명체를 표시해요.',radius:32},
+    beacon:{name:'탐사 비콘',icon:'⌁',cost:{iron:6,crystal:4},description:'주변을 스캔하고 이 행성의 유적을 차례로 안내해요.',radius:32},
     workbench:{name:'제작대',icon:'⚒',cost:{iron:16,crystal:4,biomass:8},description:'Lv.2 합금 도구와 Lv.5 공명 도구를 만들어요.',radius:56}
   };
   const RESOURCE_NAMES={iron:'철광석',crystal:'수정',biomass:'식물'};
@@ -573,6 +573,23 @@
       const target=this.signalTarget();
       if(target&&!this.flight)this.waypoint={...target,label:'별빛 신호'};
     }
+    beaconTarget(origin){
+      // A studied record can still be waiting for its signal puzzle.
+      const signal=this.signalTarget();
+      if(signal)return {...signal,label:'별빛 신호',beacon:true};
+      let next=null;
+      for(const r of this.world().relics){
+        if(this.state.relics.includes(r.id))continue;
+        if(!next||dist(origin,r)<dist(origin,next))next=r;
+      }
+      return next?{...next,label:next.name,beacon:true}:null;
+    }
+    finishRelicWaypoint(r){
+      if(!this.waypoint||dist(this.waypoint,r)>=2||this.signalTarget()?.id===r.id)return false;
+      const guided=!!this.waypoint.beacon;
+      this.waypoint=guided?this.beaconTarget(r):null;
+      return guided;
+    }
     oxygenSaving(){return this.state.training?0:oxygenFor(this.state.signals.length,this.state.shipParts.support);}
     restoreSignal(id,tones){
       const target=this.signalTarget(),s=this.state,signal=this.signalFor();
@@ -583,12 +600,12 @@
       if(!Array.isArray(tones)||tones.length!==signal.tones.length||!signal.tones.every((n,i)=>n===tones[i]))
         return{ok:false,reason:'신호의 순서가 달라요. 다시 들어 보세요.'};
       s.signals.push(id);
-      if(this.waypoint&&dist(this.waypoint,target)<2)this.waypoint=null;
+      const guided=this.finishRelicWaypoint(target);
       const before=this.levelInfo().xp;
       this.awardXp(XP_REWARDS.signal,'별빛 신호 복원');
       this.emit('effect',{kind:'relic',x:target.x,y:target.y,color:'#b6f9fe'});
       this.emit('save');
-      return{ok:true,count:s.signals.length,complete:s.signals.length===SIGNALS.length,xp:this.levelInfo().xp-before};
+      return{ok:true,count:s.signals.length,complete:s.signals.length===SIGNALS.length,xp:this.levelInfo().xp-before,...(guided?{guided}:{})};
     }
     // Only queue a real object in the current scene. Movement keys cancel the route.
     approach(id,recipe){
@@ -1176,11 +1193,11 @@
         this.emit('message',{text:'태양광 · '+this.solarReadout()});
       }else if(action==='scan'&&b.type==='beacon'){
         this.scanCooldown=0;const result=this.scan();
-        const target=this.world().relics.filter(r=>!s.relics.includes(r.id)).sort((a,c)=>dist(a,b)-dist(c,b))[0];
-        if(target)this.waypoint={x:target.x,y:target.y,label:target.name};
-        if(b.level===2)for(const c of this.world().creatures)this.discover(c.species);
-        this.emit('message',{text:target?'비콘이 미탐사 유적의 위치를 표시했어요.':'이 행성의 모든 유적을 조사했어요.'});
         if(!result.ok)return result;
+        if(b.level===2)for(const c of this.world().creatures)this.discover(c.species);
+        const target=this.beaconTarget(b);
+        if(target)this.waypoint=target;
+        this.emit('message',{text:target?'비콘 · '+target.label+' 위치를 표시했어요.':'이 행성의 모든 유적을 조사했어요.'});
       }else return{ok:false,reason:'이 건물에서 사용할 수 없는 기능이에요.'};
       this.emit('save');return{ok:true};
     }
@@ -1190,10 +1207,10 @@
       if(!r||dist(r,s.player)>160)return{ok:false,reason:'유적 가까이로 이동하세요.'};
       if(s.relics.includes(id)){this.emit('message',{text:'이미 조사한 '+r.name+'입니다. 다음 별빛 기록을 찾아보세요.'});return{ok:false,reason:'조사 완료'};}
       s.relics.push(id);this.awardXp(XP_REWARDS.relic,'유적 조사');this.addResource('crystal',5);this.addResource('iron',4);this.cooldown=.8;
-      if(this.waypoint&&dist(this.waypoint,r)<2&&this.signalTarget()?.id!==id)this.waypoint=null;
+      const guided=this.finishRelicWaypoint(r);
       this.emit('effect',{kind:'relic',x:r.x,y:r.y,color:this.planet().accent});
       this.emit('message',{text:r.name+' 조사 완료 · 수정 +5 · 철광석 +4'});
-      this.emit('relic-story',{id:r.id,name:r.name,text:SOLAR_GLASS.records[id]||this.planet().name+'의 오래된 탐험가들은 별빛을 모아 길을 남겼습니다. 이 행성의 생명체들도 그 길을 기억하고 있어요.'});
+      this.emit('relic-story',{id:r.id,name:r.name,guided,text:SOLAR_GLASS.records[id]||this.planet().name+'의 오래된 탐험가들은 별빛을 모아 길을 남겼습니다. 이 행성의 생명체들도 그 길을 기억하고 있어요.'});
       this.emit('save');return{ok:true,type:'relic',id};
     }
     rareTarget(){

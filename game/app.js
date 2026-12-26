@@ -838,6 +838,22 @@
     };
     replay();
   }
+  function followBeacon(){
+    const target=game.waypoint;
+    if(!target?.beacon)return;
+    renderer.pan={x:0,y:0};
+    if(!game.approach(target.id))toast('탐험을 재개한 뒤 비콘을 이용하세요.',true);
+  }
+  function beaconLink(guided){
+    if(!guided)return '';
+    const target=game.waypoint;
+    if(!target?.beacon)return '<p class="reward">✓ 이 행성의 유적 조사 완료</p>';
+    return '<button class="primary-button" id="beacon-next">다음 유적으로 이동 · '+target.label+' ('+Math.round(dist(game.state.player,target))+' m)</button>';
+  }
+  function bindBeaconLink(){
+    const button=modal.querySelector('#beacon-next');
+    if(button)button.onclick=()=>{closeModal();followBeacon();};
+  }
   function showSignalReward(v,result){
     const {count,complete,xp}=result;
     const title=complete?'네 개의 별, 하나의 노래':count===1?'별비가 깨어났어요!':'신호가 이어졌어요!';
@@ -845,9 +861,11 @@
       <div class="echo-finale"><canvas width="440" height="178" id="echo-star" aria-label="탐사 드론 별비"></canvas>
       <p>${v.story}</p><strong>${complete?'네 행성의 노래를 품은 별비가 황금빛으로 물들었어요.':count===1?'이제 작은 탐사 드론이 곁에서 산소를 아껴 줘요.':'별비의 산소 회수 기능이 더 강해졌어요.'}</strong></div>
       <div class="echo-gift">${xp?'+'+xp+' XP':'최고 레벨'} · 산소 소모 −${game.oxygenSaving()}%</div>
+      ${beaconLink(result.guided)}
       <div class="echo-actions"><button class="primary-button" id="echo-next">${complete?'별비의 정원 보기':'다음 신호 확인'}</button>
       <button class="subtle-button" id="echo-close">탐험 계속</button></div>`);
     modal.dataset.panel='echo-reward';
+    bindBeaconLink();
     const c=$('echo-star').getContext('2d');
     c.translate(220,84);c.scale(4,4);window.Orbit2D.starDrone(c,.4,count);
     $('echo-next').onclick=showSignals;$('echo-close').onclick=closeModal;
@@ -1340,14 +1358,26 @@
     const description=b.type==='solar'
       ? '이 충전기는 초당 '+solarRate(b)+'%를 채워요. 범위가 겹치면 가장 빠른 한 대만 작동해요. 메뉴를 닫으면 자동으로 충전돼요.'
       : definition.description;
-    const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:b.type==='solar'?['charge','충전 상태 확인',game.solarReadout()]:['scan','주변 탐색','미탐사 유적의 방향을 표시해요'];
+    const target=b.type==='beacon'&&game.beaconTarget(b);
+    const primary=b.type==='habitat'?['rest','집에서 쉬기','산소를 가득 채워요']:
+      b.type==='solar'?['charge','충전 상태 확인',game.solarReadout()]:
+      target?['scan','스캔 후 이동',target.label+' · '+Math.round(dist(game.state.player,target))+' m']:
+      ['scan','주변 스캔','이 행성의 유적 조사 완료'];
     showModal(definition.name,'MY OUTPOST / Lv.'+level,'<p class="modal-intro">'+description+'</p>'+(b.type==='habitat'?surveyLink('house-survey'):'')+productionPanel(b)+(b.type==='habitat'?exhibitLink('house-exhibit',b.exhibit?(b.exhibit===STAR_GARDEN.id?STAR_GARDEN.name:planetName(b.exhibit))+' 전시 중':'전시 선택'):'')+'<div class="interaction-grid"><button data-building-action="'+primary[0]+'">'+primary[1]+'<small>'+primary[2]+'</small></button>'+(b.type==='habitat'?'<button data-building-action="lights">조명 '+(b.lit===false?'켜기':'끄기')+'<small>집 창문의 불빛을 바꿔요</small></button>':'')+'<button data-building-action="upgrade" '+(level===2?'disabled':'')+'>설비 업그레이드<small>'+(level===2?'업그레이드 완료':'철광석 6 · 수정 4')+'</small></button></div><p class="modal-intro">Lv.2: 집은 휴식 시 연료 10%도 보충하고, 충전기는 더 빠르게 충전하며, 비콘은 행성의 모든 생명체를 탐지합니다.</p><button class="primary-button" id="building-close">탐험으로 돌아가기</button>');
     if(!session.active&&b.type==='habitat'){
       bindProduction(b);
       if($('house-survey'))$('house-survey').onclick=showSurvey;
       $('house-exhibit').onclick=()=>showExhibits(id);
     }
-    $('building-close').onclick=closeModal;modal.querySelectorAll('[data-building-action]').forEach(button=>button.onclick=()=>{closeModal();const result=game.useBuilding(id,button.dataset.buildingAction);if(!result.ok)toast(result.reason,true);processEvents();hud(true);});
+    $('building-close').onclick=closeModal;
+    modal.querySelectorAll('[data-building-action]').forEach(button=>button.onclick=()=>{
+      const action=button.dataset.buildingAction;
+      closeModal();
+      const result=game.useBuilding(id,action);
+      if(!result.ok)toast(result.reason,true);
+      else if(action==='scan'&&target)followBeacon();
+      processEvents();hud(true);
+    });
   }
   const cabins=[
     {id:'engine',name:'기관실',action:'전원 복구',log:'끊어진 전선을 이어 붙이자 복도에 등이 하나씩 켜졌다. 태양 전지에서 모은 전력이 함교로 흐른다.'},
@@ -1444,7 +1474,8 @@
       else if(e.type==='relic-story'){
         const alternative=solarOffer();
         showModal(e.name,'ANCIENT SIGNAL / 별빛 기록','<p class="relic-story">'+e.text+'</p><div class="reward">수정 +5 · 철광석 +4</div>'+
-          alternative+'<button id="relic-close" class="subtle-button">탐험 계속하기</button>');
+          alternative+beaconLink(e.guided)+'<button id="relic-close" class="subtle-button">탐험 계속하기</button>');
+        bindBeaconLink();
         if(alternative)$('solar-open').onclick=showSolarGlass;
         $('relic-close').onclick=closeModal;
       }
