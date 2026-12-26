@@ -7,6 +7,7 @@
   const Workbench=root.OrbitWorkbench||require('./workbench.js');
   const SolarPanel=root.OrbitSolarPanel||require('./solar-panel.js');
   const Beacon=root.OrbitBeacon||require('./beacon.js');
+  const Relic=root.OrbitRelic||require('./relic.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
   const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
@@ -92,41 +93,43 @@
     }
     c.restore();
   }
-  function starRelic(c,p,t,active,done){
-    const light=done?'#cbff9b':active?'#acffff':p.light;
-    oval(c,5,9,40,13,'#081b3459');
-    if(active||done){
-      glow(c,0,-44,93,light+'4d');
-      const beam=gradient(c,0,-172,0,-20,[[0,light+'00'],[1,light+'76']]);
-      path(c,[[-30,-172],[30,-172],[9,-22],[-9,-22]],beam);
-      for(let j=0;j<3;j++){
-        c.beginPath();c.ellipse(0,3-j*5,40+j*9,13+j*3,0,0,TAU);
-        c.strokeStyle=light+(j?'63':'cf');c.lineWidth=1.6;c.stroke();
-      }
-    }
-    for(const side of [-1,1]){
-      c.save();c.scale(side,1);
-      path(c,[[9,3],[16,-48],[27,-65],[31,-19],[40,6],[24,10]],'#162d48','#10253e');
-      path(c,[[16,-48],[27,-65],[22,-25],[13,2]],p.color);line(c,26,-34,30,-14,light,2);
-      c.restore();
-    }
-    box(c,-25,-10,50,16,5,'#243954','#677c94');line(c,-18,-6,18,-6,light,2.5);
-    c.translate(0,-43+Math.sin(t*2.2)*4);
-    if(p.id==='solara'&&!active&&!done){
-      c.save();c.scale(.66,.66);solarGlass(c,[true,true,true]);c.restore();
-      return;
-    }
-    path(c,[[0,-26],[15,0],[0,24],[-15,0]],'#315675',light);
-    path(c,[[0,-24],[14,0],[1,-4],[-14,0]],light);
-    path(c,[[0,-4],[0,24],[-14,0]],p.color);
-    path(c,[[0,-14],[7,-1],[0,12],[-7,-1]],light);
+  function starRelic(c,p,t,active,done,site=p,camera=site,player=null){
+    const {faces,center,top}=Relic.project(site,camera);
+    const [x,y]=center,light=active?'#86fcff':done?'#bdffac':p.light;
+    const behind=player&&player.y<site.y&&player.y+12>=site.y+top&&Math.abs(player.x-site.x-x)<55;
+    c.save();
+    oval(c,6,10,48,15,'#081b3459');
+    if(behind)c.globalAlpha*=.32;
     if(active){
-      glow(c,0,0,32,'#b3ffff65');ring(c,0,0,33+Math.sin(t*2)*3,'#d7ffffca',1.5);
+      // Only unresolved signals broadcast a shaft of light.
+      const beam=gradient(c,x,y-128,x,y,[[0,'#a5ffff00'],[1,'#a5ffff83']]);
+      path(c,[[x-29,y-128],[x+29,y-128],[x+8,y],[x-8,y]],beam);
+      glow(c,x,y,80,'#80fcff64');
+      c.beginPath();c.ellipse(0,3,53,24,0,0,TAU);c.strokeStyle='#bfffffcc';c.lineWidth=1.6;c.stroke();
+    }
+    const palette={light,color:active?'#37b9d6':done?'#58ab90':p.id==='solara'?'#feaa39':p.color,
+      dark:active?'#275788':done?'#245c65':p.dark,highlight:'#fffada'};
+    c.lineJoin='round';c.lineWidth=1.25;
+    for(const f of faces)path(c,f.points,palette[f.color]||f.color,f.edge);
+    c.translate(x,y);
+    if(active){
+      ring(c,0,0,34+Math.sin(t*2)*2,'#c4ffff9e',1.5);
       for(let i=0;i<4;i++){
         const a=t*.9+i*TAU/4;
-        oval(c,Math.cos(a)*34,Math.sin(a)*34,2.6,2.6,'#edffff');
+        oval(c,Math.cos(a)*34,Math.sin(a)*34,3,3,'#eaffff');
       }
     }
+    // The silhouettes are legible even when hue or motion cannot be distinguished.
+    oval(c,0,0,12,12,'#11293e');ring(c,0,0,12,light,1.5);
+    if(done){
+      c.lineCap='round';
+      line(c,-6,0,-2,5,light,3.5);line(c,-2,5,7,-5,light,3.5);
+    }else if(active){
+      for(const i of [-1,0,1])line(c,i*5,i? -4:-8,i*5,i?4:8,light,3);
+    }else{
+      path(c,[[0,-9],[3,-3],[8,0],[3,3],[0,9],[-3,3],[-8,0],[-3,-3]],'#fff6b0');
+    }
+    c.restore();
   }
   // Bake the distant gas clouds and star clusters once per viewport, then layer parallax stars above them.
   function dustBand(c,w,h){
@@ -617,9 +620,16 @@
         if(b.type==='beacon'&&Beacon.hit(b,this.camera,point))front={entity:b};
         if(b.type==='workbench')front=Workbench.pick(b,this.camera,point)||front;
       }
+      for(const r of this.game.world().relics){
+        if((!front||r.y>=front.entity.y)&&Relic.hit(r,this.camera,point))front={entity:r};
+      }
       return front;
     }
     labelPoint(e){
+      if(this.mode==='surface'&&this.game.world().relics.includes(e)){
+        const shape=Relic.project(e,this.camera);
+        return this.project(e.x+shape.labelX,e.y+shape.top);
+      }
       if(e.type==='workbench'||e.type==='solar'||e.type==='beacon'){
         const shape=(e.type==='beacon'?Beacon:e.type==='solar'?SolarPanel:Workbench).project(e,this.camera);
         return this.project(e.x+shape.labelX,e.y+shape.top);
@@ -743,7 +753,7 @@
         landingPad(c,p,this.time);
       }
       if(g.moveTarget){ring(c,g.moveTarget.x,g.moveTarget.y,10+Math.sin(this.time*5)*2,'#edf7c7',1.5);}
-      const nearest=g.nearest(),sample=g.surveyNode(),actors=[{kind:'ship',x:0,y:0},...w.nodes.filter(n=>n.hp>0).map(n=>({x:n.x,y:n.y,id:n.id,type:n.type,node:n,kind:'node'})),...w.buildings.map(b=>({x:b.x,y:b.y,id:b.id,building:b,kind:'building'})),...w.relics.map(r=>({...r,kind:'relic'})),...w.creatures.map(v=>({...v,kind:'creature'})),{...s.player,kind:'player'}];
+      const nearest=g.nearest(),sample=g.surveyNode(),actors=[{kind:'ship',x:0,y:0},...w.nodes.filter(n=>n.hp>0).map(n=>({x:n.x,y:n.y,id:n.id,type:n.type,node:n,kind:'node'})),...w.buildings.map(b=>({x:b.x,y:b.y,id:b.id,building:b,kind:'building'})),...w.relics.map(r=>({x:r.x,y:r.y,id:r.id,relic:r,kind:'relic'})),...w.creatures.map(v=>({...v,kind:'creature'})),{...s.player,kind:'player'}];
       const solar=g.solarSource();
       const studied=g.selectedBuild==='beacon'||w.buildings.some(b=>b.type==='beacon')
         ?w.relics.filter(r=>s.relics.includes(r.id)).length:0;
@@ -751,7 +761,7 @@
       const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!(a.building&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!((a.building||a.relic)&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-42*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
@@ -760,7 +770,7 @@
         }
         if(a.kind==='node'&&(a.type==='crystal'||a.type==='iron'))glow(c,0,-18,a.type==='crystal'?78:45,a.type==='crystal'?p.accent+'16':p.light+'0c');
         if(a.kind==='creature')glow(c,0,-20,48,p.light+'0a');
-        if(nearest?.entity?.id===a.id&&a.id){ring(c,0,2,a.kind==='building'?66:35,p.accent+'bb',1.5);}
+        if(!a.relic&&nearest?.entity?.id===a.id&&a.id){ring(c,0,2,a.kind==='building'?66:35,p.accent+'bb',1.5);}
         if(a.kind==='ship'){if(!g.flight)ship(c,this.time,false,false,0,s.shipParts);else{const h=Motion.flightPose(g.flight.kind,g.flight.motion||Motion.DEFAULTS[g.flight.kind],g.flight.age/g.flight.duration).rise;oval(c,0,28,72-h*30,22-h*9,'#05182455');}}
         if(a.kind==='node'){
           if(sample===a.node){
@@ -795,7 +805,15 @@
           c.fillStyle='#dfffff';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText(s.training?'교관 루미 · 대화':s.probeQuest.stage==='complete'?'루미 · 별빛의 메아리':'루미 · 탐사기 복구 임무',0,-92);
           if(g.trainingStep===0){box(c,-93,-148,186,32,12,'#b9f3ed');c.fillStyle='#123946';c.font='bold 12px sans-serif';c.fillText('여기로 와서 인사해 주세요!',0,-127);}
         }
-        if(a.kind==='relic')starRelic(c,p,this.time,g.signalTarget()?.id===a.id,s.relics.includes(a.id)&&g.signalTarget()?.id!==a.id);
+        if(a.kind==='relic'){
+          const action=g.relicAction(a.id);
+          const marked=g.waypoint?.x===a.x&&g.waypoint.y===a.y;
+          if(action!=='signal'&&(marked||nearest?.entity===a.relic)){
+            c.beginPath();c.ellipse(0,2,54+(marked?Math.sin(this.time*3)*3:0),26,0,0,TAU);
+            c.strokeStyle=p.accent;c.lineWidth=marked?3:1.5;c.stroke();
+          }
+          starRelic(c,p,this.immersive&&this.intensity>0?this.time:0,action==='signal',action==='read',a.relic,this.camera,s.player);
+        }
         c.restore();}
       if(!s.training&&s.signals.length&&!g.flight){
         c.save();c.translate(s.player.x-(Math.cos(s.player.angle)<0?-1:1)*43+Math.sin(this.time*1.75)*5,s.player.y-54);starDrone(c,this.time,s.signals.length,p);c.restore();
@@ -803,7 +821,17 @@
       if(g.flight)animatedShip(c,g.flight,this.time,s.shipParts);
       if(g.beam&&g.beam.hit){const b=g.beam,t=clamp((1-b.life/b.duration-b.motion.impact)/(1-b.motion.impact),0,1);c.save();c.globalAlpha=(1-t)*.7;c.translate(b.x,b.y-20);c.rotate(s.player.angle);c.beginPath();c.arc(-12,0,24+t*18,-1.15,1.15);c.strokeStyle=b.tool==='sword'?'#b7efff':b.tool==='axe'?'#d2fa92':'#ffe1a5';c.lineWidth=5*(1-t)+1;c.stroke();c.restore();}
       if(g.scanRing){const t=g.scanRing.age;c.globalAlpha=Math.max(0,1-t/2);ring(c,g.scanRing.x,g.scanRing.y,t*g.scanRing.radius/2,p.accent,3);c.globalAlpha=1;}
-      if(g.waypoint&&(!g.waypoint.id||g.waypoint.id!==g.signalTarget()?.id)){const t=g.waypoint;ring(c,t.x,t.y,36+Math.sin(this.time*3)*4,p.accent,3);if(!(s.training&&g.trainingStep===0)){line(c,t.x,t.y-11,t.x,t.y-78,p.accent,2);path(c,[[t.x-8,t.y-76],[t.x+8,t.y-76],[t.x,t.y-66]],p.accent);c.fillStyle='#f2ffd7';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText(t.label||'목표',t.x,t.y-87);}}
+      if(g.waypoint&&(!g.waypoint.id||g.waypoint.id!==g.signalTarget()?.id)){
+        const t=g.waypoint,site=w.relics.find(r=>r.x===t.x&&r.y===t.y);
+        if(!site)ring(c,t.x,t.y,36+Math.sin(this.time*3)*4,p.accent,3);
+        if(!(s.training&&g.trainingStep===0)&&!(site&&nearest?.entity===site)){
+          const shape=site&&Relic.project(site,this.camera);
+          const x=t.x+(shape?shape.labelX:0),y=t.y+(shape?shape.top-8:-66);
+          if(!site)line(c,x,t.y-11,x,y-12,p.accent,2);
+          path(c,[[x-8,y-10],[x+8,y-10],[x,y]],p.accent);
+          c.fillStyle='#f2ffd7';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText(t.label||'목표',x,y-21);
+        }
+      }
       if(g.selectedBuild){const target=this.mouse||{x:s.player.x+Math.cos(s.player.angle)*105,y:s.player.y+Math.sin(s.player.angle)*105},valid=g.canPlace(g.selectedBuild,target.x,target.y).ok;c.globalAlpha=.65;c.save();c.translate(target.x,target.y);building(c,{type:g.selectedBuild,x:target.x,y:target.y},this.time,s.met,s.time,this.camera,null,g.selectedBuild==='beacon'?studied:null);ring(c,0,5,BUILDINGS[g.selectedBuild].radius+8,valid?'#d2ff99':'#ff9b8e',3);c.restore();c.globalAlpha=1;}
       this.drawEffects(c,dt);c.restore();
       if(!s.training&&this.immersive&&this.intensity>0)this.atmosphere(c,p);

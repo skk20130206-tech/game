@@ -569,6 +569,10 @@
       if(!signal||this.state.signals.includes(signal.id)||this.state.mode!=='surface')return null;
       return this.world().relics.find(r=>r.id===signal.id);
     }
+    relicAction(id){
+      if(this.signalTarget()?.id===id)return 'signal';
+      return this.state.relics.includes(id)?'read':'study';
+    }
     markSignal(){
       const target=this.signalTarget();
       if(target&&!this.flight)this.waypoint={...target,label:'별빛 신호'};
@@ -1042,10 +1046,14 @@
         this.emit('building-menu',menu);return{ok:true,type:'building'};
       }
       if(n.kind==='relic'){
-        if(this.signalTarget()?.id===n.entity.id&&this.state.relics.includes(n.entity.id)){
-          this.emit('signal-puzzle',{id:n.entity.id});return{ok:true,type:'signal'};
+        const r=n.entity;
+        if(!this.state.relics.includes(r.id))return this.studyRelic(r.id);
+        if(this.relicAction(r.id)==='signal'){
+          this.emit('signal-puzzle',{id:r.id});return{ok:true,type:'signal'};
         }
-        return this.studyRelic(n.entity.id);
+        // Reading an archive must not advance the beacon or re-award the discovery.
+        this.emit('relic-story',{...this.relicRecord(r),revisit:true});
+        return{ok:true,type:'relic-record',id:r.id};
       }
       return{ok:false};
     }
@@ -1201,6 +1209,9 @@
       }else return{ok:false,reason:'이 건물에서 사용할 수 없는 기능이에요.'};
       this.emit('save');return{ok:true};
     }
+    relicRecord(r){
+      return {id:r.id,name:r.name,text:SOLAR_GLASS.records[r.id]||this.planet().name+'의 오래된 탐험가들은 별빛을 모아 길을 남겼습니다. 이 행성의 생명체들도 그 길을 기억하고 있어요.'};
+    }
     studyRelic(id){
       if(this.paused||this.travel||this.flight||this.probeCinematic||this.state.mode!=='surface')return{ok:false,reason:'착륙 후 조사하세요.'};
       const r=this.world().relics.find(v=>v.id===id),s=this.state;
@@ -1210,7 +1221,7 @@
       const guided=this.finishRelicWaypoint(r);
       this.emit('effect',{kind:'relic',x:r.x,y:r.y,color:this.planet().accent});
       this.emit('message',{text:r.name+' 조사 완료 · 수정 +5 · 철광석 +4'});
-      this.emit('relic-story',{id:r.id,name:r.name,guided,text:SOLAR_GLASS.records[id]||this.planet().name+'의 오래된 탐험가들은 별빛을 모아 길을 남겼습니다. 이 행성의 생명체들도 그 길을 기억하고 있어요.'});
+      this.emit('relic-story',{...this.relicRecord(r),guided});
       this.emit('save');return{ok:true,type:'relic',id};
     }
     rareTarget(){
