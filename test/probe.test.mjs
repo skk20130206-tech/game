@@ -4,8 +4,85 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {Game,PROBE,probePose}=require('../game/core.js');
 require('../game/portraits.js');
-const {drawProbe}=require('../game/renderer-2d.js');
+const {Renderer,drawProbe}=require('../game/renderer-2d.js');
+const Probe=require('../game/probe.js');
 const tick=(g,seconds,input={})=>{for(let i=0;i<Math.ceil(seconds*60);i++)g.tick(1/60,input);};
+
+function scene(g,width=384,height=824,zoom=.8){
+  const r=new Renderer({width,height,getContext:()=>({})},null,g);
+  r.zoom=zoom;
+  return r;
+}
+function tap(r,x,y){
+  const p=r.project(PROBE.x+x,PROBE.y+y);
+  return r.surfaceAt(p.x,p.y)?.id;
+}
+
+test('probe taps follow the dish and detached array at desktop and phone zoom levels',()=>{
+  const g=new Game(),s=g.state;
+  s.player={x:PROBE.x,y:PROBE.y+85,angle:-1.57};
+  for(const size of [[1360,800,1],[384,824,.8],[384,824,1.7]]){
+    const r=scene(g,...size);
+    s.probeQuest={stage:'collecting',age:0};
+    const before=g.snapshot();
+    for(const [x,y] of [[0,-20],[-66,29],[60,-32],[34,-90]])assert.equal(tap(r,x,y),PROBE.id);
+    assert.deepEqual(g.snapshot(),before);
+    for(const stage of ['available','complete']){
+      s.probeQuest={stage,age:0};
+      assert.equal(tap(r,-58,-32),PROBE.id);
+      assert.equal(tap(r,0,-101),PROBE.id);
+      assert.notEqual(tap(r,-66,29),PROBE.id);
+    }
+  }
+  s.planet='nix';
+  assert.notEqual(tap(scene(g),0,-20),PROBE.id);
+  s.planet='verdant';s.training=true;
+  assert.notEqual(tap(scene(g),0,-20),PROBE.id);
+});
+
+test('probe feet stay grounded while the receiver and label shift with perspective, and nearer ore wins',()=>{
+  const g=new Game(),s=g.state;
+  s.player={x:PROBE.x,y:PROBE.y+85,angle:0};
+  const r=scene(g,1360,800,1);
+  for(const side of [-1,1]){
+    r.camera={x:PROBE.x+side*280,y:PROBE.y+85};
+    const shape=Probe.project(s.probeQuest,r.camera);
+    assert.ok(shape.faces.some(f=>f.points.some(([x,y])=>x===-44&&y===24)));
+    assert.ok(shape.tip[0]*side < -40);
+    assert.equal(tap(r,...shape.tip),PROBE.id);
+    assert.notEqual(tap(r,-shape.tip[0],shape.tip[1]),PROBE.id);
+    assert.deepEqual(r.labelPoint(g.probeEntity()),r.project(PROBE.x+shape.tip[0],PROBE.y+shape.top));
+  }
+  r.reset();
+  const ore=g.world().nodes.find(n=>n.type==='crystal');
+  Object.assign(ore,{x:PROBE.x,y:PROBE.y+32,size:1.28});
+  assert.equal(tap(r,0,-20),ore.id);
+  ore.hp=0;
+  assert.equal(tap(r,0,-20),PROBE.id);
+});
+
+test('distant panel taps approach the probe, wait for confirmation and survive a mid-repair reload',()=>{
+  const g=new Game(),s=g.state;
+  g.collectStarterTools();g.startProbeQuest();g.finishProbeScene();
+  s.player={x:PROBE.x,y:PROBE.y+220,angle:-1.57};
+  s.inventory={...PROBE.cost};g.events.length=0;
+  const r=scene(g),id=tap(r,60,-32);
+  assert.equal(id,PROBE.id);
+  assert.ok(g.approach(id));
+  assert.deepEqual([g.moveTarget.x,g.moveTarget.y],[PROBE.x,PROBE.y]);
+  tick(g,3);
+  assert.equal(g.pendingInteraction,null);
+  assert.equal(g.events.filter(e=>e.type==='probe-menu').length,1);
+  assert.deepEqual(s.inventory,PROBE.cost);
+  assert.ok(g.repairProbe().ok);
+  tick(g,2);
+  assert.notEqual(tap(r,0,-20),PROBE.id);
+  const resumed=new Game(g.snapshot());
+  tick(resumed,3);
+  assert.equal(resumed.state.probeQuest.stage,'complete');
+  assert.equal(tap(scene(resumed),-58,-32),PROBE.id);
+  assert.deepEqual(resumed.state.inventory,{iron:0,biomass:0,crystal:0});
+});
 
 test('legacy saves gain the mission without losing inventory, buildings or progress; training remains separate',()=>{
   const old=new Game().snapshot();delete old.probeQuest;old.inventory.iron=40;

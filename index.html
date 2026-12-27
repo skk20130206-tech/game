@@ -4089,13 +4089,91 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 <script>
 (function(root){
   'use strict';
-  const {Game,productionStatus,PROBE,probePose,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
+  const {PROBE,probePose}=root.OrbitCore||require('./core.js');
+  const {mesh,contains}=root.OrbitHabitat||require('./habitat.js');
+  const {view}=root.OrbitMinerals||require('./minerals.js');
+  // There is one survey probe. Its quest state already determines the pose.
+  let last;
+  function project(quest,camera=PROBE){
+    const {dx,dy}=view(PROBE,camera),{stage,age}=quest;
+    if(last&&last.dx===dx&&last.dy===dy&&last.stage===stage&&last.age===age)return last;
+    const pose=probePose(stage,age),{damage,online,tilt}=pose;
+    const {point,faces,face,block}=mesh(dx,dy);
+    const edge='#18374b',trim='#d6e7d6',teal='#539292',lamp=online?'#baffac':stage==='repairing'?'#79efff':'#ffad56';
+    function walls(low,high,front,side){
+      for(let i=0;i<low.length;i++){
+        const j=(i+1)%low.length;
+        face([low[i],low[j],high[j],high[i]],i<low.length/2?front:side,edge);
+      }
+    }
+    // The detached left array lands flat beside the probe. Its cells and
+    // picking surface stay on the same plane throughout the repair.
+    function panel(side,fall){
+      const cell=(u,v,h=0)=>point(side*(59+fall*7)+u,fall*30+v,
+        38-33*fall-(.42-.36*fall)*v+h);
+      const rect=(x,y,w,d,h)=>[cell(x,y,h),cell(x+w,y,h),cell(x+w,y+d,h),cell(x,y+d,h)];
+      const top=rect(-19,-17,38,34,0);
+      walls(rect(-19,-17,38,34,-3),top,'#456476',edge);
+      face(top,'#97c9cf',edge);
+      for(let i=0;i<3;i++)for(let j=0;j<3;j++)
+        face(rect(-17+i*11.7,-15+j*10.4,10.4,9),['#478aad','#316692','#23476a'][j]);
+    }
+    for(const x of [-32,32]){
+      block(x-12,0,0,24,24,6,'#516d76',trim,edge);
+      block(x-6,2,6,12,13,13,teal,'#799da3',edge);
+    }
+    panel(-1,damage);panel(1,0);
+    block(-36,-13,11,72,29,6,edge,teal,edge);
+    block(-40,-16,16,80,34,40,'#a5c3b8',trim,'#48737b');
+    block(-34,-13,56,68,26,4,'#4d777a','#99b4aa','#365967');
+    const front=(x,z)=>point(x,18,z);
+    const strip=(x,z,w,h,color)=>face([front(x,z),front(x+w,z),front(x+w,z-h),front(x,z-h)],color);
+    strip(-34,51,68,27,edge);
+    strip(-30,48,41,21,online?'#246863':'#102939');
+    strip(-30,21,60,3,'#ffa258');
+    for(let i=0;i<3;i++)strip(17,47-i*8,12,4,online||i===0?lamp:'#536b79');
+    // Rotate the whole receiver about its hinge, including its concave dish.
+    const co=Math.cos(tilt),si=Math.sin(tilt);
+    const mast=(x,y,h)=>point(x*co+h*si,y,60+h*co-x*si);
+    const ring=(w,d,h,count=10)=>Array.from({length:count},(_,i)=>{
+      const a=i*2*Math.PI/count;
+      return mast(Math.cos(a)*w,Math.sin(a)*d,h);
+    });
+    walls(ring(6,6,0,6),ring(4,4,32,6),'#9ebfbd','#38546c');
+    const rim=ring(26,17,46),inner=ring(23,14,46),hub=ring(6,5,38);
+    walls(ring(7,6,30),rim,'#8fadae','#567989');
+    face(rim,trim,edge);
+    face(inner,'#275362',edge);
+    walls(inner,hub,'#477681','#5e959a');
+    face(hub,edge);
+    walls(ring(2,2,38,4),ring(2,2,61,4),trim,edge);
+    const tip=mast(0,0,62);
+    face([[0,-5],[5,0],[0,5],[-5,0]].map(([x,y])=>[tip[0]+x,tip[1]+y]),lamp,edge);
+    const top=Math.min(tip[1]-5,...rim.map(p=>p[1]));
+    last={dx,dy,stage,age,pose,faces,tip,top,lamp,screen:front(-10,37),fault:front(-22,46)};
+    return last;
+  }
+  function hit(quest,camera,p){
+    const x=p.x-PROBE.x,y=p.y-PROBE.y;
+    if(Math.abs(x)>115||y< -190||y>50)return false;
+    return project(quest,camera).faces.some(f=>contains(f.points,x,y));
+  }
+  root.OrbitProbe={project,hit};
+  if(typeof module!=='undefined')module.exports=root.OrbitProbe;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const {Game,productionStatus,PROBE,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   const Habitat=root.OrbitHabitat||require('./habitat.js');
   const {roofBounds}=Habitat;
   const Workbench=root.OrbitWorkbench||require('./workbench.js');
   const SolarPanel=root.OrbitSolarPanel||require('./solar-panel.js');
   const Beacon=root.OrbitBeacon||require('./beacon.js');
+  const Probe=root.OrbitProbe||require('./probe.js');
   const Relic=root.OrbitRelic||require('./relic.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
@@ -4623,28 +4701,40 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     if(b.level===2){c.fillStyle='#e2edb0';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('II',0,39);}
   }
-  function drawProbe(c,quest,time,effects=true){
-    const pose=probePose(quest.stage,quest.age),repair=quest.stage==='repairing',active=pose.online;
-    const shake=effects&&pose.sparks?Math.sin(time*36)*2:0;
-    oval(c,0,16,65,22,'#0a202b55');ring(c,0,8,78,'#a6d7cf40',1);
-    for(const x of [-35,35]){line(c,x*.65,-6,x,24,'#314c55',9);box(c,x-13,20,26,8,3,'#abc0b6','#375965');}
-    c.save();c.translate(shake,0);c.rotate(pose.tilt*.12);
-    box(c,-44,-54,88,62,12,'#b8cec4','#426775');box(c,-36,-45,72,38,6,'#294754','#71929b');
-    box(c,-29,-38,39,23,4,active?'#5cbfb6':repair?'#599daf':'#263843');
-    c.fillStyle=active?'#d9ffe2':'#f2b581';c.font='bold 8px sans-serif';c.textAlign='center';c.fillText(active?'SIGMA 01':repair?'REPAIR':'OFFLINE',-9,-23);
-    for(let i=0;i<3;i++)box(c,18,-37+i*8,12,3,1,active?'#bde994':i===0?'#d69d6c':'#53606a');
-    line(c,-29,-3,28,-3,'#ecaa60',4);box(c,-12,1,24,10,3,'#3c5d66');
-    if(pose.damage>.25){line(c,-30,-50,-18,-40,'#1e3340',2);line(c,-18,-40,-24,-28,'#1e3340',2);line(c,28,-12,40,-20,'#1e3340',2);}
-    // The mast folds down and the detached solar vane falls to the ground.
-    c.save();c.translate(0,-53);c.rotate(pose.tilt);line(c,0,0,0,-46,'#809c9b',7);line(c,-3,0,-3,-46,'#d2e1d3',2);
-    c.save();c.translate(0,-48);c.rotate(effects&&active?Math.sin(time*.8)*.28:0);path(c,[[-28,-18],[-18,1],[0,12],[18,1],[28,-18]],'#c9ded0','#587983');line(c,-25,-17,24,-17,'#91c1bd',3);line(c,0,6,0,-29,'#496976',3);oval(c,0,-30,4,4,active?'#c8ffae':'#e4a16d');
-    if(active&&effects){c.globalAlpha=.2;for(let i=0;i<3;i++)ring(c,0,-34,14+((time*15+i*12)%36),'#c9ffc5',1);c.globalAlpha=1;}c.restore();c.restore();
-    c.save();c.translate(-45-pose.damage*19,-40+pose.damage*61);c.rotate(-.16-pose.damage*.9);box(c,-29,-10,34,34,3,'#284e6c','#8db4bd');for(let i=0;i<3;i++)line(c,-25,-5+i*9,0,-5+i*9,'#69a7b9',1);line(c,-14,-7,-14,20,'#77afbb',1);c.restore();
-    c.save();c.translate(44,-39);c.rotate(.17);box(c,-4,-10,34,34,3,'#2d536e','#8db4bd');for(let i=0;i<3;i++)line(c,0,-5+i*9,25,-5+i*9,'#69a7b9',1);c.restore();c.restore();
-    if(pose.sparks&&effects){for(let i=0;i<10;i++){const phase=(time*2+i*.17)%1,a=i*2.4;line(c,-20+Math.cos(a)*phase*12,-38+Math.sin(a)*phase*12,-20+Math.cos(a)*phase*45,-38+Math.sin(a)*phase*45,'#ffce7fcc',1.5);}}
-    if(pose.smoke&&effects)for(let i=0;i<6;i++){const f=(time*.22+i/6)%1;c.globalAlpha=(1-f)*pose.smoke*.55;oval(c,-22+Math.sin(i*2+f*4)*14,-35-f*105,8+f*17,9+f*14,'#29414b');}c.globalAlpha=1;
+  function drawProbe(c,quest,time,effects=true,camera=PROBE){
+    const {pose,faces,screen,tip,lamp,fault}=Probe.project(quest,camera);
+    const repair=quest.stage==='repairing',active=pose.online;
+    c.save();
+    oval(c,0,13,65,22,'#0a202b55');
+    c.lineJoin='round';c.lineWidth=1.2;
+    if(pose.sparks&&effects)c.translate(Math.sin(time*36)*2,0);
+    for(const f of faces)path(c,f.points,f.color,f.edge);
+    c.textAlign='center';c.font='bold 8px sans-serif';c.fillStyle=lamp;
+    c.fillText(active?'SIGMA 01':repair?'REPAIR':'OFFLINE',screen[0],screen[1]+3,37);
+    if(pose.damage>.25){
+      const [x,y]=fault;
+      line(c,x-6,y-9,x+4,y+2,'#102830',2);line(c,x+4,y+2,x-2,y+10,'#102830',2);
+    }
+    if(active&&effects){
+      glow(c,tip[0],tip[1],17,'#baffac77');
+      for(let i=0;i<3;i++)ring(c,tip[0],tip[1],14+(time*15+i*12)%36,'#c9ffc54d',1);
+    }
+    if(pose.sparks&&effects)for(let i=0;i<10;i++){
+      const phase=(time*2+i*.17)%1,a=i*2.4,x=Math.cos(a)*phase,y=Math.sin(a)*phase;
+      line(c,fault[0]+x*12,fault[1]+y*12,fault[0]+x*45,fault[1]+y*45,'#ffce7fcc',1.5);
+    }
+    if(pose.smoke&&effects){
+      c.save();
+      for(let i=0;i<6;i++){
+        const f=(time*.22+i/6)%1;
+        c.globalAlpha=(1-f)*pose.smoke*.55;
+        oval(c,fault[0]+Math.sin(i*2+f*4)*14,fault[1]-f*105,8+f*17,9+f*14,'#29414b');
+      }
+      c.restore();
+    }
     if(repair){const r=pose.progress;ring(c,0,-25,62,'#8aefe47a',2);for(const x of [-75,75]){line(c,x,18,x*.65,-22,'#9bbfbd',6);line(c,x*.65,-22,x*.35,-35-Math.sin(r*12)*8,'#d1dcca',5);oval(c,x*.35,-35-Math.sin(r*12)*8,5,5,'#b9fff0');}if(effects)glow(c,0,-28,60,'#80eedf22');}
-    c.textAlign='center';c.font='bold 10px sans-serif';c.fillStyle=quest.stage==='complete'?'#d9ffad':'#f4d4a2';c.fillText(quest.stage==='complete'?'탐사기 복구 완료':quest.stage==='collecting'?'고장 난 탐사기 · E 확인':'SIGMA / 신호 탐사기',0,53);
+    c.textAlign='center';c.font='bold 10px sans-serif';c.fillStyle=quest.stage==='complete'?'#d9ffad':'#f4d4a2';c.fillText(quest.stage==='complete'?'탐사기 복구 완료':quest.stage==='collecting'?'고장 난 탐사기':'SIGMA / 신호 탐사기',0,55);
+    c.restore();
   }
   class Renderer{
     constructor(canvas,radar,game){
@@ -4686,9 +4776,16 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       for(const r of this.game.world().relics){
         if((!front||r.y>=front.entity.y)&&Relic.hit(r,this.camera,point))front={entity:r};
       }
+      const probe=this.game.probeEntity();
+      if(probe&&!this.game.probeCinematic&&(!front||probe.y>=front.entity.y)&&
+         Probe.hit(this.game.state.probeQuest,this.camera,point))return {entity:probe};
       return front;
     }
     labelPoint(e){
+      if(e.id===PROBE.id){
+        const shape=Probe.project(this.game.state.probeQuest,this.camera);
+        return this.project(e.x+shape.tip[0],e.y+shape.top);
+      }
       if(e.type==='biomass'){
         const parts=Minerals.project(e,Minerals.view(e,this.camera));
         let top=0,left=Infinity,right=-Infinity;
@@ -4834,8 +4931,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!((a.building||a.relic)&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
-            pos.y>=-42*this.scale&&pos.y<=this.height+190*this.scale))continue;
+        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+            pos.y>=-50*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
           const scale=a.kind==='building'||a.kind==='probe'?2:1;
@@ -4860,7 +4957,16 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
           const b=a.building;
           building(c,b,this.immersive&&this.intensity>0?this.time:0,s.met,s.time,this.camera,s.player,b===solar?s.fuel:b.type==='beacon'?studied:null);
         }
-        if(a.kind==='probe'){if(g.probeCinematic)c.scale(1.65,1.65);drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0);}
+        if(a.kind==='probe'){
+          if(g.probeCinematic){
+            // Even at maximum phone zoom keep the folding receiver in frame.
+            const scale=Math.min(1.65,Math.max(1,(this.height*.53-12)/this.scale-10)/145);
+            c.scale(scale,scale);
+          }else if(s.player.y<a.y&&Probe.hit(s.probeQuest,this.camera,{x:s.player.x,y:s.player.y-20})){
+            c.globalAlpha=.38;
+          }
+          drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0,this.camera);
+        }
         if(a.kind==='creature'){
           const rare=SPECIES[a.species].home;
           if(rare){
@@ -6103,9 +6209,12 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     c.translate(220,84);c.scale(4,4);window.Orbit2D.starDrone(c,.4,count);
     $('echo-next').onclick=showSignals;$('echo-close').onclick=closeModal;
   }
+  function probeMaterialsReady(s){
+    return Object.entries(PROBE.cost).every(([r,n])=>s.inventory[r]>=n);
+  }
   function showProbeQuest(){
     if(session.active||game.probeCinematic)return;
-    const s=game.state,q=s.probeQuest,home=s.mode==='surface'&&s.planet==='verdant',ready=Object.entries(PROBE.cost).every(([r,n])=>s.inventory[r]>=n),near=home&&dist(s.player,PROBE)<160;
+    const s=game.state,q=s.probeQuest,home=s.mode==='surface'&&s.planet==='verdant',ready=probeMaterialsReady(s),near=home&&dist(s.player,PROBE)<160;
     if(q.stage==='complete'){showSignals();return;}
     const available=q.stage==='available';
     const node=game.probeGatherTarget(),tool=node&&RESOURCE_TOOLS[node.type];
@@ -6738,9 +6847,16 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     lastProductionState=s;productionCheck=s.time+1;readyHouses=count;
   }
+  function probeActionLabel(s){
+    if(s.probeQuest.stage==='complete')return s.signals.length===SIGNALS.length?'별비의 정원':'신호 확인';
+    if(s.probeQuest.stage==='collecting')
+      return probeMaterialsReady(s)?'수리 확인':'재료 확인';
+    return '첫 가동 안내';
+  }
   function hud(force=false){
     updateProductionNotice(force);
     const s=game.state,p=game.planet(),space=s.mode==='space',nearest=game.nearest(),flight=game.flight;
+    const probeLabel=nearest?.kind==='probe'?probeActionLabel(s):null;
     const relicAction=nearest?.kind==='relic'?game.relicAction(nearest.entity.id):null;
     const orbitTarget=space&&!s.training&&!game.travel?salvageTarget(nearest):null;
     const docking=PLANETS.includes(orbitTarget),survey=game.surveyStatus();
@@ -6810,11 +6926,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     else if(relicAction){
       hint=relicAction==='signal'?'별빛 신호 · 유적을 눌러 해독하기':relicAction==='read'?'조사 완료 · 별빛 기록 다시 읽기':nearest.entity.name+' · 별빛 기록 조사';
     }
-    else if(nearest){if(nearest.kind==='node'){const id=RESOURCE_TOOLS[nearest.entity.type],tool=TOOLS[id];hint=RESOURCE_NAMES[nearest.entity.type]+' · '+(!s.tools.includes(id)?tool.name+' 필요 · 도구 받기':s.equippedTool!==id?tool.key+'번 '+tool.name+' 장착 필요':tool.name+'로 채굴 · E 길게 누르기');}else if(nearest.kind==='creature')hint=SPECIES[nearest.entity.species].name+'에게 인사하기';else if(nearest.kind==='ship')hint='우주선 탑승 · 이륙';else if(nearest.kind==='npc')hint='루미 · 대화하기';else if(nearest.kind==='probe')hint='루미의 탐사기 · 복구 임무';else hint=BUILDINGS[nearest.entity.type].name+' · 사용하기';}
+    else if(nearest){if(nearest.kind==='node'){const id=RESOURCE_TOOLS[nearest.entity.type],tool=TOOLS[id];hint=RESOURCE_NAMES[nearest.entity.type]+' · '+(!s.tools.includes(id)?tool.name+' 필요 · 도구 받기':s.equippedTool!==id?tool.key+'번 '+tool.name+' 장착 필요':tool.name+'로 채굴 · E 길게 누르기');}else if(nearest.kind==='creature')hint=SPECIES[nearest.entity.species].name+'에게 인사하기';else if(nearest.kind==='ship')hint='우주선 탑승 · 이륙';else if(nearest.kind==='npc')hint='루미 · 대화하기';else if(probeLabel)hint='루미의 탐사기 · '+probeLabel;else hint=BUILDINGS[nearest.entity.type].name+' · 사용하기';}
     $('interaction-hint').querySelector('kbd').textContent=key;$('interaction-hint').querySelector('span').textContent=hint;
     const gathering=nearest?.kind==='node'&&s.equippedTool===RESOURCE_TOOLS[nearest.entity.type];
     const relicLabel=relicAction==='signal'?'신호 해독':relicAction==='read'?'기록 읽기':'조사하기';
-    setText('interact-label',gathering?RESOURCE_NAMES[nearest.entity.type]+' 채집':nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':nearSite===ORE?(s.equippedTool==='pickaxe'?'채굴':'곡괭이'):nearSite===WRECK?'승선':space&&!s.training&&!nearest?'신호':space?'착륙':nearest?.kind==='probe'?'탐사기 확인':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':relicAction?relicLabel:nearest?.kind==='building'?'사용하기':'채굴 / 교류');
+    setText('interact-label',probeLabel||(gathering?RESOURCE_NAMES[nearest.entity.type]+' 채집':nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':nearSite===ORE?(s.equippedTool==='pickaxe'?'채굴':'곡괭이'):nearSite===WRECK?'승선':space&&!s.training&&!nearest?'신호':space?'착륙':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':relicAction?relicLabel:nearest?.kind==='building'?'사용하기':'채굴 / 교류'));
     setText('field-status',s.training?'TRAINING / 안전한 실습 공간':'유적 '+s.relics.length+' / 15'+(s.companion?' · 동행 중':'')+' · '+Math.round(1000/renderer.frameMs)+' FPS');const actor=space?s.ship:s.player;setText('coordinate-label','X '+String(Math.round(actor.x)).padStart(4,'0')+' / Y '+String(Math.round(actor.y)).padStart(4,'0'));setText('day-label','탐험 '+(Math.floor(s.time/600)+1)+'일째');
     const nearHome=!space&&(dist(s.player,{x:0,y:0})<180||game.world().buildings.some(b=>b.type==='habitat'&&dist(s.player,b)<150));
     setText('status-label',game.paused?'탐험 일시 정지':s.training?'훈련 기지 · 산소 안전 공급':nearHome?'안전 구역 · 산소 충전 중':s.oxygen<25?'산소 부족 · 집이나 우주선으로 돌아가세요':space?game.boosting&&s.salvage.shield?'성운 보호막 작동 · 가속 연료 '+SHIELD.savings[s.salvage.shield]+'% 절약':'항법 장치 정상':'2D 탐사 장비 정상');

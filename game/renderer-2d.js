@@ -1,12 +1,13 @@
 (function(root){
   'use strict';
-  const {Game,productionStatus,PROBE,probePose,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
+  const {Game,productionStatus,PROBE,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   const Habitat=root.OrbitHabitat||require('./habitat.js');
   const {roofBounds}=Habitat;
   const Workbench=root.OrbitWorkbench||require('./workbench.js');
   const SolarPanel=root.OrbitSolarPanel||require('./solar-panel.js');
   const Beacon=root.OrbitBeacon||require('./beacon.js');
+  const Probe=root.OrbitProbe||require('./probe.js');
   const Relic=root.OrbitRelic||require('./relic.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
@@ -534,28 +535,40 @@
     }
     if(b.level===2){c.fillStyle='#e2edb0';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('II',0,39);}
   }
-  function drawProbe(c,quest,time,effects=true){
-    const pose=probePose(quest.stage,quest.age),repair=quest.stage==='repairing',active=pose.online;
-    const shake=effects&&pose.sparks?Math.sin(time*36)*2:0;
-    oval(c,0,16,65,22,'#0a202b55');ring(c,0,8,78,'#a6d7cf40',1);
-    for(const x of [-35,35]){line(c,x*.65,-6,x,24,'#314c55',9);box(c,x-13,20,26,8,3,'#abc0b6','#375965');}
-    c.save();c.translate(shake,0);c.rotate(pose.tilt*.12);
-    box(c,-44,-54,88,62,12,'#b8cec4','#426775');box(c,-36,-45,72,38,6,'#294754','#71929b');
-    box(c,-29,-38,39,23,4,active?'#5cbfb6':repair?'#599daf':'#263843');
-    c.fillStyle=active?'#d9ffe2':'#f2b581';c.font='bold 8px sans-serif';c.textAlign='center';c.fillText(active?'SIGMA 01':repair?'REPAIR':'OFFLINE',-9,-23);
-    for(let i=0;i<3;i++)box(c,18,-37+i*8,12,3,1,active?'#bde994':i===0?'#d69d6c':'#53606a');
-    line(c,-29,-3,28,-3,'#ecaa60',4);box(c,-12,1,24,10,3,'#3c5d66');
-    if(pose.damage>.25){line(c,-30,-50,-18,-40,'#1e3340',2);line(c,-18,-40,-24,-28,'#1e3340',2);line(c,28,-12,40,-20,'#1e3340',2);}
-    // The mast folds down and the detached solar vane falls to the ground.
-    c.save();c.translate(0,-53);c.rotate(pose.tilt);line(c,0,0,0,-46,'#809c9b',7);line(c,-3,0,-3,-46,'#d2e1d3',2);
-    c.save();c.translate(0,-48);c.rotate(effects&&active?Math.sin(time*.8)*.28:0);path(c,[[-28,-18],[-18,1],[0,12],[18,1],[28,-18]],'#c9ded0','#587983');line(c,-25,-17,24,-17,'#91c1bd',3);line(c,0,6,0,-29,'#496976',3);oval(c,0,-30,4,4,active?'#c8ffae':'#e4a16d');
-    if(active&&effects){c.globalAlpha=.2;for(let i=0;i<3;i++)ring(c,0,-34,14+((time*15+i*12)%36),'#c9ffc5',1);c.globalAlpha=1;}c.restore();c.restore();
-    c.save();c.translate(-45-pose.damage*19,-40+pose.damage*61);c.rotate(-.16-pose.damage*.9);box(c,-29,-10,34,34,3,'#284e6c','#8db4bd');for(let i=0;i<3;i++)line(c,-25,-5+i*9,0,-5+i*9,'#69a7b9',1);line(c,-14,-7,-14,20,'#77afbb',1);c.restore();
-    c.save();c.translate(44,-39);c.rotate(.17);box(c,-4,-10,34,34,3,'#2d536e','#8db4bd');for(let i=0;i<3;i++)line(c,0,-5+i*9,25,-5+i*9,'#69a7b9',1);c.restore();c.restore();
-    if(pose.sparks&&effects){for(let i=0;i<10;i++){const phase=(time*2+i*.17)%1,a=i*2.4;line(c,-20+Math.cos(a)*phase*12,-38+Math.sin(a)*phase*12,-20+Math.cos(a)*phase*45,-38+Math.sin(a)*phase*45,'#ffce7fcc',1.5);}}
-    if(pose.smoke&&effects)for(let i=0;i<6;i++){const f=(time*.22+i/6)%1;c.globalAlpha=(1-f)*pose.smoke*.55;oval(c,-22+Math.sin(i*2+f*4)*14,-35-f*105,8+f*17,9+f*14,'#29414b');}c.globalAlpha=1;
+  function drawProbe(c,quest,time,effects=true,camera=PROBE){
+    const {pose,faces,screen,tip,lamp,fault}=Probe.project(quest,camera);
+    const repair=quest.stage==='repairing',active=pose.online;
+    c.save();
+    oval(c,0,13,65,22,'#0a202b55');
+    c.lineJoin='round';c.lineWidth=1.2;
+    if(pose.sparks&&effects)c.translate(Math.sin(time*36)*2,0);
+    for(const f of faces)path(c,f.points,f.color,f.edge);
+    c.textAlign='center';c.font='bold 8px sans-serif';c.fillStyle=lamp;
+    c.fillText(active?'SIGMA 01':repair?'REPAIR':'OFFLINE',screen[0],screen[1]+3,37);
+    if(pose.damage>.25){
+      const [x,y]=fault;
+      line(c,x-6,y-9,x+4,y+2,'#102830',2);line(c,x+4,y+2,x-2,y+10,'#102830',2);
+    }
+    if(active&&effects){
+      glow(c,tip[0],tip[1],17,'#baffac77');
+      for(let i=0;i<3;i++)ring(c,tip[0],tip[1],14+(time*15+i*12)%36,'#c9ffc54d',1);
+    }
+    if(pose.sparks&&effects)for(let i=0;i<10;i++){
+      const phase=(time*2+i*.17)%1,a=i*2.4,x=Math.cos(a)*phase,y=Math.sin(a)*phase;
+      line(c,fault[0]+x*12,fault[1]+y*12,fault[0]+x*45,fault[1]+y*45,'#ffce7fcc',1.5);
+    }
+    if(pose.smoke&&effects){
+      c.save();
+      for(let i=0;i<6;i++){
+        const f=(time*.22+i/6)%1;
+        c.globalAlpha=(1-f)*pose.smoke*.55;
+        oval(c,fault[0]+Math.sin(i*2+f*4)*14,fault[1]-f*105,8+f*17,9+f*14,'#29414b');
+      }
+      c.restore();
+    }
     if(repair){const r=pose.progress;ring(c,0,-25,62,'#8aefe47a',2);for(const x of [-75,75]){line(c,x,18,x*.65,-22,'#9bbfbd',6);line(c,x*.65,-22,x*.35,-35-Math.sin(r*12)*8,'#d1dcca',5);oval(c,x*.35,-35-Math.sin(r*12)*8,5,5,'#b9fff0');}if(effects)glow(c,0,-28,60,'#80eedf22');}
-    c.textAlign='center';c.font='bold 10px sans-serif';c.fillStyle=quest.stage==='complete'?'#d9ffad':'#f4d4a2';c.fillText(quest.stage==='complete'?'탐사기 복구 완료':quest.stage==='collecting'?'고장 난 탐사기 · E 확인':'SIGMA / 신호 탐사기',0,53);
+    c.textAlign='center';c.font='bold 10px sans-serif';c.fillStyle=quest.stage==='complete'?'#d9ffad':'#f4d4a2';c.fillText(quest.stage==='complete'?'탐사기 복구 완료':quest.stage==='collecting'?'고장 난 탐사기':'SIGMA / 신호 탐사기',0,55);
+    c.restore();
   }
   class Renderer{
     constructor(canvas,radar,game){
@@ -597,9 +610,16 @@
       for(const r of this.game.world().relics){
         if((!front||r.y>=front.entity.y)&&Relic.hit(r,this.camera,point))front={entity:r};
       }
+      const probe=this.game.probeEntity();
+      if(probe&&!this.game.probeCinematic&&(!front||probe.y>=front.entity.y)&&
+         Probe.hit(this.game.state.probeQuest,this.camera,point))return {entity:probe};
       return front;
     }
     labelPoint(e){
+      if(e.id===PROBE.id){
+        const shape=Probe.project(this.game.state.probeQuest,this.camera);
+        return this.project(e.x+shape.tip[0],e.y+shape.top);
+      }
       if(e.type==='biomass'){
         const parts=Minerals.project(e,Minerals.view(e,this.camera));
         let top=0,left=Infinity,right=-Infinity;
@@ -745,8 +765,8 @@
       const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!((a.building||a.relic)&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
-            pos.y>=-42*this.scale&&pos.y<=this.height+190*this.scale))continue;
+        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+            pos.y>=-50*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
           const scale=a.kind==='building'||a.kind==='probe'?2:1;
@@ -771,7 +791,16 @@
           const b=a.building;
           building(c,b,this.immersive&&this.intensity>0?this.time:0,s.met,s.time,this.camera,s.player,b===solar?s.fuel:b.type==='beacon'?studied:null);
         }
-        if(a.kind==='probe'){if(g.probeCinematic)c.scale(1.65,1.65);drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0);}
+        if(a.kind==='probe'){
+          if(g.probeCinematic){
+            // Even at maximum phone zoom keep the folding receiver in frame.
+            const scale=Math.min(1.65,Math.max(1,(this.height*.53-12)/this.scale-10)/145);
+            c.scale(scale,scale);
+          }else if(s.player.y<a.y&&Probe.hit(s.probeQuest,this.camera,{x:s.player.x,y:s.player.y-20})){
+            c.globalAlpha=.38;
+          }
+          drawProbe(c,s.probeQuest,this.time,this.immersive&&this.intensity>0,this.camera);
+        }
         if(a.kind==='creature'){
           const rare=SPECIES[a.species].home;
           if(rare){
