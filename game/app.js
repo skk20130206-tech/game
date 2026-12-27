@@ -1687,7 +1687,7 @@
   window.addEventListener('blur',()=>{clearInput();game.paused=true;renderer.stopHaptics();updateEngineAudio();save();});window.addEventListener('focus',()=>{lastFrame=performance.now();game.paused=startOpen||modal.open||document.hidden;});
   document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();clearInput();game.paused=startOpen||document.hidden||modal.open;if(document.hidden){renderer.stopHaptics();updateEngineAudio();save();}});window.addEventListener('pagehide',()=>{renderer.stopHaptics();save();});
   let viewDrag=null;
-  function clickWorld(event){
+  function clickWorld(event,pressed){
     if(game.paused||game.travel||game.flight||game.probeCinematic)return;const r=$('world').getBoundingClientRect(),p=renderer.unproject(event.clientX-r.left,event.clientY-r.top);$('world').focus({preventScroll:true});
     if(game.state.mode==='space'){
       const site=renderer.siteAt(event.clientX-r.left,event.clientY-r.top);
@@ -1703,7 +1703,7 @@
     if(game.selectedBuild){const result=game.build(game.selectedBuild,p.x,p.y);if(result.ok)toggleBuild(false);processEvents();return;}
     if(game.state.mode==='surface'){
       const candidates=[...game.world().nodes.filter(n=>n.hp>0),...game.world().creatures,...game.world().buildings,...game.world().relics,...(game.trainingNpc()?[game.trainingNpc()]:[]),...game.questEntities()];
-      const hit=renderer.pickSurface(event.clientX-r.left,event.clientY-r.top);
+      const hit=renderer.pickSurface(event.clientX-r.left,event.clientY-r.top,pressed);
       const target=hit?.entity||candidates.map(n=>({n,point:renderer.project(n.x,n.y-20)})).filter(v=>v.point.visible&&Math.hypot(v.point.x-(event.clientX-r.left),v.point.y-(event.clientY-r.top))<42).sort((a,b)=>Math.hypot(a.point.x-(event.clientX-r.left),a.point.y-(event.clientY-r.top))-Math.hypot(b.point.x-(event.clientX-r.left),b.point.y-(event.clientY-r.top)))[0]?.n;
       if(target&&dist(target,game.state.player)<145){game.pendingInteraction=null;game.moveTarget=null;game.interact(target.id,hit?.recipe);processEvents();return;}
       if(target){if(session.active){game.pendingInteraction=target.id;game.moveTarget={x:target.x,y:target.y};}else if(!game.approach(target.id,hit?.recipe))return;toast('대상에게 다가가 상호작용합니다.');return;}
@@ -1711,13 +1711,25 @@
     game.pendingInteraction=null;const limit=game.state.mode==='surface'?WORLD_LIMIT-40:2250;game.moveTarget={x:clamp(p.x,-limit,limit),y:clamp(p.y,-limit,limit)};
   }
   $('world').addEventListener('pointerdown',e=>{
-    if(e.button!==0||game.paused||game.flight||game.probeCinematic)return;ensureAudio();viewDrag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,dragged:false};$('world').setPointerCapture?.(e.pointerId);
+    if(e.button!==0||game.paused||game.flight||game.probeCinematic)return;
+    ensureAudio();
+    viewDrag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,dragged:false,time:e.timeStamp};
+    if(game.state.mode==='surface'&&!game.selectedBuild){
+      const r=$('world').getBoundingClientRect();
+      viewDrag.pressed=renderer.surfaceAt(e.clientX-r.left,e.clientY-r.top);
+    }
+    $('world').setPointerCapture?.(e.pointerId);
   });
   $('world').addEventListener('pointermove',e=>{
     if(viewDrag&&viewDrag.id===e.pointerId){const dx=e.clientX-viewDrag.x,dy=e.clientY-viewDrag.y;if(Math.hypot(e.clientX-viewDrag.startX,e.clientY-viewDrag.startY)>6)viewDrag.dragged=true;if(viewDrag.dragged){renderer.orbit(dx,dy);renderer.mouse=null;}viewDrag.x=e.clientX;viewDrag.y=e.clientY;}
     if(game.selectedBuild&&!viewDrag?.dragged){const r=$('world').getBoundingClientRect();renderer.mouse=renderer.unproject(e.clientX-r.left,e.clientY-r.top);}
   });
-  $('world').addEventListener('pointerup',e=>{if(viewDrag?.id===e.pointerId){const clicked=!viewDrag.dragged;viewDrag=null;if(clicked)clickWorld(e);}});
+  $('world').addEventListener('pointerup',e=>{
+    if(viewDrag?.id!==e.pointerId)return;
+    const {dragged,pressed,time}=viewDrag;
+    viewDrag=null;
+    if(!dragged)clickWorld(e,e.timeStamp-time<=350?pressed:null);
+  });
   $('world').addEventListener('pointercancel',()=>{viewDrag=null;renderer.mouse=null;});$('world').addEventListener('lostpointercapture',()=>{viewDrag=null;});
   $('world').addEventListener('pointerleave',()=>{if(!viewDrag)renderer.mouse=null;});
   $('world').addEventListener('wheel',e=>{e.preventDefault();if(!game.paused)renderer.zoomBy(e.deltaY);},{passive:false});

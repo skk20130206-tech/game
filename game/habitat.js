@@ -3,7 +3,8 @@
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const cache=new WeakMap();
   const crate={x:-47,y:14,halfWidth:19,halfHeight:17};
-  // Shared by the buildings. The floor stays fixed at z=0.
+  const circle=Array.from({length:24},(_,i)=>[Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)]);
+  // Shared surface projection. The floor stays fixed at z=0.
   function mesh(dx,dy){
     const point=(x,y,z)=>{
       const k=1/(1-z/820);
@@ -27,7 +28,19 @@
       }
       face(high,top,seam);
     }
-    return {point,faces,face,block};
+    // Scale the body to a unit sphere. Its visible rim is the circle of
+    // tangencies from the camera, perpendicular to the viewing direction.
+    function ellipsoid(z,rx,ry,rz){
+      const cx=-dx*820/rx,cy=(.84-dy)*820/ry,cz=(820-z)/rz;
+      const len=Math.hypot(cx,cy,cz),flat=Math.hypot(cx,cy);
+      const u=cy/flat,v=cx/flat,r=Math.sqrt(1-1/(len*len));
+      return circle.map(([cos,sin])=>point(
+        rx*(cx/(len*len)+r*(u*cos+v*cz/len*sin)),
+        ry*(cy/(len*len)+r*(-v*cos+u*cz/len*sin)),
+        z+rz*(cz/(len*len)-r*flat/len*sin)
+      ));
+    }
+    return {point,faces,face,block,ellipsoid};
   }
   function contains(points,x,y){
     return points.every(([u,v],i)=>{

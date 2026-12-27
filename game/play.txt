@@ -3730,7 +3730,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const cache=new WeakMap();
   const crate={x:-47,y:14,halfWidth:19,halfHeight:17};
-  // Shared by the buildings. The floor stays fixed at z=0.
+  const circle=Array.from({length:24},(_,i)=>[Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)]);
+  // Shared surface projection. The floor stays fixed at z=0.
   function mesh(dx,dy){
     const point=(x,y,z)=>{
       const k=1/(1-z/820);
@@ -3754,7 +3755,19 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       face(high,top,seam);
     }
-    return {point,faces,face,block};
+    // Scale the body to a unit sphere. Its visible rim is the circle of
+    // tangencies from the camera, perpendicular to the viewing direction.
+    function ellipsoid(z,rx,ry,rz){
+      const cx=-dx*820/rx,cy=(.84-dy)*820/ry,cz=(820-z)/rz;
+      const len=Math.hypot(cx,cy,cz),flat=Math.hypot(cx,cy);
+      const u=cy/flat,v=cx/flat,r=Math.sqrt(1-1/(len*len));
+      return circle.map(([cos,sin])=>point(
+        rx*(cx/(len*len)+r*(u*cos+v*cz/len*sin)),
+        ry*(cy/(len*len)+r*(-v*cos+u*cz/len*sin)),
+        z+rz*(cz/(len*len)-r*flat/len*sin)
+      ));
+    }
+    return {point,faces,face,block,ellipsoid};
   }
   function contains(points,x,y){
     return points.every(([u,v],i)=>{
@@ -4261,25 +4274,15 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   function project(n,camera=n,time=0){
     const {dx,dy}=view(n,camera),old=cache.get(n);
     if(old&&old.dx===dx&&old.dy===dy&&old.time===time)return old;
-    const {point,face,faces}=mesh(dx,dy);
+    const {point,face,faces,ellipsoid}=mesh(dx,dy);
     const t=time+(n.phase||0),bob=1.7*Math.abs(Math.sin(t*2.6)),sway=2.6*Math.sin(t*2.5);
     const pose=(x,y,h)=>point(x,y,h+bob);
-    // Scale the body to a unit sphere. Its visible rim is the circle of
-    // tangencies from the camera, perpendicular to the viewing direction.
-    const cx=-dx*820/24,cy=(.84-dy)*820/16,cz=(820-20-bob)/19;
-    const len=Math.hypot(cx,cy,cz),flat=Math.hypot(cx,cy);
-    const u=cy/flat,v=cx/flat,r=Math.sqrt(1-1/(len*len));
-    const rim=circle.map(([cos,sin])=>pose(
-      24*(cx/(len*len)+r*(u*cos+v*cz/len*sin)),
-      16*(cy/(len*len)+r*(-v*cos+u*cz/len*sin)),
-      20+19*(cz/(len*len)-r*flat/len*sin)
-    ));
     const sides=[-1,1];
     for(const side of sides){
       const ear=[pose(side*7,-2,29),pose(side*23,-1,42),pose(side*21,4,28),pose(side*14,5,22)];
       face(side===1?ear:ear.reverse(),'#7ac879','#427c58');
     }
-    face(rim,'coat','#497960');
+    face(ellipsoid(20+bob,24,16,19),'coat','#497960');
     for(const side of sides){
       face(circle.map(([x,y])=>pose(side*11+6.5*x,7+5*y,4)),'#76a474','#497960');
     }
@@ -4312,6 +4315,54 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 <script>
 (function(root){
   'use strict';
+  const {mesh,contains}=root.OrbitHabitat||require('./habitat.js');
+  const {view}=root.OrbitMinerals||require('./minerals.js');
+  const cache=new WeakMap();
+  // Convex outlines in each wing's own plane, measured from the hinge.
+  const fore=[[0,1],[1,-4],[5,-10],[11,-15],[18,-18],[25,-19],[30,-18],[29,-12],[26,-6],[21,-2],[14,1],[6,2]];
+  const hind=[[0,0],[6,-3],[16,-4],[23,-2],[24,1],[21,6],[15,10],[10,11],[5,10],[2,7]];
+
+  function project(n,camera=n,time=0){
+    const {dx,dy}=view(n,camera),t=time+(n.phase||0),old=cache.get(n);
+    if(old&&old.dx===dx&&old.dy===dy&&old.t===t)return old;
+    const {point,ellipsoid}=mesh(dx,dy);
+    const height=24+1.6*Math.sin(t*2.6),pose=(x,y,z)=>point(x,y,height+z);
+    const body=ellipsoid(height,9,8,17),wings=[],antennae=[];
+    // Rotate around the fore-aft axis. The smaller hindwings trail the beat.
+    for(const front of [false,true]){
+      const angle=front ? .54+.44*Math.sin(t*6) : .28+.32*Math.sin(t*6-.45);
+      const span=Math.cos(angle),rise=Math.sin(angle);
+      for(const side of [-1,1]){
+        const wing=(u,v)=>pose(side*(4+u*span),v+(front?-1:2),u*rise+(front?0:-2));
+        const points=(front?fore:hind).map(([u,v])=>wing(u,v));
+        if(side<0)points.reverse();
+        const u=front?19:16,v=front?-11:6;
+        wings.push({front,points,base:wing(0,0),tip:front?wing(30,-18):wing(23,1),
+          vein:front?wing(12,-5):wing(12,4),spot:wing(u,v),axis:wing(u+1,v)});
+      }
+    }
+    for(const side of [-1,1])antennae.push({base:pose(side*3,3,13),tip:pose(side*9,2,21)});
+    // Reserve the peak of the upstroke, keeping the name still between beats.
+    const [labelX,top]=point(0,-20,51);
+    const shape={dx,dy,t,body,wings,antennae,pose,labelX,top};
+    cache.set(n,shape);
+    return shape;
+  }
+  function hit(n,camera,time,p){
+    const x=p.x-n.x,y=p.y-n.y;
+    if(Math.abs(x)>62||y< -85||y>15)return false;
+    const {body,wings,antennae}=project(n,camera,time);
+    return contains(body,x,y)||wings.some(w=>contains(w.points,x,y))||
+      antennae.some(({tip})=>Math.hypot(x-tip[0],y-tip[1])<=2.5);
+  }
+  root.OrbitMistmoth={project,hit};
+  if(typeof module!=='undefined')module.exports=root.OrbitMistmoth;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
   const {Game,productionStatus,PROBE,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   const Habitat=root.OrbitHabitat||require('./habitat.js');
@@ -4322,6 +4373,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const Probe=root.OrbitProbe||require('./probe.js');
   const Lumi=root.OrbitLumi||require('./lumi.js');
   const Mossling=root.OrbitMossling||require('./mossling.js');
+  const Mistmoth=root.OrbitMistmoth||require('./mistmoth.js');
+  const lifeModels={mossling:Mossling,mistmoth:Mistmoth};
   const Relic=root.OrbitRelic||require('./relic.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
@@ -4849,14 +4902,20 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     if(b.level===2){c.fillStyle='#e2edb0';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('II',0,39);}
   }
-  function drawMossling(c,n,camera,time,player,met){
-    const {faces,pose,leaves,center:[x,y],top,labelX,t}=Mossling.project(n,camera,time);
+  function drawSurfaceFriend(c,n,camera,time,player,met){
+    const model=lifeModels[n.species],shape=model.project(n,camera,time);
     c.save();
-    if(player.y<n.y&&Mossling.hit(n,camera,time,{x:player.x,y:player.y-20}))c.globalAlpha=.4;
+    if(player.y<n.y&&model.hit(n,camera,time,{x:player.x,y:player.y-20}))c.globalAlpha=.4;
+    c.lineWidth=1;c.lineJoin='round';c.lineCap='round';
+    if(model===Mistmoth)drawMistmoth(c,shape);
+    else drawMossling(c,shape);
+    c.restore();
+    if(met){c.fillStyle='#d7f2ac';c.font='11px sans-serif';c.textAlign='center';c.fillText('♥',shape.labelX,shape.top-5);}
+  }
+  function drawMossling(c,{faces,pose,leaves,center:[x,y],t}){
     const coat=c.createRadialGradient(x-9,y-14,1,x-4,y-7,31);
     coat.addColorStop(0,'#fffde6');coat.addColorStop(.52,SPECIES.mossling.color);
     coat.addColorStop(1,SPECIES.mossling.dark);
-    c.lineWidth=1;c.lineJoin='round';c.lineCap='round';
     for(const f of faces)path(c,f.points,f.color==='coat'?coat:f.color,f.edge);
     for(const {base,tip,shine} of leaves){
       line(c,...base,...tip,'#edffab',1);oval(c,...shine,2,1,'#feffe4b0');
@@ -4872,8 +4931,39 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(!blink){oval(c,u+.5,v+2,1.5,1,'#79bfb0');oval(c,u-.8,v-1.5,1,1.3,'#fffff2');}
       line(c,...pose(0,14,24),...pose(side*3.5,14,26),'#49644d',1.5);
     }
-    c.restore();
-    if(met){c.fillStyle='#d7f2ac';c.font='11px sans-serif';c.textAlign='center';c.fillText('♥',labelX,top-5);}
+  }
+  function drawMistmoth(c,{body,wings,antennae,pose,t}){
+    glow(c,...pose(0,0,0),52,'#baffee46');
+    for(const {points,front,base,vein,tip,spot,axis} of wings){
+      const fill=front?gradient(c,...base,...tip,[[0,'#589d99'],[.43,'#b8eedb'],[.8,'#f8ffde'],[1,'#8beacf']]):'#71c8b9';
+      c.lineWidth=1.2;
+      path(c,points,fill,front?'#c9ffed':'#a1f6da');
+      line(c,...base,...vein,'#e7fff3',1);
+      line(c,...vein,...tip,front?'#69aaa8':'#daffee',1);
+      c.save();
+      c.transform(axis[0]-spot[0],axis[1]-spot[1],0,1,...spot);
+      if(front){
+        oval(c,0,0,4.1,3.8,'#629f9cc9');
+        oval(c,0,0,2.8,2.5,'#ffefad');
+      }
+      oval(c,0,0,1.6,1.6,'#fffff3');
+      c.restore();
+    }
+    for(const {base,tip} of antennae){
+      line(c,...base,...tip,'#a2e2ca',1.8);oval(c,...tip,2.5,2.5,'#fcffdf');
+    }
+    for(const side of [-1,1]){
+      line(c,...pose(side*3,1,-11),...pose(side*5+Math.sin(t*4),5,-21),'#90dec5',1.8);
+    }
+    c.lineWidth=1.5;
+    path(c,body,gradient(c,...pose(0,0,16),...pose(0,0,-17),[[0,'#feffe4'],[.6,SPECIES.mistmoth.color],[1,'#77b2a2']]),'#4b777a');
+    const blink=Math.sin(t*1.7+8)>.989;
+    for(const side of [-1,1]){
+      const [x,y]=pose(side*3.3,7,6);
+      oval(c,x,y,1.95,blink ? .8 : 3,'#142e3a');
+      if(!blink)oval(c,x-.4,y-.9,.8,1,'#ffffff');
+      line(c,...pose(0,8,-2),...pose(side*2,8,0),'#426e6c',1.2);
+    }
   }
   function drawLumi(c,npc,camera,time,player){
     const {faces,tip,jet,smile,screen:[x,y],top}=Lumi.project(npc,camera,time);
@@ -4966,8 +5056,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     get guideTime(){return this.immersive&&this.intensity>0?this.time:0;}
     surfaceAt(x,y){return this.pickSurface(x,y)?.entity||null;}
-    pickSurface(x,y){
+    pickSurface(x,y,pressed){
       if(this.mode!=='surface')return null;
+      // Keep the visible moth under a short tap even if its wing folds before release.
+      if(pressed?.species==='mistmoth'&&this.game.world().creatures.includes(pressed))return {entity:pressed};
       const point=this.unproject(x,y),ore=this.mineralAt(x,y);
       let front=ore?{entity:ore}:null;
       // Use the same back-to-front order as the surface drawing.
@@ -4982,8 +5074,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         if((!front||r.y>=front.entity.y)&&Relic.hit(r,this.camera,point))front={entity:r};
       }
       for(const n of this.game.world().creatures){
-        if(n.species==='mossling'&&(!front||n.y>=front.entity.y)&&
-           Mossling.hit(n,this.camera,this.guideTime,point))front={entity:n};
+        const model=lifeModels[n.species];
+        if(model&&(!front||n.y>=front.entity.y)&&model.hit(n,this.camera,this.guideTime,point))front={entity:n};
       }
       const probe=this.game.probeEntity();
       if(probe&&!this.game.probeCinematic&&(!front||probe.y>=front.entity.y)&&
@@ -4994,8 +5086,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       return front;
     }
     labelPoint(e){
-      if(e.species==='mossling'){
-        const shape=Mossling.project(e,this.camera,this.guideTime);
+      if(lifeModels[e.species]){
+        const shape=lifeModels[e.species].project(e,this.camera,this.guideTime);
         return this.project(e.x+shape.labelX,e.y+shape.top-(this.game.state.met.includes(e.species)?14:0));
       }
       if(e.id===PROBE.id){
@@ -5150,7 +5242,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       actors.sort((a,b)=>a.y-b.y);
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe'||a.kind==='npc'||a.species==='mossling')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe'||a.kind==='npc'||lifeModels[a.species])&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-50*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
@@ -5159,7 +5251,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         }
         if(a.kind==='node'&&(a.type==='crystal'||a.type==='iron'))glow(c,0,-18,a.type==='crystal'?78:45,a.type==='crystal'?p.accent+'16':p.light+'0c');
         if(a.kind==='creature')glow(c,0,-20,48,p.light+'0a');
-        if(a.species==='mossling'){
+        if(lifeModels[a.species]){
           if(a.source===friend||nearest?.entity===a.source){
             c.save();c.scale(1,.56);
             ring(c,0,4,a.source===friend?36+Math.sin(this.time*3)*4:35,p.accent,3);
@@ -5201,7 +5293,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
               path(c,[[x,y-5],[x+2.5,y],[x,y+5],[x-2.5,y]],'#fff2a8');
             }
           }
-          if(a.species==='mossling')drawMossling(c,a.source,this.camera,this.guideTime,s.player,s.met.includes(a.species));
+          if(lifeModels[a.species])drawSurfaceFriend(c,a.source,this.camera,this.guideTime,s.player,s.met.includes(a.species));
           else creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species),p);
         }
         if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool],p);
@@ -7254,7 +7346,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   window.addEventListener('blur',()=>{clearInput();game.paused=true;renderer.stopHaptics();updateEngineAudio();save();});window.addEventListener('focus',()=>{lastFrame=performance.now();game.paused=startOpen||modal.open||document.hidden;});
   document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();clearInput();game.paused=startOpen||document.hidden||modal.open;if(document.hidden){renderer.stopHaptics();updateEngineAudio();save();}});window.addEventListener('pagehide',()=>{renderer.stopHaptics();save();});
   let viewDrag=null;
-  function clickWorld(event){
+  function clickWorld(event,pressed){
     if(game.paused||game.travel||game.flight||game.probeCinematic)return;const r=$('world').getBoundingClientRect(),p=renderer.unproject(event.clientX-r.left,event.clientY-r.top);$('world').focus({preventScroll:true});
     if(game.state.mode==='space'){
       const site=renderer.siteAt(event.clientX-r.left,event.clientY-r.top);
@@ -7270,7 +7362,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     if(game.selectedBuild){const result=game.build(game.selectedBuild,p.x,p.y);if(result.ok)toggleBuild(false);processEvents();return;}
     if(game.state.mode==='surface'){
       const candidates=[...game.world().nodes.filter(n=>n.hp>0),...game.world().creatures,...game.world().buildings,...game.world().relics,...(game.trainingNpc()?[game.trainingNpc()]:[]),...game.questEntities()];
-      const hit=renderer.pickSurface(event.clientX-r.left,event.clientY-r.top);
+      const hit=renderer.pickSurface(event.clientX-r.left,event.clientY-r.top,pressed);
       const target=hit?.entity||candidates.map(n=>({n,point:renderer.project(n.x,n.y-20)})).filter(v=>v.point.visible&&Math.hypot(v.point.x-(event.clientX-r.left),v.point.y-(event.clientY-r.top))<42).sort((a,b)=>Math.hypot(a.point.x-(event.clientX-r.left),a.point.y-(event.clientY-r.top))-Math.hypot(b.point.x-(event.clientX-r.left),b.point.y-(event.clientY-r.top)))[0]?.n;
       if(target&&dist(target,game.state.player)<145){game.pendingInteraction=null;game.moveTarget=null;game.interact(target.id,hit?.recipe);processEvents();return;}
       if(target){if(session.active){game.pendingInteraction=target.id;game.moveTarget={x:target.x,y:target.y};}else if(!game.approach(target.id,hit?.recipe))return;toast('대상에게 다가가 상호작용합니다.');return;}
@@ -7278,13 +7370,25 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     game.pendingInteraction=null;const limit=game.state.mode==='surface'?WORLD_LIMIT-40:2250;game.moveTarget={x:clamp(p.x,-limit,limit),y:clamp(p.y,-limit,limit)};
   }
   $('world').addEventListener('pointerdown',e=>{
-    if(e.button!==0||game.paused||game.flight||game.probeCinematic)return;ensureAudio();viewDrag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,dragged:false};$('world').setPointerCapture?.(e.pointerId);
+    if(e.button!==0||game.paused||game.flight||game.probeCinematic)return;
+    ensureAudio();
+    viewDrag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,dragged:false,time:e.timeStamp};
+    if(game.state.mode==='surface'&&!game.selectedBuild){
+      const r=$('world').getBoundingClientRect();
+      viewDrag.pressed=renderer.surfaceAt(e.clientX-r.left,e.clientY-r.top);
+    }
+    $('world').setPointerCapture?.(e.pointerId);
   });
   $('world').addEventListener('pointermove',e=>{
     if(viewDrag&&viewDrag.id===e.pointerId){const dx=e.clientX-viewDrag.x,dy=e.clientY-viewDrag.y;if(Math.hypot(e.clientX-viewDrag.startX,e.clientY-viewDrag.startY)>6)viewDrag.dragged=true;if(viewDrag.dragged){renderer.orbit(dx,dy);renderer.mouse=null;}viewDrag.x=e.clientX;viewDrag.y=e.clientY;}
     if(game.selectedBuild&&!viewDrag?.dragged){const r=$('world').getBoundingClientRect();renderer.mouse=renderer.unproject(e.clientX-r.left,e.clientY-r.top);}
   });
-  $('world').addEventListener('pointerup',e=>{if(viewDrag?.id===e.pointerId){const clicked=!viewDrag.dragged;viewDrag=null;if(clicked)clickWorld(e);}});
+  $('world').addEventListener('pointerup',e=>{
+    if(viewDrag?.id!==e.pointerId)return;
+    const {dragged,pressed,time}=viewDrag;
+    viewDrag=null;
+    if(!dragged)clickWorld(e,e.timeStamp-time<=350?pressed:null);
+  });
   $('world').addEventListener('pointercancel',()=>{viewDrag=null;renderer.mouse=null;});$('world').addEventListener('lostpointercapture',()=>{viewDrag=null;});
   $('world').addEventListener('pointerleave',()=>{if(!viewDrag)renderer.mouse=null;});
   $('world').addEventListener('wheel',e=>{e.preventDefault();if(!game.paused)renderer.zoomBy(e.deltaY);},{passive:false});

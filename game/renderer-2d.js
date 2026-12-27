@@ -10,6 +10,8 @@
   const Probe=root.OrbitProbe||require('./probe.js');
   const Lumi=root.OrbitLumi||require('./lumi.js');
   const Mossling=root.OrbitMossling||require('./mossling.js');
+  const Mistmoth=root.OrbitMistmoth||require('./mistmoth.js');
+  const lifeModels={mossling:Mossling,mistmoth:Mistmoth};
   const Relic=root.OrbitRelic||require('./relic.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
@@ -537,14 +539,20 @@
     }
     if(b.level===2){c.fillStyle='#e2edb0';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('II',0,39);}
   }
-  function drawMossling(c,n,camera,time,player,met){
-    const {faces,pose,leaves,center:[x,y],top,labelX,t}=Mossling.project(n,camera,time);
+  function drawSurfaceFriend(c,n,camera,time,player,met){
+    const model=lifeModels[n.species],shape=model.project(n,camera,time);
     c.save();
-    if(player.y<n.y&&Mossling.hit(n,camera,time,{x:player.x,y:player.y-20}))c.globalAlpha=.4;
+    if(player.y<n.y&&model.hit(n,camera,time,{x:player.x,y:player.y-20}))c.globalAlpha=.4;
+    c.lineWidth=1;c.lineJoin='round';c.lineCap='round';
+    if(model===Mistmoth)drawMistmoth(c,shape);
+    else drawMossling(c,shape);
+    c.restore();
+    if(met){c.fillStyle='#d7f2ac';c.font='11px sans-serif';c.textAlign='center';c.fillText('♥',shape.labelX,shape.top-5);}
+  }
+  function drawMossling(c,{faces,pose,leaves,center:[x,y],t}){
     const coat=c.createRadialGradient(x-9,y-14,1,x-4,y-7,31);
     coat.addColorStop(0,'#fffde6');coat.addColorStop(.52,SPECIES.mossling.color);
     coat.addColorStop(1,SPECIES.mossling.dark);
-    c.lineWidth=1;c.lineJoin='round';c.lineCap='round';
     for(const f of faces)path(c,f.points,f.color==='coat'?coat:f.color,f.edge);
     for(const {base,tip,shine} of leaves){
       line(c,...base,...tip,'#edffab',1);oval(c,...shine,2,1,'#feffe4b0');
@@ -560,8 +568,39 @@
       if(!blink){oval(c,u+.5,v+2,1.5,1,'#79bfb0');oval(c,u-.8,v-1.5,1,1.3,'#fffff2');}
       line(c,...pose(0,14,24),...pose(side*3.5,14,26),'#49644d',1.5);
     }
-    c.restore();
-    if(met){c.fillStyle='#d7f2ac';c.font='11px sans-serif';c.textAlign='center';c.fillText('♥',labelX,top-5);}
+  }
+  function drawMistmoth(c,{body,wings,antennae,pose,t}){
+    glow(c,...pose(0,0,0),52,'#baffee46');
+    for(const {points,front,base,vein,tip,spot,axis} of wings){
+      const fill=front?gradient(c,...base,...tip,[[0,'#589d99'],[.43,'#b8eedb'],[.8,'#f8ffde'],[1,'#8beacf']]):'#71c8b9';
+      c.lineWidth=1.2;
+      path(c,points,fill,front?'#c9ffed':'#a1f6da');
+      line(c,...base,...vein,'#e7fff3',1);
+      line(c,...vein,...tip,front?'#69aaa8':'#daffee',1);
+      c.save();
+      c.transform(axis[0]-spot[0],axis[1]-spot[1],0,1,...spot);
+      if(front){
+        oval(c,0,0,4.1,3.8,'#629f9cc9');
+        oval(c,0,0,2.8,2.5,'#ffefad');
+      }
+      oval(c,0,0,1.6,1.6,'#fffff3');
+      c.restore();
+    }
+    for(const {base,tip} of antennae){
+      line(c,...base,...tip,'#a2e2ca',1.8);oval(c,...tip,2.5,2.5,'#fcffdf');
+    }
+    for(const side of [-1,1]){
+      line(c,...pose(side*3,1,-11),...pose(side*5+Math.sin(t*4),5,-21),'#90dec5',1.8);
+    }
+    c.lineWidth=1.5;
+    path(c,body,gradient(c,...pose(0,0,16),...pose(0,0,-17),[[0,'#feffe4'],[.6,SPECIES.mistmoth.color],[1,'#77b2a2']]),'#4b777a');
+    const blink=Math.sin(t*1.7+8)>.989;
+    for(const side of [-1,1]){
+      const [x,y]=pose(side*3.3,7,6);
+      oval(c,x,y,1.95,blink ? .8 : 3,'#142e3a');
+      if(!blink)oval(c,x-.4,y-.9,.8,1,'#ffffff');
+      line(c,...pose(0,8,-2),...pose(side*2,8,0),'#426e6c',1.2);
+    }
   }
   function drawLumi(c,npc,camera,time,player){
     const {faces,tip,jet,smile,screen:[x,y],top}=Lumi.project(npc,camera,time);
@@ -654,8 +693,10 @@
     }
     get guideTime(){return this.immersive&&this.intensity>0?this.time:0;}
     surfaceAt(x,y){return this.pickSurface(x,y)?.entity||null;}
-    pickSurface(x,y){
+    pickSurface(x,y,pressed){
       if(this.mode!=='surface')return null;
+      // Keep the visible moth under a short tap even if its wing folds before release.
+      if(pressed?.species==='mistmoth'&&this.game.world().creatures.includes(pressed))return {entity:pressed};
       const point=this.unproject(x,y),ore=this.mineralAt(x,y);
       let front=ore?{entity:ore}:null;
       // Use the same back-to-front order as the surface drawing.
@@ -670,8 +711,8 @@
         if((!front||r.y>=front.entity.y)&&Relic.hit(r,this.camera,point))front={entity:r};
       }
       for(const n of this.game.world().creatures){
-        if(n.species==='mossling'&&(!front||n.y>=front.entity.y)&&
-           Mossling.hit(n,this.camera,this.guideTime,point))front={entity:n};
+        const model=lifeModels[n.species];
+        if(model&&(!front||n.y>=front.entity.y)&&model.hit(n,this.camera,this.guideTime,point))front={entity:n};
       }
       const probe=this.game.probeEntity();
       if(probe&&!this.game.probeCinematic&&(!front||probe.y>=front.entity.y)&&
@@ -682,8 +723,8 @@
       return front;
     }
     labelPoint(e){
-      if(e.species==='mossling'){
-        const shape=Mossling.project(e,this.camera,this.guideTime);
+      if(lifeModels[e.species]){
+        const shape=lifeModels[e.species].project(e,this.camera,this.guideTime);
         return this.project(e.x+shape.labelX,e.y+shape.top-(this.game.state.met.includes(e.species)?14:0));
       }
       if(e.id===PROBE.id){
@@ -838,7 +879,7 @@
       actors.sort((a,b)=>a.y-b.y);
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe'||a.kind==='npc'||a.species==='mossling')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe'||a.kind==='npc'||lifeModels[a.species])&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-50*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
@@ -847,7 +888,7 @@
         }
         if(a.kind==='node'&&(a.type==='crystal'||a.type==='iron'))glow(c,0,-18,a.type==='crystal'?78:45,a.type==='crystal'?p.accent+'16':p.light+'0c');
         if(a.kind==='creature')glow(c,0,-20,48,p.light+'0a');
-        if(a.species==='mossling'){
+        if(lifeModels[a.species]){
           if(a.source===friend||nearest?.entity===a.source){
             c.save();c.scale(1,.56);
             ring(c,0,4,a.source===friend?36+Math.sin(this.time*3)*4:35,p.accent,3);
@@ -889,7 +930,7 @@
               path(c,[[x,y-5],[x+2.5,y],[x,y+5],[x-2.5,y]],'#fff2a8');
             }
           }
-          if(a.species==='mossling')drawMossling(c,a.source,this.camera,this.guideTime,s.player,s.met.includes(a.species));
+          if(lifeModels[a.species])drawSurfaceFriend(c,a.source,this.camera,this.guideTime,s.player,s.met.includes(a.species));
           else creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species),p);
         }
         if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool],p);

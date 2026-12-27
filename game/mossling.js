@@ -8,25 +8,15 @@
   function project(n,camera=n,time=0){
     const {dx,dy}=view(n,camera),old=cache.get(n);
     if(old&&old.dx===dx&&old.dy===dy&&old.time===time)return old;
-    const {point,face,faces}=mesh(dx,dy);
+    const {point,face,faces,ellipsoid}=mesh(dx,dy);
     const t=time+(n.phase||0),bob=1.7*Math.abs(Math.sin(t*2.6)),sway=2.6*Math.sin(t*2.5);
     const pose=(x,y,h)=>point(x,y,h+bob);
-    // Scale the body to a unit sphere. Its visible rim is the circle of
-    // tangencies from the camera, perpendicular to the viewing direction.
-    const cx=-dx*820/24,cy=(.84-dy)*820/16,cz=(820-20-bob)/19;
-    const len=Math.hypot(cx,cy,cz),flat=Math.hypot(cx,cy);
-    const u=cy/flat,v=cx/flat,r=Math.sqrt(1-1/(len*len));
-    const rim=circle.map(([cos,sin])=>pose(
-      24*(cx/(len*len)+r*(u*cos+v*cz/len*sin)),
-      16*(cy/(len*len)+r*(-v*cos+u*cz/len*sin)),
-      20+19*(cz/(len*len)-r*flat/len*sin)
-    ));
     const sides=[-1,1];
     for(const side of sides){
       const ear=[pose(side*7,-2,29),pose(side*23,-1,42),pose(side*21,4,28),pose(side*14,5,22)];
       face(side===1?ear:ear.reverse(),'#7ac879','#427c58');
     }
-    face(rim,'coat','#497960');
+    face(ellipsoid(20+bob,24,16,19),'coat','#497960');
     for(const side of sides){
       face(circle.map(([x,y])=>pose(side*11+6.5*x,7+5*y,4)),'#76a474','#497960');
     }
