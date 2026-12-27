@@ -4166,6 +4166,93 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 <script>
 (function(root){
   'use strict';
+  const {mesh,contains}=root.OrbitHabitat||require('./habitat.js');
+  const {view}=root.OrbitMinerals||require('./minerals.js');
+  const ink='#17374a',ivory='#f3fff1',mint='#8dfff1';
+  // Clockwise arcs around a rounded panel, starting at its top right.
+  const corners=Array.from({length:16},(_,i)=>{
+    const corner=Math.floor(i/4),a=(corner-1)*Math.PI/2+(i%4)*Math.PI/6;
+    return [corner<2?1:-1,corner===0||corner===3?1:-1,Math.cos(a),-Math.sin(a)];
+  });
+  // The academy and field guide are never on screen together. Reuse the
+  // displayed pose for picking even though the game returns fresh NPC objects.
+  let last;
+  function project(npc,camera=npc,time=0){
+    const {dx,dy}=view(npc,camera);
+    if(last&&last.dx===dx&&last.dy===dy&&last.time===time)return last;
+    const {point,face,faces,block}=mesh(dx,dy);
+    const lift=1.6*Math.sin(time*2.2);
+    const at=(x,y,z)=>point(x,y,z+lift);
+    const panel=(plane,w,h,r)=>corners.map(([sx,sz,u,v])=>
+      plane(sx*(w-r)+u*r,sz*(h-r)+v*r));
+    // Extrude the casing towards the viewer. The mesh culls hidden facets.
+    function shell(back,front,paint){
+      for(let i=0;i<back.length;i++){
+        const j=(i+1)%back.length;
+        face([back[i],back[j],front[j],front[i]],i<4?'#72a3aa':i<8?'#456779':i<12?'#bed5cc':ivory);
+      }
+      face(front,paint,ink);
+    }
+    function rod(x,z,u,v,width,color,y=0){
+      const k=width*.5/Math.hypot(u-x,v-z),a=(v-z)*k,b=(x-u)*k;
+      const points=[at(x-a,y,z-b),at(u-a,y,v-b),at(u+a,y,v+b),at(x+a,y,z+b)];
+      face(points,color,ink);
+    }
+    // Hover jet, articulated arms and two-finger grippers.
+    block(-9,-4,7+lift,18,8,7,ink,'#5a8997',ink);
+    for(const side of [-1,1]){
+      const x=side*27,z=side>0?33+5*Math.sin(time*3):14+2*Math.cos(time*3);
+      rod(side*11,24,x,z,7,'#cfe4da');
+      face(panel((u,v)=>at(x+u,2,z+v),4.5,4.5,4),'#41687a',ink);
+      for(const d of [-1,1])rod(x,z+d*2,x+side*6,z+side*4+d*4,3,ivory,3);
+    }
+    const body=y=>panel((x,z)=>at(x,y,22+z),14,12,7);
+    shell(body(-6),body(4),'armor');
+    face(panel((x,z)=>at(x,5,21+z),7,6,3),ink);
+    face([[0,5],[2,0],[0,-5],[-2,0]].map(([x,z])=>at(x,5,21+z)),mint);
+    face([[-5,0],[0,2],[5,0],[0,-2]].map(([x,z])=>at(x,5,21+z)),ivory);
+    face([at(-12,5,32),at(-6,5,30),at(-14,5,16),at(-19,5,18)],'#ea8a39',ink);
+    block(-16,-6,29+lift,32,12,6,'#ffbd52','#ffe3a1','#c57837');
+
+    // The visor tilts upward and turns slightly towards the camera.
+    const sn=dx*.6,cs=Math.sqrt(1-sn*sn);
+    const head=(x,y,z)=>at(x*cs-y*sn,y*cs+x*sn,z);
+    const visor=(x,z,depth=4)=>head(x,depth-z*.2,48+z);
+    for(const side of [-1,1]){
+      face(panel((x,z)=>head(side*25+x,0,47+z),4,8,3),ink);
+      face(panel((x,z)=>head(side*27+x,0,47+z),1.8,5,1.5),mint);
+    }
+    const helmet=y=>panel((x,z)=>visor(x,z,y),24,14,11);
+    const crown=helmet(-5);
+    shell(crown,helmet(3),'armor');
+    rod(6,62,10,72,3,ivory);
+    const tip=at(10,0,72);
+    face(panel((x,z)=>at(10+x,0,72+z),4.5,4.5,4),'#ffbd52',ink);
+    face(panel(visor,21,11,9),'glass',ink);
+    face([visor(-19,4),visor(-13,10),visor(7,10),visor(-8,4)],'#70cec94a');
+    const blink=Math.sin(time*1.72)>.985;
+    for(const side of [-1,1]){
+      face(panel((x,z)=>visor(side*10+x,z+1),2.8,blink?1:3.7,blink?0.8:2.6),mint);
+      face(panel((x,z)=>visor(side*14+x,z-3),2,.8,.6),'#ffac83');
+    }
+    const smile=[visor(-3,-2),visor(0,-4),visor(3,-2)];
+    const top=Math.min(tip[1]-6,...crown.map(p=>p[1]));
+    last={dx,dy,time,faces,tip,jet:at(0,0,5),smile,screen:visor(0,0),top};
+    return last;
+  }
+  function hit(npc,camera,time,p){
+    const x=p.x-npc.x,y=p.y-npc.y;
+    if(Math.abs(x)>65||y< -105||y>8)return false;
+    return project(npc,camera,time).faces.some(f=>contains(f.points,x,y));
+  }
+  root.OrbitLumi={project,hit};
+  if(typeof module!=='undefined')module.exports=root.OrbitLumi;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
   const {Game,productionStatus,PROBE,PLANETS,STAR_GARDEN,SPECIES,BUILDINGS,RESOURCE_NAMES,WORLD_LIMIT,rand,dist,clamp}=root.OrbitCore;
   const {creature,drawPlanet}=root.OrbitPortraits,Motion=root.OrbitMotion,TAU=Math.PI*2;
   const Habitat=root.OrbitHabitat||require('./habitat.js');
@@ -4174,6 +4261,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const SolarPanel=root.OrbitSolarPanel||require('./solar-panel.js');
   const Beacon=root.OrbitBeacon||require('./beacon.js');
   const Probe=root.OrbitProbe||require('./probe.js');
+  const Lumi=root.OrbitLumi||require('./lumi.js');
   const Relic=root.OrbitRelic||require('./relic.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
@@ -4701,6 +4789,23 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     if(b.level===2){c.fillStyle='#e2edb0';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('II',0,39);}
   }
+  function drawLumi(c,npc,camera,time,player){
+    const {faces,tip,jet,smile,screen:[x,y],top}=Lumi.project(npc,camera,time);
+    c.save();
+    if(player.y<npc.y&&Lumi.hit(npc,camera,time,{x:player.x,y:player.y-20}))c.globalAlpha=.36;
+    const palette={
+      armor:gradient(c,x-12,y-10,x+9,jet[1],[[0,'#fffff1'],[.55,'#deede4'],[1,'#79a3ac']]),
+      glass:gradient(c,x,y-13,x+4,y+13,[[0,'#387c8f'],[.48,'#123d54'],[1,'#071b35']])
+    };
+    c.lineWidth=1.2;c.lineJoin='round';c.lineCap='round';
+    glow(c,...jet,19,'#7cfff599');oval(c,...jet,7,6+Math.sin(time*7),'#bafffa');
+    for(const f of faces)path(c,f.points,palette[f.color]||f.color,f.edge);
+    line(c,...smile[0],...smile[1],'#8dfff1',1.4);
+    line(c,...smile[1],...smile[2],'#8dfff1',1.4);
+    glow(c,...tip,10,'#ffc46899');oval(c,tip[0]-1,tip[1]-1,2,2,'#fffbc3');
+    c.restore();
+    return {x,y:top-10};
+  }
   function drawProbe(c,quest,time,effects=true,camera=PROBE){
     const {pose,faces,screen,tip,lamp,fault}=Probe.project(quest,camera);
     const repair=quest.stage==='repairing',active=pose.online;
@@ -4745,7 +4850,20 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       this.celebrations=[];this.resize();this.reset();
     }
     resize(){const rect=this.canvas.getBoundingClientRect?.()||{width:this.canvas.width,height:this.canvas.height};this.width=Math.max(1,rect.width);this.height=Math.max(1,rect.height);this.dpr=clamp(root.devicePixelRatio||1,1,2);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.zoom=this.width<600?.8:1;}
-    reset(preserveCelebrations=false){this.mode=this.game.state.mode;this.yaw=0;this.pitch=.55;this.spaceCamera=null;this.planetTags=[];this.siteTags=[];this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;}
+    reset(preserveCelebrations=false){
+      this.mode=this.game.state.mode;this.yaw=0;this.pitch=.55;this.spaceCamera=null;this.planetTags=[];this.siteTags=[];
+      this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};
+      // Keep the first conversation tappable on narrow screens. Normal pan
+      // decay hands the camera back to the player as soon as they walk.
+      const guide=this.game.trainingStep===0&&this.game.trainingNpc();
+      if(guide){
+        const dx=guide.x-this.camera.x,room=this.width/(2*this.scale)-50;
+        if(Math.abs(dx)>room&&Math.abs(dx)<=2*room&&Math.abs(guide.y-this.camera.y)<this.height/(4*this.scale)){
+          this.pan.x=dx/2;this.camera.x+=this.pan.x;
+        }
+      }
+      this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;
+    }
     get scale(){return this.zoom*(this.mode==='space'?.7:1);}
     project(x,y,z){
       if(this.mode==='space')return (this.spaceCamera||new Flight.Camera(this)).project(x,y,z);
@@ -4760,6 +4878,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       return front;
     }
+    get guideTime(){return this.immersive&&this.intensity>0?this.time:0;}
     surfaceAt(x,y){return this.pickSurface(x,y)?.entity||null;}
     pickSurface(x,y){
       if(this.mode!=='surface')return null;
@@ -4778,7 +4897,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       const probe=this.game.probeEntity();
       if(probe&&!this.game.probeCinematic&&(!front||probe.y>=front.entity.y)&&
-         Probe.hit(this.game.state.probeQuest,this.camera,point))return {entity:probe};
+         Probe.hit(this.game.state.probeQuest,this.camera,point))front={entity:probe};
+      const guide=this.game.trainingNpc()||this.game.questNpc();
+      if(guide&&!this.game.probeCinematic&&(!front||guide.y>=front.entity.y)&&
+         Lumi.hit(guide,this.camera,this.guideTime,point))return {entity:guide};
       return front;
     }
     labelPoint(e){
@@ -4927,11 +5049,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const solar=g.solarSource();
       const studied=g.selectedBuild==='beacon'||w.buildings.some(b=>b.type==='beacon')
         ?w.relics.filter(r=>s.relics.includes(r.id)).length:0;
+      const instructor=g.trainingNpc()||g.questNpc(),probe=g.probeEntity();
+      if(probe)actors.push({...probe,kind:'probe'});
+      if(instructor)actors.push({...instructor,kind:'npc'});
       actors.sort((a,b)=>a.y-b.y);
-      const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe'||a.kind==='npc')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-50*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
@@ -4980,9 +5104,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         }
         if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool],p);
         if(a.kind==='npc'){
-          root.OrbitPortraits.guide(c,this.time,p,s.training);
-          c.fillStyle='#dfffff';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText(s.training?'교관 루미 · 대화':s.probeQuest.stage==='complete'?'루미 · 별빛의 메아리':'루미 · 탐사기 복구 임무',0,-92);
-          if(g.trainingStep===0){box(c,-93,-148,186,32,12,'#b9f3ed');c.fillStyle='#123946';c.font='bold 12px sans-serif';c.fillText('여기로 와서 인사해 주세요!',0,-127);}
+          const label=drawLumi(c,a,this.camera,this.guideTime,s.player);
+          c.translate(label.x,label.y);
+          c.fillStyle='#dfffff';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText(s.training?'교관 루미 · 대화':s.probeQuest.stage==='complete'?'루미 · 별빛의 메아리':'루미 · 탐사기 복구 임무',0,0);
+          if(g.trainingStep===0){box(c,-93,-56,186,32,12,'#b9f3ed');c.fillStyle='#123946';c.font='bold 12px sans-serif';c.fillText('여기로 와서 인사해 주세요!',0,-35);}
         }
         if(a.kind==='relic'){
           const action=g.relicAction(a.id);

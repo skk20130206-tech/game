@@ -8,6 +8,7 @@
   const SolarPanel=root.OrbitSolarPanel||require('./solar-panel.js');
   const Beacon=root.OrbitBeacon||require('./beacon.js');
   const Probe=root.OrbitProbe||require('./probe.js');
+  const Lumi=root.OrbitLumi||require('./lumi.js');
   const Relic=root.OrbitRelic||require('./relic.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
@@ -535,6 +536,23 @@
     }
     if(b.level===2){c.fillStyle='#e2edb0';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('II',0,39);}
   }
+  function drawLumi(c,npc,camera,time,player){
+    const {faces,tip,jet,smile,screen:[x,y],top}=Lumi.project(npc,camera,time);
+    c.save();
+    if(player.y<npc.y&&Lumi.hit(npc,camera,time,{x:player.x,y:player.y-20}))c.globalAlpha=.36;
+    const palette={
+      armor:gradient(c,x-12,y-10,x+9,jet[1],[[0,'#fffff1'],[.55,'#deede4'],[1,'#79a3ac']]),
+      glass:gradient(c,x,y-13,x+4,y+13,[[0,'#387c8f'],[.48,'#123d54'],[1,'#071b35']])
+    };
+    c.lineWidth=1.2;c.lineJoin='round';c.lineCap='round';
+    glow(c,...jet,19,'#7cfff599');oval(c,...jet,7,6+Math.sin(time*7),'#bafffa');
+    for(const f of faces)path(c,f.points,palette[f.color]||f.color,f.edge);
+    line(c,...smile[0],...smile[1],'#8dfff1',1.4);
+    line(c,...smile[1],...smile[2],'#8dfff1',1.4);
+    glow(c,...tip,10,'#ffc46899');oval(c,tip[0]-1,tip[1]-1,2,2,'#fffbc3');
+    c.restore();
+    return {x,y:top-10};
+  }
   function drawProbe(c,quest,time,effects=true,camera=PROBE){
     const {pose,faces,screen,tip,lamp,fault}=Probe.project(quest,camera);
     const repair=quest.stage==='repairing',active=pose.online;
@@ -579,7 +597,20 @@
       this.celebrations=[];this.resize();this.reset();
     }
     resize(){const rect=this.canvas.getBoundingClientRect?.()||{width:this.canvas.width,height:this.canvas.height};this.width=Math.max(1,rect.width);this.height=Math.max(1,rect.height);this.dpr=clamp(root.devicePixelRatio||1,1,2);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.zoom=this.width<600?.8:1;}
-    reset(preserveCelebrations=false){this.mode=this.game.state.mode;this.yaw=0;this.pitch=.55;this.spaceCamera=null;this.planetTags=[];this.siteTags=[];this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;}
+    reset(preserveCelebrations=false){
+      this.mode=this.game.state.mode;this.yaw=0;this.pitch=.55;this.spaceCamera=null;this.planetTags=[];this.siteTags=[];
+      this.camera={...(this.mode==='space'?this.game.state.ship:this.game.state.player)};this.pan={x:0,y:0};
+      // Keep the first conversation tappable on narrow screens. Normal pan
+      // decay hands the camera back to the player as soon as they walk.
+      const guide=this.game.trainingStep===0&&this.game.trainingNpc();
+      if(guide){
+        const dx=guide.x-this.camera.x,room=this.width/(2*this.scale)-50;
+        if(Math.abs(dx)>room&&Math.abs(dx)<=2*room&&Math.abs(guide.y-this.camera.y)<this.height/(4*this.scale)){
+          this.pan.x=dx/2;this.camera.x+=this.pan.x;
+        }
+      }
+      this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;
+    }
     get scale(){return this.zoom*(this.mode==='space'?.7:1);}
     project(x,y,z){
       if(this.mode==='space')return (this.spaceCamera||new Flight.Camera(this)).project(x,y,z);
@@ -594,6 +625,7 @@
       }
       return front;
     }
+    get guideTime(){return this.immersive&&this.intensity>0?this.time:0;}
     surfaceAt(x,y){return this.pickSurface(x,y)?.entity||null;}
     pickSurface(x,y){
       if(this.mode!=='surface')return null;
@@ -612,7 +644,10 @@
       }
       const probe=this.game.probeEntity();
       if(probe&&!this.game.probeCinematic&&(!front||probe.y>=front.entity.y)&&
-         Probe.hit(this.game.state.probeQuest,this.camera,point))return {entity:probe};
+         Probe.hit(this.game.state.probeQuest,this.camera,point))front={entity:probe};
+      const guide=this.game.trainingNpc()||this.game.questNpc();
+      if(guide&&!this.game.probeCinematic&&(!front||guide.y>=front.entity.y)&&
+         Lumi.hit(guide,this.camera,this.guideTime,point))return {entity:guide};
       return front;
     }
     labelPoint(e){
@@ -761,11 +796,13 @@
       const solar=g.solarSource();
       const studied=g.selectedBuild==='beacon'||w.buildings.some(b=>b.type==='beacon')
         ?w.relics.filter(r=>s.relics.includes(r.id)).length:0;
+      const instructor=g.trainingNpc()||g.questNpc(),probe=g.probeEntity();
+      if(probe)actors.push({...probe,kind:'probe'});
+      if(instructor)actors.push({...instructor,kind:'npc'});
       actors.sort((a,b)=>a.y-b.y);
-      const instructor=g.trainingNpc()||g.questNpc();const probe=g.probeEntity();if(probe)actors.push({...probe,kind:'probe'});if(instructor){actors.push({...instructor,kind:'npc'});actors.sort((a,b)=>a.y-b.y);}
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe'||a.kind==='npc')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-50*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
@@ -814,9 +851,10 @@
         }
         if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool],p);
         if(a.kind==='npc'){
-          root.OrbitPortraits.guide(c,this.time,p,s.training);
-          c.fillStyle='#dfffff';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText(s.training?'교관 루미 · 대화':s.probeQuest.stage==='complete'?'루미 · 별빛의 메아리':'루미 · 탐사기 복구 임무',0,-92);
-          if(g.trainingStep===0){box(c,-93,-148,186,32,12,'#b9f3ed');c.fillStyle='#123946';c.font='bold 12px sans-serif';c.fillText('여기로 와서 인사해 주세요!',0,-127);}
+          const label=drawLumi(c,a,this.camera,this.guideTime,s.player);
+          c.translate(label.x,label.y);
+          c.fillStyle='#dfffff';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText(s.training?'교관 루미 · 대화':s.probeQuest.stage==='complete'?'루미 · 별빛의 메아리':'루미 · 탐사기 복구 임무',0,0);
+          if(g.trainingStep===0){box(c,-93,-56,186,32,12,'#b9f3ed');c.fillStyle='#123946';c.font='bold 12px sans-serif';c.fillText('여기로 와서 인사해 주세요!',0,-35);}
         }
         if(a.kind==='relic'){
           const action=g.relicAction(a.id);
