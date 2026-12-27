@@ -9,6 +9,7 @@
   const Beacon=root.OrbitBeacon||require('./beacon.js');
   const Probe=root.OrbitProbe||require('./probe.js');
   const Lumi=root.OrbitLumi||require('./lumi.js');
+  const Mossling=root.OrbitMossling||require('./mossling.js');
   const Relic=root.OrbitRelic||require('./relic.js');
   const Minerals=root.OrbitMinerals||require('./minerals.js');
   const oval=(c,x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fillStyle=color;c.fill();};
@@ -536,6 +537,32 @@
     }
     if(b.level===2){c.fillStyle='#e2edb0';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('II',0,39);}
   }
+  function drawMossling(c,n,camera,time,player,met){
+    const {faces,pose,leaves,center:[x,y],top,labelX,t}=Mossling.project(n,camera,time);
+    c.save();
+    if(player.y<n.y&&Mossling.hit(n,camera,time,{x:player.x,y:player.y-20}))c.globalAlpha=.4;
+    const coat=c.createRadialGradient(x-9,y-14,1,x-4,y-7,31);
+    coat.addColorStop(0,'#fffde6');coat.addColorStop(.52,SPECIES.mossling.color);
+    coat.addColorStop(1,SPECIES.mossling.dark);
+    c.lineWidth=1;c.lineJoin='round';c.lineCap='round';
+    for(const f of faces)path(c,f.points,f.color==='coat'?coat:f.color,f.edge);
+    for(const {base,tip,shine} of leaves){
+      line(c,...base,...tip,'#edffab',1);oval(c,...shine,2,1,'#feffe4b0');
+    }
+    oval(c,...pose(0,12,16),11,6,'#e7f5bd');
+    for(const dx of [-5,0,5])oval(c,...pose(dx,2,35-Math.abs(dx)*.45),1.5,2,'#fffcc3');
+    const blink=Math.sin(t*1.7+8)>.989;
+    for(const side of [-1,1]){
+      oval(c,...pose(side*16,9,17),4.5,5,'#a6d47c');
+      oval(c,...pose(side*14,11,24),3.4,1.8,'#f2b08499');
+      const [u,v]=pose(side*8,11,29);
+      oval(c,u,v,2.9,blink?1:4.2,'#142e3a');
+      if(!blink){oval(c,u+.5,v+2,1.5,1,'#79bfb0');oval(c,u-.8,v-1.5,1,1.3,'#fffff2');}
+      line(c,...pose(0,14,24),...pose(side*3.5,14,26),'#49644d',1.5);
+    }
+    c.restore();
+    if(met){c.fillStyle='#d7f2ac';c.font='11px sans-serif';c.textAlign='center';c.fillText('♥',labelX,top-5);}
+  }
   function drawLumi(c,npc,camera,time,player){
     const {faces,tip,jet,smile,screen:[x,y],top}=Lumi.project(npc,camera,time);
     c.save();
@@ -642,6 +669,10 @@
       for(const r of this.game.world().relics){
         if((!front||r.y>=front.entity.y)&&Relic.hit(r,this.camera,point))front={entity:r};
       }
+      for(const n of this.game.world().creatures){
+        if(n.species==='mossling'&&(!front||n.y>=front.entity.y)&&
+           Mossling.hit(n,this.camera,this.guideTime,point))front={entity:n};
+      }
       const probe=this.game.probeEntity();
       if(probe&&!this.game.probeCinematic&&(!front||probe.y>=front.entity.y)&&
          Probe.hit(this.game.state.probeQuest,this.camera,point))front={entity:probe};
@@ -651,6 +682,10 @@
       return front;
     }
     labelPoint(e){
+      if(e.species==='mossling'){
+        const shape=Mossling.project(e,this.camera,this.guideTime);
+        return this.project(e.x+shape.labelX,e.y+shape.top-(this.game.state.met.includes(e.species)?14:0));
+      }
       if(e.id===PROBE.id){
         const shape=Probe.project(this.game.state.probeQuest,this.camera);
         return this.project(e.x+shape.tip[0],e.y+shape.top);
@@ -792,7 +827,8 @@
         landingPad(c,p,this.time);
       }
       if(g.moveTarget){ring(c,g.moveTarget.x,g.moveTarget.y,10+Math.sin(this.time*5)*2,'#edf7c7',1.5);}
-      const nearest=g.nearest(),sample=g.surveyNode(),actors=[{kind:'ship',x:0,y:0},...w.nodes.filter(n=>n.hp>0).map(n=>({x:n.x,y:n.y,id:n.id,type:n.type,node:n,kind:'node'})),...w.buildings.map(b=>({x:b.x,y:b.y,id:b.id,building:b,kind:'building'})),...w.relics.map(r=>({x:r.x,y:r.y,id:r.id,relic:r,kind:'relic'})),...w.creatures.map(v=>({...v,kind:'creature'})),{...s.player,kind:'player'}];
+      const nearest=g.nearest(),sample=g.surveyNode(),actors=[{kind:'ship',x:0,y:0},...w.nodes.filter(n=>n.hp>0).map(n=>({x:n.x,y:n.y,id:n.id,type:n.type,node:n,kind:'node'})),...w.buildings.map(b=>({x:b.x,y:b.y,id:b.id,building:b,kind:'building'})),...w.relics.map(r=>({x:r.x,y:r.y,id:r.id,relic:r,kind:'relic'})),...w.creatures.map(v=>({...v,source:v,kind:'creature'})),{...s.player,kind:'player'}];
+      const friend=s.training&&g.trainingStep===4&&g.waypoint&&w.creatures.find(n=>n.species==='mossling');
       const solar=g.solarSource();
       const studied=g.selectedBuild==='beacon'||w.buildings.some(b=>b.type==='beacon')
         ?w.relics.filter(r=>s.relics.includes(r.id)).length:0;
@@ -802,7 +838,7 @@
       actors.sort((a,b)=>a.y-b.y);
       for(const a of actors){
         const pos=this.project(a.x,a.y);
-        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe'||a.kind==='npc')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
+        if(!pos.visible&&!((a.building||a.relic||a.kind==='probe'||a.kind==='npc'||a.species==='mossling')&&pos.x>=-110*this.scale&&pos.x<=this.width+110*this.scale&&
             pos.y>=-50*this.scale&&pos.y<=this.height+190*this.scale))continue;
         c.save();c.translate(a.x,a.y);
         if(['player','node','creature','building','probe','npc'].includes(a.kind)){
@@ -811,7 +847,13 @@
         }
         if(a.kind==='node'&&(a.type==='crystal'||a.type==='iron'))glow(c,0,-18,a.type==='crystal'?78:45,a.type==='crystal'?p.accent+'16':p.light+'0c');
         if(a.kind==='creature')glow(c,0,-20,48,p.light+'0a');
-        if(!a.relic&&nearest?.entity?.id===a.id&&a.id){ring(c,0,2,a.kind==='building'?66:35,p.accent+'bb',1.5);}
+        if(a.species==='mossling'){
+          if(a.source===friend||nearest?.entity===a.source){
+            c.save();c.scale(1,.56);
+            ring(c,0,4,a.source===friend?36+Math.sin(this.time*3)*4:35,p.accent,3);
+            c.restore();
+          }
+        }else if(!a.relic&&nearest?.entity?.id===a.id&&a.id){ring(c,0,2,a.kind==='building'?66:35,p.accent+'bb',1.5);}
         if(a.kind==='ship'){if(!g.flight)ship(c,this.time,false,false,0,s.shipParts);else{const h=Motion.flightPose(g.flight.kind,g.flight.motion||Motion.DEFAULTS[g.flight.kind],g.flight.age/g.flight.duration).rise;oval(c,0,28,72-h*30,22-h*9,'#05182455');}}
         if(a.kind==='node'){
           if(sample===a.node){
@@ -847,7 +889,8 @@
               path(c,[[x,y-5],[x+2.5,y],[x,y+5],[x-2.5,y]],'#fff2a8');
             }
           }
-          creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species),p);
+          if(a.species==='mossling')drawMossling(c,a.source,this.camera,this.guideTime,s.player,s.met.includes(a.species));
+          else creature(c,a.species,this.time+a.phase,1,s.met.includes(a.species),p);
         }
         if(a.kind==='player'&&!g.flight)astronaut(c,this.time,g.moving,s.player.angle,g.beam,s.equippedTool,s.toolTiers[s.equippedTool],p);
         if(a.kind==='npc'){
@@ -873,14 +916,15 @@
       if(g.beam&&g.beam.hit){const b=g.beam,t=clamp((1-b.life/b.duration-b.motion.impact)/(1-b.motion.impact),0,1);c.save();c.globalAlpha=(1-t)*.7;c.translate(b.x,b.y-20);c.rotate(s.player.angle);c.beginPath();c.arc(-12,0,24+t*18,-1.15,1.15);c.strokeStyle=b.tool==='sword'?'#b7efff':b.tool==='axe'?'#d2fa92':'#ffe1a5';c.lineWidth=5*(1-t)+1;c.stroke();c.restore();}
       if(g.scanRing){const t=g.scanRing.age;c.globalAlpha=Math.max(0,1-t/2);ring(c,g.scanRing.x,g.scanRing.y,t*g.scanRing.radius/2,p.accent,3);c.globalAlpha=1;}
       if(g.waypoint&&(!g.waypoint.id||g.waypoint.id!==g.signalTarget()?.id)){
-        const t=g.waypoint,site=w.relics.find(r=>r.x===t.x&&r.y===t.y);
-        if(!site)ring(c,t.x,t.y,36+Math.sin(this.time*3)*4,p.accent,3);
-        if(!(s.training&&g.trainingStep===0)&&!(site&&nearest?.entity===site)){
-          const shape=site&&Relic.project(site,this.camera);
+        const t=friend||g.waypoint,site=w.relics.find(r=>r.x===t.x&&r.y===t.y);
+        const marked=site||friend;
+        if(!marked)ring(c,t.x,t.y,36+Math.sin(this.time*3)*4,p.accent,3);
+        if(!(s.training&&g.trainingStep===0)&&!(marked&&nearest?.entity===marked)){
+          const shape=site?Relic.project(site,this.camera):friend&&Mossling.project(friend,this.camera,this.guideTime);
           const x=t.x+(shape?shape.labelX:0),y=t.y+(shape?shape.top-8:-66);
-          if(!site)line(c,x,t.y-11,x,y-12,p.accent,2);
+          if(!shape)line(c,x,t.y-11,x,y-12,p.accent,2);
           path(c,[[x-8,y-10],[x+8,y-10],[x,y]],p.accent);
-          c.fillStyle='#f2ffd7';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText(t.label||'목표',x,y-21);
+          c.fillStyle='#f2ffd7';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText(g.waypoint.label||'목표',x,y-21);
         }
       }
       if(g.selectedBuild){const target=this.mouse||{x:s.player.x+Math.cos(s.player.angle)*105,y:s.player.y+Math.sin(s.player.angle)*105},valid=g.canPlace(g.selectedBuild,target.x,target.y).ok;c.globalAlpha=.65;c.save();c.translate(target.x,target.y);building(c,{type:g.selectedBuild,x:target.x,y:target.y},this.time,s.met,s.time,this.camera,null,g.selectedBuild==='beacon'?studied:null);ring(c,0,5,BUILDINGS[g.selectedBuild].radius+8,valid?'#d2ff99':'#ff9b8e',3);c.restore();c.globalAlpha=1;}
