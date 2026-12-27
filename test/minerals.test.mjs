@@ -34,10 +34,10 @@ test('projected minerals keep their footprint, expose different faces and revers
   }
 });
 
-test('touching the projected crown at phone and desktop zoom picks the right deposit and excludes mined nodes',()=>{
+test('touching a projected crown at phone and desktop zoom picks the right resource and excludes depleted nodes',()=>{
   for(const [width,height] of [[384,824],[844,390],[1360,840]]){
     const g=new Game(),v=view(g,width,height);
-    for(const index of [0,4]){
+    for(const index of [0,3,4,15]){
       const node=g.world().nodes[index];
       for(const zoom of [.5,.8,1,1.7])for(const offset of [-85,65]){
         v.zoom=zoom;v.camera={x:node.x+offset,y:node.y-65};
@@ -60,7 +60,7 @@ test('field hit bounds and rotating specimen fit on all five planets without cha
   for(const planet of PLANETS){
     const nodes=g.ensureWorld(planet.id).nodes;
     const before=JSON.stringify(g.snapshot());
-    for(const n of nodes.filter(n=>n.type!=='biomass')){
+    for(const n of nodes){
       for(const dx of [-.45,.45])for(const dy of [-.29,.29]){
         const p=points(Minerals.project(n,{dx,dy}));
         assert.ok(p.every(v=>Math.abs(v.x)<58&&v.y> -105&&v.y<24));
@@ -73,6 +73,56 @@ test('field hit bounds and rotating specimen fit on all five planets without cha
     }
     assert.equal(JSON.stringify(g.snapshot()),before);
   }
+});
+
+test('Verdant petals and folded leaves move with perspective while the roots stay fixed',()=>{
+  const g=new Game(),v=view(g,384,824),n=g.world().nodes[15],before=g.snapshot();
+  assert.equal(n.type,'biomass');
+  for(const side of [-1,1]){
+    v.camera={x:n.x+side*280,y:n.y+85};
+    const mesh=Minerals.project(n,Minerals.view(n,v.camera));
+    const petals=points(mesh.filter(p=>p.material==='petal'));
+    const label=v.labelPoint(n),root=v.project(n.x,n.y);
+    assert.ok((label.x-root.x)*side< -15);
+    assert.equal(label.y,v.project(n.x,n.y+Math.min(...petals.map(p=>p.y))*n.size).y);
+    const base=points(mesh).filter(p=>!p.z);
+    assert.ok(base.length&&base.every(p=>p.x===p.east&&p.y===p.south));
+    for(const part of mesh.filter(p=>p.vein||p.material==='petal')){
+      const [a,b,c]=part.faces[0].points;
+      const tap=v.project(n.x+n.size*(a.x+b.x+c.x)/3,n.y+n.size*(a.y+b.y+c.y)/3);
+      assert.equal(v.surfaceAt(tap.x,tap.y),n);
+    }
+  }
+  assert.deepEqual(g.snapshot(),before);
+});
+
+test('a zoomed blossom targets the root, requires an axe and regrows after a saved harvest',()=>{
+  const g=new Game(),s=g.state,n=g.world().nodes[15];
+  g.collectStarterTools();
+  s.player={x:n.x,y:n.y+85,angle:-1.57};
+  s.inventory.iron=12;s.inventory.biomass=8;
+  function pick(game){
+    const v=view(game,384,824);
+    v.zoom=1.7;
+    const p=v.project(n.x,n.y-49*n.size);
+    return v.surfaceAt(p.x,p.y);
+  }
+  assert.equal(g.interact(pick(g).id).requiredTool,'axe');
+  assert.equal(n.hp,n.maxHp);
+  assert.equal(g.canPlace('habitat',n.x,n.y).ok,false);
+  g.equipTool('axe');
+  s.player.y=n.y+165;
+  assert.ok(g.approach(pick(g).id));
+  assert.equal(g.moveTarget.x,n.x);assert.equal(g.moveTarget.y,n.y);
+  for(let i=0;i<230;i++)g.tick(1/60,{interact:true});
+  assert.equal(s.inventory.biomass,13);
+  assert.equal(s.stats.mined,1);
+  assert.equal(g.canPlace('habitat',n.x,n.y).ok,true);
+  const loaded=new Game(g.snapshot()),plant=loaded.world().nodes[15];
+  assert.equal(pick(loaded),null);
+  loaded.state.time=plant.respawnAt;loaded.tick(1/60);
+  assert.equal(pick(loaded),plant);
+  assert.equal(loaded.state.inventory.biomass,13);
 });
 
 test('3D rendering leaves ground collision, building positions and approach to a vein intact',()=>{

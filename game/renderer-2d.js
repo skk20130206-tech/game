@@ -329,33 +329,7 @@
   }
   function resource(c,n,time,camera){
     const damaged=n.hp<n.maxHp;c.save();c.scale(n.size||1,n.size||1);oval(c,0,6,27,10,'#10292836');
-    if(n.type==='iron'||n.type==='crystal'){
-      Minerals.draw(c,n,camera?Minerals.view(n,camera):{});
-    }else{
-      c.save();
-      c.rotate(Math.sin(time*1.9+(n.x||0)*.17)*.055);
-      // Paired leaf faces, veins and a warm seed head distinguish harvestable plants from trees.
-      line(c,0,4,0,-46,'#244e45',6);line(c,1,4,1,-46,'#adce63',2.6);
-      for(const [x,y,j] of [[-28,-21,-3],[28,-29,-8],[-23,-40,-19],[22,-47,-28],[-13,-51,-34]]){
-        const k=x<0?-1:1;
-        c.save();c.translate(0,j);c.scale(k,1);
-        const dx=Math.abs(x),dy=y-j;
-        c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(dx*.15,dy-9,dx,dy);
-        c.quadraticCurveTo(dx*.96,5,0,0);c.fillStyle='#2c7d54';c.fill();
-        c.strokeStyle='#1c594c';c.lineWidth=1.4;c.stroke();
-        c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(dx*.15,dy-9,dx,dy);
-        c.quadraticCurveTo(dx*.6,dy*.65,0,0);c.fillStyle=j<-14?'#bde978':'#73d580';c.fill();
-        line(c,2,-1,dx-5,dy+4,'#e5fba6',1.3);c.restore();
-      }
-      glow(c,0,-48,20,'#e5fa7b66');
-      for(let j=0;j<5;j++){
-        c.save();c.translate(0,-49);c.rotate(j*TAU/5);
-        oval(c,0,-6,4.7,7,'#fff2c0');c.restore();
-      }
-      oval(c,0,-49,5,5,'#ffb73b');oval(c,-1,-51,2,2,'#fffab1');
-      c.restore();
-    }
-    if(damaged&&n.type==='biomass'){line(c,-7,-23,3,-11,'#244343',2);line(c,3,-11,-2,0,'#244343',2);}
+    Minerals.draw(c,n,camera?Minerals.view(n,camera):{});
     if(damaged){box(c,-22,17,44,4,2,'#122b39');box(c,-22,17,44*n.hp/n.maxHp,4,2,'#d3f795');}
     c.restore();
   }
@@ -602,7 +576,7 @@
       const point=this.unproject(x,y);
       let front=null;
       for(const node of this.game.world().nodes){
-        if((node.type==='iron'||node.type==='crystal')&&(!front||front.y<=node.y)&&
+        if((!front||front.y<=node.y)&&
            Minerals.hit(node,this.camera,point.x,point.y))front=node;
       }
       return front;
@@ -626,6 +600,16 @@
       return front;
     }
     labelPoint(e){
+      if(e.type==='biomass'){
+        const parts=Minerals.project(e,Minerals.view(e,this.camera));
+        let top=0,left=Infinity,right=-Infinity;
+        for(const part of parts)if(part.material==='petal'){
+          for(const face of part.faces)for(const p of face.points){
+            top=Math.min(top,p.y);left=Math.min(left,p.x);right=Math.max(right,p.x);
+          }
+        }
+        return this.project(e.x+(left+right)*.5*e.size,e.y+top*e.size);
+      }
       if(this.mode==='surface'&&this.game.world().relics.includes(e)){
         const shape=Relic.project(e,this.camera);
         return this.project(e.x+shape.labelX,e.y+shape.top);

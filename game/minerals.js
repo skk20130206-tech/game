@@ -5,6 +5,8 @@
   // Cool iron and silver tips recall the original teal ore. Crystal has a
   // distinct long, transparent-looking lilac prism with an icy crown.
   const colors={
+    leaf:['#154637','#196044','#238057','#39a869','#6ed876','#afe975','#e1ffa0'],
+    petal:['#cc7536','#efac52','#ffcf76','#ffe99c','#fff3c0','#fffadd','#ffffff'],
     basalt:['#243745','#394d59','#506773','#728785','#8caa9d','#b5cbb1','#d6dfc8'],
     iron:['#073044','#0a4657','#0e6771','#15848a','#37b8b0','#83eddb','#ddfff6'],
     crystal:['#383a79','#5353a2','#706dce','#869bf8','#9edafa','#bdf6ff','#f5ffff'],
@@ -38,6 +40,31 @@
       }
       if(metal)faces.push(Array.from({length:sides},(_,i)=>peak+i));
       pieces.push({material,vertices,faces,center:[x+lean*.45,y+reach*.45,z+height*.45]});
+    }
+    if(node.type==='biomass'){
+      // A folded blade has a raised midrib and a darker underside. Use the
+      // same closed shape for the petals so both sides can be picked.
+      function blade(material,z,angle,length,width,rise){
+        const c=Math.cos(angle),s=Math.sin(angle);
+        const at=(u,v,h)=>[u*c-v*s,u*s+v*c,z+h];
+        const mid=length*.56,h=rise*.6,center=at(mid,0,h);
+        const vertices=[at(0,0,0),at(mid,-width,h),at(length,0,rise),at(mid,width,h),
+          at(mid,0,h+width*.72),at(mid,0,h-width*.32)];
+        const faces=[];
+        for(let i=0;i<4;i++)faces.push([i,(i+1)%4,4],[(i+1)%4,i,5]);
+        pieces.push({material,vertices,faces,center,vein:material==='leaf'});
+      }
+      piece('leaf',0,0,0,9,7,7,0,0,.55,.76,6);
+      piece('leaf',0,0,2,3,3,49,0,0,.95,.68,5);
+      blade('leaf',4,Math.PI+.2,31,9,19);
+      blade('leaf',8,.12,31,9,23);
+      blade('leaf',13,1.7,19,8,12);
+      blade('leaf',18,Math.PI-.22,25,8,22);
+      blade('leaf',24,-.38,23,7,16);
+      for(let i=0;i<5;i++)blade('petal',49,i*Math.PI*2/5+variation,13,5,2);
+      piece('gold',0,0,50,5,5,7,0,0,.5,1,6);
+      cache.set(node,pieces);
+      return pieces;
     }
     const crystal=node.type==='crystal';
     piece('basalt',0,0,0,crystal?29:35,18,14,1,-1,.61,.88,9);
@@ -91,10 +118,13 @@
         const shade=clamp(Math.round(1.7+sun*3.3+shine*2.3+(p.material==='crystal'?.7:0)),0,6);
         visible.push({points:face.map(i=>points[i]),fill:colors[p.material][shade],shine});
       }
-      return {index,depth:transform(p.center).depth,faces:visible,material:p.material};
+      // The flower sits above the foliage. Sort overlapping petals within it.
+      const layer=node.type==='biomass'?(p.material==='gold'?2:p.material==='petal'?1:0):0;
+      const vein=p.vein?[points[0],points[4],points[2]]:null;
+      return {index,layer,depth:transform(p.center).depth,faces:visible,material:p.material,vein};
     });
     // The substrate supports all pieces. Sort the raised pieces back to front.
-    parts.sort((a,b)=>!a.index||!b.index?a.index-b.index:a.depth-b.depth);
+    parts.sort((a,b)=>!a.index||!b.index?a.index-b.index:a.layer-b.layer||a.depth-b.depth);
     projections.set(node,{dx,dy,angle,parts});
     return parts;
   }
@@ -111,7 +141,9 @@
   function draw(c,node,viewpoint={}){
     const damaged=node.hp<node.maxHp;
     c.save();c.lineJoin='round';c.lineCap='round';
-    c.fillStyle='#071b3544';c.beginPath();c.ellipse(8,6,36,14,.11,0,Math.PI*2);c.fill();
+    if(node.type!=='biomass'){
+      c.fillStyle='#071b3544';c.beginPath();c.ellipse(8,6,36,14,.11,0,Math.PI*2);c.fill();
+    }
     for(const part of project(node,viewpoint)){
       for(const {points,fill,shine} of part.faces){
         const [a,b,d]=points;
@@ -139,6 +171,11 @@
             c.moveTo(d.x,d.y);c.lineTo((a.x+d.x)/2,(a.y+d.y)/2);c.lineTo((a.x+b.x)/2,(a.y+b.y)/2);c.stroke();
           }
         }
+      }
+      if(part.vein){
+        const [base,mid,tip]=part.vein;
+        c.beginPath();c.moveTo(base.x,base.y);c.lineTo(mid.x,mid.y);c.lineTo(tip.x,tip.y);
+        c.lineWidth=1.15;c.strokeStyle='#edffacbc';c.stroke();
       }
     }
     c.restore();
