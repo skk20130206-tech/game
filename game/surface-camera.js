@@ -37,9 +37,22 @@
       this.c=Math.cos(yaw);this.s=Math.sin(yaw);
       this.up=Math.sin(pitch);this.back=Math.cos(pitch);
       this.x=camera.x;this.y=camera.y;this.z=terrain.height(this.x,this.y)+16;
-      this.cx=w/2;this.cy=h*(w<600?.56:.59);
+      this.cx=w/2;this.cy=h*(w<600 ? .56 : .59);
       this.focal=clamp(h*.91,420,1100);
       this.range=this.focal/(zoom*(w<600?1.12:1.23));
+      // Project into the open portion of the canvas. Desktop controls sit
+      // in the centre and a phone's rack may sit off to one side.
+      if(view.surfaceFloor>0){
+        const floor=view.surfaceFloor;
+        this.cy=Math.min(this.cy,Math.max(h*.32,floor-Math.min(128,h*.145)));
+        if(view.game?.trainingStep===0&&terrain.training){
+          const npc=view.game.trainingNpc(),player=view.game.state.player;
+          if(npc&&Math.hypot(player.x-npc.x,player.y-npc.y)<300){
+            const feet=Math.max(...[npc,player].map(n=>this.project(n.x,n.y).y));
+            this.cy=Math.max(h*.32,this.cy-Math.max(0,feet+17-floor));
+          }
+        }
+      }
       this.horizon=this.cy-this.focal*this.up/this.back;
     }
     // East, south, altitude -> camera right, down, forward distance.

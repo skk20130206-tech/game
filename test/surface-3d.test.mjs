@@ -174,3 +174,18 @@ test('all five planet scenes, probe stages, upgrades and flight transitions pres
   for(let j=0;j<172;j++)fresh.tick(1/60);
   v.reset();assert.equal(v.mode,'surface');render(v);
 });
+
+test('the first conversation stays above the tool rack during a desktop orbit',()=>{
+  const session=new TrainingSession(null,null),g=new Game(session.state);
+  session.tutorial.sync(g);
+  const r=view(g,1363,755),guide=g.trainingNpc();
+  r.surfaceFloor=427;
+  for(const [yaw,pitch] of [[0,.64],[.64,.86],[-.64,.86],[1.57,.64],[-1.57,.64]]){
+    r.yaw=yaw;r.pitch=pitch;render(r);
+    for(const e of [guide,g.state.player]){
+      assert.ok(r.project(e.x,e.y).y<r.surfaceFloor-15);
+      assert.ok(r.project(e.x,e.y,78).y>0);
+    }
+    if(Math.abs(yaw)<1)assert.equal(hit(r,guide,47)?.entity.id,guide.id);
+  }
+});

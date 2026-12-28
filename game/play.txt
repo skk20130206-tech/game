@@ -583,6 +583,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   #specimen{width:150px}
   .survey-lab ol,.survey-lab p{margin:9px 0}
 }
+
+/* Leave the middle of the academy floor clear, including short laptops. */
+.game-area #starter-tools:not([hidden])+.tool-belt{display:none}
+@media(min-width:761px) and (min-height:521px) and (max-height:810px) and (pointer:fine){
+  .game-area:not(.in-orbit) .bottom-hud{bottom:10px}
+  .game-area:not(.in-orbit) .keyboard-hint{display:none}
+  .game-area:not(.in-orbit) .interaction-hint{margin-bottom:5px;padding:3px 8px;min-height:27px}
+  .game-area:not(.in-orbit) .tool-button{height:54px}
+  .game-area .tool-rack{margin-bottom:4px}
+  .game-area .equipment-slot{padding:3px 7px}
+}
 </style>
 </head>
 <body>
@@ -642,7 +653,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       <div id="flight-status" class="flight-status glass" role="status" hidden><span id="flight-phase">이륙 중</span><strong id="flight-title">엔진 점화</strong><p id="flight-help">자동 조종 · 잠시 기다려주세요</p><div class="flight-meter"><i id="flight-progress"></i></div></div>
       <div class="discovery-banner" id="discovery-banner" hidden><span>새로운 발견</span><strong id="discovery-title"></strong><p id="discovery-detail"></p></div>
       <div class="bottom-hud">
-        <div class="expedition-state"><span class="compass">N ↑</span><span id="coordinate-label">X 0000 / Y 0000</span><span id="day-label">탐험 1일째</span></div>
+        <div class="expedition-state"><span class="compass" id="north-label">N ↑</span><span id="coordinate-label">X 0000 / Y 0000</span><span id="day-label">탐험 1일째</span></div>
         <div class="center-controls"><div id="tool-rack" class="tool-rack"><button id="starter-tools" class="starter-tools">탐사 도구 받기 · 우주선 / 루미</button><div class="tool-belt glass" role="group" aria-label="보유 도구 및 장착"><button class="equipment-slot" data-tool="pickaxe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 8v14M3 10l4-6 5-1 6 2 4 5-8-3-4 1z"/></svg><span><strong>곡괭이</strong><small>철광석</small></span><kbd>1</kbd></button><button class="equipment-slot" data-tool="axe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M8 3v20M9 5l9-3 4 5v8l-8-1-5-4"/></svg><span><strong>도끼</strong><small>식물</small></span><kbd>2</kbd></button><button class="equipment-slot" data-tool="sword" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 22v-8M7 15h10M10 14V5l2-3 2 3v9"/></svg><span><strong>칼</strong><small>수정</small></span><kbd>3</kbd></button></div></div><div class="interaction-hint glass" id="interaction-hint"><kbd>E</kbd><span>가까운 자원을 채굴하세요</span></div><div id="flight-height" class="flight-height glass" hidden></div><div class="toolbar glass" role="group" aria-label="탐험 도구"><button id="interact-button" class="tool-button selected"><span class="tool-icon">⛏</span><span id="interact-label">채굴 / 교류</span><kbd>E</kbd></button><button id="scan-button" class="tool-button"><span class="tool-icon">⌾</span><span>스캔</span><kbd>Q</kbd></button><button id="ascend-button" class="tool-button altitude" hidden><span class="tool-icon" aria-hidden="true">↑</span><span>상승</span><kbd>Space</kbd></button><button id="descend-button" class="tool-button altitude" hidden><span class="tool-icon" aria-hidden="true">↓</span><span>하강</span><kbd>C</kbd></button><button id="build-button" class="tool-button"><span class="tool-icon">⌂</span><span>건설</span><kbd>B</kbd></button><button id="ship-button" class="tool-button"><span class="tool-icon">↑</span><span id="ship-label">우주선</span><kbd>F</kbd></button></div><p class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 <span>·</span> <kbd>Shift</kbd> 가속 <span>·</span> <span id="drag-hint">드래그 시점 회전</span> <span>·</span> <kbd>V</kbd> 확대</p></div>
         <button class="radar-panel glass" id="radar-button" aria-label="성계 지도 열기"><span class="radar-title">주변 탐색 <span>↗</span></span><canvas id="radar" width="160" height="126" aria-hidden="true"></canvas><span class="radar-caption">시그마 성계 · 개척 가능</span></button>
       </div>
@@ -5442,9 +5453,22 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       this.c=Math.cos(yaw);this.s=Math.sin(yaw);
       this.up=Math.sin(pitch);this.back=Math.cos(pitch);
       this.x=camera.x;this.y=camera.y;this.z=terrain.height(this.x,this.y)+16;
-      this.cx=w/2;this.cy=h*(w<600?.56:.59);
+      this.cx=w/2;this.cy=h*(w<600 ? .56 : .59);
       this.focal=clamp(h*.91,420,1100);
       this.range=this.focal/(zoom*(w<600?1.12:1.23));
+      // Project into the open portion of the canvas. Desktop controls sit
+      // in the centre and a phone's rack may sit off to one side.
+      if(view.surfaceFloor>0){
+        const floor=view.surfaceFloor;
+        this.cy=Math.min(this.cy,Math.max(h*.32,floor-Math.min(128,h*.145)));
+        if(view.game?.trainingStep===0&&terrain.training){
+          const npc=view.game.trainingNpc(),player=view.game.state.player;
+          if(npc&&Math.hypot(player.x-npc.x,player.y-npc.y)<300){
+            const feet=Math.max(...[npc,player].map(n=>this.project(n.x,n.y).y));
+            this.cy=Math.max(h*.32,this.cy-Math.max(0,feet+17-floor));
+          }
+        }
+      }
       this.horizon=this.cy-this.focal*this.up/this.back;
     }
     // East, south, altitude -> camera right, down, forward distance.
@@ -8461,6 +8485,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     const gathering=nearest?.kind==='node'&&s.equippedTool===RESOURCE_TOOLS[nearest.entity.type];
     const relicLabel=relicAction==='signal'?'신호 해독':relicAction==='read'?'기록 읽기':'조사하기';
     setText('interact-label',probeLabel||(gathering?RESOURCE_NAMES[nearest.entity.type]+' 채집':nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':nearSite===ORE?(s.equippedTool==='pickaxe'?'채굴':'곡괭이'):nearSite===WRECK?'승선':space&&!s.training&&!nearest?'신호':space?'착륙':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':relicAction?relicLabel:nearest?.kind==='building'?'사용하기':'채굴 / 교류'));
+    setText('north-label','N '+'↑↖←↙↓↘→↗'[(Math.round(renderer.yaw*4/Math.PI)+8)%8]);
     setText('field-status',s.training?'TRAINING / 안전한 실습 공간':'유적 '+s.relics.length+' / 15'+(s.companion?' · 동행 중':'')+' · '+Math.round(1000/renderer.frameMs)+' FPS');const actor=space?s.ship:s.player;setText('coordinate-label','X '+String(Math.round(actor.x)).padStart(4,'0')+' / Y '+String(Math.round(actor.y)).padStart(4,'0'));setText('day-label','탐험 '+(Math.floor(s.time/600)+1)+'일째');
     const nearHome=!space&&(dist(s.player,{x:0,y:0})<180||game.world().buildings.some(b=>b.type==='habitat'&&dist(s.player,b)<150));
     setText('status-label',game.paused?'탐험 일시 정지':s.training?'훈련 기지 · 산소 안전 공급':nearHome?'안전 구역 · 산소 충전 중':s.oxygen<25?'산소 부족 · 집이나 우주선으로 돌아가세요':space?game.boosting&&s.salvage.shield?'성운 보호막 작동 · 가속 연료 '+SHIELD.savings[s.salvage.shield]+'% 절약':'항법 장치 정상':'3D 탐사 · 드래그로 시점 회전');
@@ -8604,15 +8629,20 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   $('world').addEventListener('wheel',e=>{e.preventDefault();if(!game.paused)renderer.zoomBy(e.deltaY);},{passive:false});
   document.addEventListener('pointerdown',()=>ensureAudio(),{capture:true});
   // Measure the dock only when the controls or viewport resize, never on every frame.
-  function measureFlightDock(){
+  function measureControls(){
     const world=$('world').getBoundingClientRect(),dock=$('flight-height').parentElement.getBoundingClientRect();
     const center=world.left+world.width/2;
     renderer.flightInset=dock.left>center+world.height*.26?0:Math.max(0,world.bottom-dock.top+10);
+    const rack=$('tool-rack').getBoundingClientRect();
+    renderer.surfaceFloor=rack.height&&rack.left<center+185&&rack.right>center-185
+      ?rack.top-world.top:world.height;
   }
   if(typeof ResizeObserver!=='undefined'){
-    new ResizeObserver(()=>{renderer.resize();measureFlightDock();}).observe($('game-area'));
-    new ResizeObserver(measureFlightDock).observe($('flight-height').parentElement);
-  }else window.addEventListener('resize',()=>renderer.resize());
+    new ResizeObserver(()=>{renderer.resize();measureControls();}).observe($('game-area'));
+    const controlsObserver=new ResizeObserver(measureControls);
+    controlsObserver.observe($('flight-height').parentElement);
+    controlsObserver.observe($('tool-rack'));
+  }else window.addEventListener('resize',()=>{renderer.resize();measureControls();});
   let accumulator=0,previousDraw=0;
   function frame(now){
     const delta=Math.max(0,(now-lastFrame)/1000);lastFrame=now;

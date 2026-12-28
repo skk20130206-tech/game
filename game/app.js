@@ -1588,6 +1588,7 @@
     const gathering=nearest?.kind==='node'&&s.equippedTool===RESOURCE_TOOLS[nearest.entity.type];
     const relicLabel=relicAction==='signal'?'신호 해독':relicAction==='read'?'기록 읽기':'조사하기';
     setText('interact-label',probeLabel||(gathering?RESOURCE_NAMES[nearest.entity.type]+' 채집':nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':nearSite===ORE?(s.equippedTool==='pickaxe'?'채굴':'곡괭이'):nearSite===WRECK?'승선':space&&!s.training&&!nearest?'신호':space?'착륙':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':relicAction?relicLabel:nearest?.kind==='building'?'사용하기':'채굴 / 교류'));
+    setText('north-label','N '+'↑↖←↙↓↘→↗'[(Math.round(renderer.yaw*4/Math.PI)+8)%8]);
     setText('field-status',s.training?'TRAINING / 안전한 실습 공간':'유적 '+s.relics.length+' / 15'+(s.companion?' · 동행 중':'')+' · '+Math.round(1000/renderer.frameMs)+' FPS');const actor=space?s.ship:s.player;setText('coordinate-label','X '+String(Math.round(actor.x)).padStart(4,'0')+' / Y '+String(Math.round(actor.y)).padStart(4,'0'));setText('day-label','탐험 '+(Math.floor(s.time/600)+1)+'일째');
     const nearHome=!space&&(dist(s.player,{x:0,y:0})<180||game.world().buildings.some(b=>b.type==='habitat'&&dist(s.player,b)<150));
     setText('status-label',game.paused?'탐험 일시 정지':s.training?'훈련 기지 · 산소 안전 공급':nearHome?'안전 구역 · 산소 충전 중':s.oxygen<25?'산소 부족 · 집이나 우주선으로 돌아가세요':space?game.boosting&&s.salvage.shield?'성운 보호막 작동 · 가속 연료 '+SHIELD.savings[s.salvage.shield]+'% 절약':'항법 장치 정상':'3D 탐사 · 드래그로 시점 회전');
@@ -1731,15 +1732,20 @@
   $('world').addEventListener('wheel',e=>{e.preventDefault();if(!game.paused)renderer.zoomBy(e.deltaY);},{passive:false});
   document.addEventListener('pointerdown',()=>ensureAudio(),{capture:true});
   // Measure the dock only when the controls or viewport resize, never on every frame.
-  function measureFlightDock(){
+  function measureControls(){
     const world=$('world').getBoundingClientRect(),dock=$('flight-height').parentElement.getBoundingClientRect();
     const center=world.left+world.width/2;
     renderer.flightInset=dock.left>center+world.height*.26?0:Math.max(0,world.bottom-dock.top+10);
+    const rack=$('tool-rack').getBoundingClientRect();
+    renderer.surfaceFloor=rack.height&&rack.left<center+185&&rack.right>center-185
+      ?rack.top-world.top:world.height;
   }
   if(typeof ResizeObserver!=='undefined'){
-    new ResizeObserver(()=>{renderer.resize();measureFlightDock();}).observe($('game-area'));
-    new ResizeObserver(measureFlightDock).observe($('flight-height').parentElement);
-  }else window.addEventListener('resize',()=>renderer.resize());
+    new ResizeObserver(()=>{renderer.resize();measureControls();}).observe($('game-area'));
+    const controlsObserver=new ResizeObserver(measureControls);
+    controlsObserver.observe($('flight-height').parentElement);
+    controlsObserver.observe($('tool-rack'));
+  }else window.addEventListener('resize',()=>{renderer.resize();measureControls();});
   let accumulator=0,previousDraw=0;
   function frame(now){
     const delta=Math.max(0,(now-lastFrame)/1000);lastFrame=now;
