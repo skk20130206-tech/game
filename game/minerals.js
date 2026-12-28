@@ -86,7 +86,11 @@
     return pieces;
   }
 
+  // Request unprojected, object-local vertices from the shared mesh builders.
+  // A null dx keeps this geometry separate from every cached screen projection.
+  const MODEL=Object.freeze({dx:null,dy:0});
   function view(node,camera){
+    if(camera===MODEL)return MODEL;
     // Project rays back onto z=0. Keeping the ground plane registered with
     // the map avoids moving planted feet, collision circles or build sites.
     return {dx:clamp((node.x-camera.x)/820,-.45,.45),dy:clamp((node.y-camera.y)/820,-.29,.29)};
@@ -180,6 +184,6 @@
     }
     c.restore();
   }
-  root.OrbitMinerals={model,project,draw,view,hit};
+  root.OrbitMinerals={model,project,draw,view,hit,MODEL,colors};
   if(typeof module!=='undefined')module.exports=root.OrbitMinerals;
 })(typeof globalThis!=='undefined'?globalThis:this);

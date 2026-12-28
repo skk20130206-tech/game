@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101b23">
-  <meta name="description" content="우주선을 타고 새로운 행성을 발견하세요. 자원을 채굴하고 나만의 기지를 짓고 별빛 신호를 복원하세요. Justgame은 휴대폰과 PC에서 즐기는 3D 우주 비행과 2D 행성 탐험 게임입니다.">
-  <title>justgame — 3D 우주 비행과 2D 행성 탐험</title>
+  <meta name="description" content="우주선을 타고 새로운 행성을 발견하세요. 자원을 채굴하고 나만의 기지를 짓고 별빛 신호를 복원하세요. Justgame은 휴대폰과 PC에서 즐기는 3D 우주 비행과 행성 탐험 게임입니다.">
+  <title>justgame — 3D 우주 비행과 행성 탐험</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23101b23'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23bef264'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='8' transform='rotate(-35 32 32)' fill='none' stroke='%23f1f7ed' stroke-width='4'/%3E%3C/svg%3E">
   <style>:root{color-scheme:dark;--ink:#101b23;--panel:rgba(16,29,35,.89);--line:rgba(216,238,230,.14);--text:#f0f5ec;--muted:#a6b8b6;--accent:#c3f379;--green:#84d8b9;--blue:#88c8ee;--radius:14px;font-family:Inter,"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:16px}
 *{box-sizing:border-box}body{margin:0;background:#0a151d;color:var(--text);overflow:hidden}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}button:hover:not(:disabled){filter:brightness(1.13)}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}button,canvas{touch-action:none}button{touch-action:manipulation}[hidden]{display:none!important}.app-shell{height:100vh;height:100dvh;display:flex;flex-direction:column}.topbar{height:88px;flex-shrink:0;display:flex;align-items:center;padding:0 32px;border-bottom:1px solid var(--line);background:#101b23;gap:35px;z-index:4}.brand{display:flex;align-items:center;gap:13px;width:245px;flex-shrink:0}.brand svg{width:41px;height:41px;color:var(--accent)}.brand>span{font-size:25px;letter-spacing:5px;font-weight:800;line-height:1}.brand-sub{display:block;font-size:12px;letter-spacing:1.3px;font-weight:400;margin-top:8px;color:var(--muted)}.main-nav{display:flex;align-self:stretch;gap:28px;align-items:stretch}.nav-item{position:relative;white-space:nowrap;font-size:14px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:9px;padding:0 4px}.nav-item.active{color:var(--accent)}.nav-item.active:after{content:"";position:absolute;bottom:0;height:3px;background:var(--accent);left:0;right:0}.nav-symbol{font-size:22px;font-weight:400}.count{background:#2c3c41;min-width:22px;padding:2px 5px;border-radius:5px;font-size:12px}.header-actions{margin-left:auto;display:flex;gap:10px;align-items:center}.icon-button{height:36px;min-width:36px;border:1px solid var(--line);border-radius:9px;font-size:20px;display:grid;place-content:center}.pause-icon{font-size:18px}.save-indicator{font-size:12px;color:#93a5a8;margin-right:10px;white-space:nowrap}.game-area{flex:1;min-height:0;position:relative;overflow:hidden;background:#163c3c}#world{display:block;width:100%;height:100%;outline:none}.vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,16,25,.14),transparent 22%,transparent 65%,rgba(6,20,26,.5))}.glass{background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 30px #07191b20;backdrop-filter:blur(16px)}.top-hud{position:absolute;top:26px;left:28px;right:28px;display:flex;align-items:flex-start;gap:16px;pointer-events:none}.top-hud>*{pointer-events:auto}.location{padding:19px 23px;border-radius:var(--radius);min-width:253px}.eyebrow{font-size:12px;letter-spacing:1.6px;font-weight:600;color:#aabdbc}.location h1{font-size:28px;letter-spacing:-1px;font-weight:750;margin:8px 0;display:flex;align-items:center;gap:11px}.planet-tag{font-size:12px;letter-spacing:0;font-weight:500;padding:4px 7px;border:1px solid #c3f37940;color:var(--accent);border-radius:5px}.location p{font-size:13px;color:#bbcecb}.location p span{margin:0 7px;color:#75928b}.inventory{display:flex;border-radius:12px;margin-left:auto;padding:15px 5px}.resource{display:flex;align-items:center;gap:11px;padding:0 22px;border-right:1px solid var(--line)}.resource:last-child{border:0}.resource small{display:block;font-size:12px;color:#c1cfc9;margin-bottom:4px}.resource strong{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}.resource-icon{display:grid;place-content:center;font-size:30px;font-style:normal;text-shadow:0 0 15px currentColor;width:25px}.iron{color:#becbd7}.crystal{color:#94b7fc}.biomass{color:#c3f379}.vitals{border-radius:12px;padding:15px 18px;width:195px;flex-shrink:0}.vitals>div:not(.meter){display:flex;justify-content:space-between;align-items:center;font-size:13px}.vitals small{margin-left:6px;font-size:12px;color:var(--muted)}.vitals strong{font-size:12px;font-variant-numeric:tabular-nums}.meter{height:4px;background:#42514f;border-radius:2px;margin-top:7px;overflow:hidden}.meter i{display:block;height:100%;width:100%;background:#a4dcd3;transition:width .3s}.fuel-line{margin-top:14px}.meter.fuel i{background:var(--accent)}.mission-card{position:absolute;top:204px;left:28px;width:270px;border-radius:var(--radius);padding:18px 20px}.mission-heading{display:flex;align-items:center;justify-content:space-between}.mission-heading .eyebrow{font-size:11px;letter-spacing:1.9px;color:var(--accent)}.mission-heading button{font-size:24px;line-height:16px;color:#aac1b7}.mission-card h2{font-size:17px;letter-spacing:-.4px;margin:15px 0 9px}.mission-card p{font-size:13px;line-height:1.7;color:#acc0ba}.mission-card ol{list-style:none;padding:0;margin:20px 0}.mission-card li{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.6;margin:13px 0;color:#d9e6de}.mission-card li:before{content:"";height:15px;width:15px;flex-shrink:0;border:1px solid #6d8980;border-radius:50%}.mission-card li.done{color:#96c9a8}.mission-card li.done:before{content:"✓";background:#a8db7b;border-color:#a8db7b;color:#18342b;font-size:11px;display:grid;place-content:center}.mission-progress{height:3px;background:#4c625b;border-radius:2px;margin-top:8px}.mission-progress i{display:block;width:0;height:100%;background:var(--accent);transition:width .4s}.mission-note{display:block;font-size:11px;line-height:1.6;color:#90a99f;margin-top:12px}.bottom-hud{position:absolute;left:28px;right:28px;bottom:25px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;pointer-events:none}.bottom-hud>*{pointer-events:auto}.expedition-state{font-size:11px;color:#b6cdc5;display:flex;flex-direction:column;gap:9px;letter-spacing:1px;width:250px;pointer-events:none}.compass{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:5px}.center-controls{display:flex;flex-direction:column;align-items:center;max-width:100%;pointer-events:none}.toolbar{border-radius:16px;display:flex;padding:7px;gap:6px;pointer-events:auto}.tool-button{min-width:99px;height:85px;padding:9px 11px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;border-radius:10px;color:#becfc8;position:relative;font-size:12px;transition:background .16s,color .16s}.tool-button.selected{background:#c3f379;color:#1a3324}.tool-button:hover{background:#294039}.tool-button.selected:hover{background:#d4fc97}.tool-button kbd{position:absolute;right:6px;top:6px;font-size:10px;min-width:16px;padding:2px 4px;color:inherit;border-color:currentColor;opacity:.65}.tool-icon{font-size:27px;line-height:1;font-family:system-ui,sans-serif}.interaction-hint{display:flex;align-items:center;gap:10px;border-radius:10px;padding:10px 15px;margin-bottom:16px;font-size:13px;min-height:41px;pointer-events:none;color:#e5eee2}.interaction-hint kbd{color:var(--accent);border-color:#819d70}.keyboard-hint{font-size:11px;display:flex;align-items:center;gap:5px;margin-top:13px;color:#bbd0c6;text-shadow:0 1px 4px #0b281f}.keyboard-hint span{margin:0 5px}kbd{font-family:inherit;font-size:11px;border:1px solid #7c918655;border-radius:4px;line-height:1;display:inline-block;padding:4px 5px;min-width:21px;text-align:center;font-weight:400}.radar-panel{border-radius:var(--radius);padding:13px 15px 11px;width:192px;text-align:left}.radar-title{display:flex;justify-content:space-between;font-size:12px;color:#cfdbd2}.radar-title span{color:var(--accent)}#radar{display:block;width:160px;height:126px;margin:4px auto}.radar-caption{font-size:10px;letter-spacing:.2px;color:#8ba89d}.statusbar{height:34px;background:#0e1920;display:flex;align-items:center;justify-content:space-between;padding:0 31px;font-size:10px;letter-spacing:.8px;color:#7e9997;border-top:1px solid #ffffff0b;flex-shrink:0}.statusbar>span:first-child{display:flex;align-items:center;gap:7px;letter-spacing:0}.statusbar button{font-size:11px;color:#a5b8b6}.statusbar>span:nth-child(2){letter-spacing:2px}.status-light{display:inline-block;background:#9cdb7b;border-radius:50%;width:5px;height:5px}.version{color:#bed1c7}.footer-divider{margin:0 14px;color:#57706c}.world-label{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font-size:12px;font-weight:600;border-radius:6px;background:#102821ed;border:1px solid #b6ed7f80;padding:6px 10px;white-space:nowrap;box-shadow:0 4px 14px #07141130}.toast-stack{position:absolute;right:28px;top:163px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:320px;pointer-events:none;z-index:6}.toast{font-size:13px;padding:13px 17px;background:#142925f2;border:1px solid #accd7c45;border-radius:10px;box-shadow:0 6px 20px #08181125;animation:toast-in .2s ease-out;color:#e7f5d9}.toast.error{border-color:#ecb79260;color:#ffd6ad}.toast.fade-out{opacity:0;transition:opacity .3s}@keyframes toast-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}.build-panel{position:absolute;right:28px;top:164px;width:290px;border-radius:var(--radius);padding:20px;z-index:5}.panel-heading,.modal-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}.panel-heading h2{font-size:19px;margin-top:6px}.panel-heading .eyebrow{font-size:10px;letter-spacing:1.5px}.build-option{display:flex;align-items:center;text-align:left;width:100%;gap:12px;padding:14px 11px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#20352f80}.build-option.active{border-color:var(--accent);background:#c3f37916}.building-icon{font-size:30px;color:var(--accent);width:36px;text-align:center}.build-option strong{display:block;font-size:14px;margin-bottom:4px}.build-option small{display:block;font-size:11px;color:#b5c8bd;line-height:1.7}.build-option .cost{color:#e0e8ce}.muted{font-size:12px;color:#99b3a7;line-height:1.7;margin:16px 0}.primary-button{background:var(--accent);color:#21371f;border-radius:9px;padding:13px 19px;font-size:14px;font-weight:700;width:100%;border:1px solid transparent}.subtle-button{padding:12px 10px;color:#c6d6c9;text-align:center;font-size:12px;width:100%}.discovery-banner{position:absolute;top:28%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:linear-gradient(90deg,transparent,#132b27e8 22%,#132b27e8 78%,transparent);padding:20px 70px;min-width:400px;z-index:3}.discovery-banner>span{font-size:12px;color:var(--accent);letter-spacing:3px}.discovery-banner strong{font-size:28px;display:block;margin:10px 0}.discovery-banner p{font-size:13px;color:#d1e2d3}.space-action{position:absolute;left:28px;top:200px;padding:21px;border-radius:var(--radius);width:270px}.space-action strong{font-size:17px}.space-action p{font-size:13px;color:var(--muted);line-height:1.7;margin:11px 0 18px}.touch-pad{display:none}.noscript{position:absolute;top:40%;left:10%;background:#183c31;padding:40px;border-radius:15px}
@@ -609,7 +609,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       <div class="player-actions"><button id="inventory-button" aria-label="인벤토리 I">인벤토리 <kbd>I</kbd></button><button id="upgrade-button" aria-label="우주선 강화 U">우주선 강화 <kbd>U</kbd></button></div>
     </section>
     <main id="game-area" class="game-area">
-      <canvas id="world" tabindex="0" aria-label="우주에서는 드래그로 시점을 돌리고 Space로 상승, C로 하강하세요. 2D 행성 탐험 게임. 빈 땅 클릭으로 이동하고 드래그로 지도를 둘러보세요. WASD 또는 방향키로 이동하고 E로 채굴·교류하세요. M은 지도, B는 건설, I는 인벤토리, U는 우주선 강화입니다."></canvas>
+      <canvas id="world" tabindex="0" aria-label="우주에서는 드래그로 시점을 돌리고 Space로 상승, C로 하강하세요. 3D 행성 탐험 게임. 빈 땅 클릭으로 이동하고 드래그로 시점을 돌려 보세요. WASD 또는 방향키로 이동하고 E로 채굴·교류하세요. M은 지도, B는 건설, I는 인벤토리, U는 우주선 강화입니다."></canvas>
       <div class="field-status glass" id="field-status"></div><div class="camera-controls"><button id="view-button" title="V: 확대 / 전체 보기">확대 보기 <kbd>V</kbd></button><button id="immersion-button" aria-label="화면 효과 설정">화면 효과</button><button id="fullscreen-button" aria-label="전체 화면">⛶</button></div>
       <div class="vignette" aria-hidden="true"></div>
       <div class="top-hud">
@@ -643,7 +643,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       <div class="discovery-banner" id="discovery-banner" hidden><span>새로운 발견</span><strong id="discovery-title"></strong><p id="discovery-detail"></p></div>
       <div class="bottom-hud">
         <div class="expedition-state"><span class="compass">N ↑</span><span id="coordinate-label">X 0000 / Y 0000</span><span id="day-label">탐험 1일째</span></div>
-        <div class="center-controls"><div id="tool-rack" class="tool-rack"><button id="starter-tools" class="starter-tools">탐사 도구 받기 · 우주선 / 루미</button><div class="tool-belt glass" role="group" aria-label="보유 도구 및 장착"><button class="equipment-slot" data-tool="pickaxe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 8v14M3 10l4-6 5-1 6 2 4 5-8-3-4 1z"/></svg><span><strong>곡괭이</strong><small>철광석</small></span><kbd>1</kbd></button><button class="equipment-slot" data-tool="axe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M8 3v20M9 5l9-3 4 5v8l-8-1-5-4"/></svg><span><strong>도끼</strong><small>식물</small></span><kbd>2</kbd></button><button class="equipment-slot" data-tool="sword" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 22v-8M7 15h10M10 14V5l2-3 2 3v9"/></svg><span><strong>칼</strong><small>수정</small></span><kbd>3</kbd></button></div></div><div class="interaction-hint glass" id="interaction-hint"><kbd>E</kbd><span>가까운 자원을 채굴하세요</span></div><div id="flight-height" class="flight-height glass" hidden></div><div class="toolbar glass" role="group" aria-label="탐험 도구"><button id="interact-button" class="tool-button selected"><span class="tool-icon">⛏</span><span id="interact-label">채굴 / 교류</span><kbd>E</kbd></button><button id="scan-button" class="tool-button"><span class="tool-icon">⌾</span><span>스캔</span><kbd>Q</kbd></button><button id="ascend-button" class="tool-button altitude" hidden><span class="tool-icon" aria-hidden="true">↑</span><span>상승</span><kbd>Space</kbd></button><button id="descend-button" class="tool-button altitude" hidden><span class="tool-icon" aria-hidden="true">↓</span><span>하강</span><kbd>C</kbd></button><button id="build-button" class="tool-button"><span class="tool-icon">⌂</span><span>건설</span><kbd>B</kbd></button><button id="ship-button" class="tool-button"><span class="tool-icon">↑</span><span id="ship-label">우주선</span><kbd>F</kbd></button></div><p class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 <span>·</span> <kbd>Shift</kbd> 가속 <span>·</span> <span id="drag-hint">드래그 지도</span> <span>·</span> <kbd>V</kbd> 확대</p></div>
+        <div class="center-controls"><div id="tool-rack" class="tool-rack"><button id="starter-tools" class="starter-tools">탐사 도구 받기 · 우주선 / 루미</button><div class="tool-belt glass" role="group" aria-label="보유 도구 및 장착"><button class="equipment-slot" data-tool="pickaxe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 8v14M3 10l4-6 5-1 6 2 4 5-8-3-4 1z"/></svg><span><strong>곡괭이</strong><small>철광석</small></span><kbd>1</kbd></button><button class="equipment-slot" data-tool="axe" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M8 3v20M9 5l9-3 4 5v8l-8-1-5-4"/></svg><span><strong>도끼</strong><small>식물</small></span><kbd>2</kbd></button><button class="equipment-slot" data-tool="sword" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 22v-8M7 15h10M10 14V5l2-3 2 3v9"/></svg><span><strong>칼</strong><small>수정</small></span><kbd>3</kbd></button></div></div><div class="interaction-hint glass" id="interaction-hint"><kbd>E</kbd><span>가까운 자원을 채굴하세요</span></div><div id="flight-height" class="flight-height glass" hidden></div><div class="toolbar glass" role="group" aria-label="탐험 도구"><button id="interact-button" class="tool-button selected"><span class="tool-icon">⛏</span><span id="interact-label">채굴 / 교류</span><kbd>E</kbd></button><button id="scan-button" class="tool-button"><span class="tool-icon">⌾</span><span>스캔</span><kbd>Q</kbd></button><button id="ascend-button" class="tool-button altitude" hidden><span class="tool-icon" aria-hidden="true">↑</span><span>상승</span><kbd>Space</kbd></button><button id="descend-button" class="tool-button altitude" hidden><span class="tool-icon" aria-hidden="true">↓</span><span>하강</span><kbd>C</kbd></button><button id="build-button" class="tool-button"><span class="tool-icon">⌂</span><span>건설</span><kbd>B</kbd></button><button id="ship-button" class="tool-button"><span class="tool-icon">↑</span><span id="ship-label">우주선</span><kbd>F</kbd></button></div><p class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 <span>·</span> <kbd>Shift</kbd> 가속 <span>·</span> <span id="drag-hint">드래그 시점 회전</span> <span>·</span> <kbd>V</kbd> 확대</p></div>
         <button class="radar-panel glass" id="radar-button" aria-label="성계 지도 열기"><span class="radar-title">주변 탐색 <span>↗</span></span><canvas id="radar" width="160" height="126" aria-hidden="true"></canvas><span class="radar-caption">시그마 성계 · 개척 가능</span></button>
       </div>
       <div class="touch-pad" id="touch-pad" role="group" aria-label="가상 조이스틱. 밀어서 이동하고 끝까지 밀면 가속합니다.">
@@ -1631,7 +1631,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const space=s.mode==='space';
       let dx=Number.isFinite(input.dx)?input.dx:(input.right?1:0)-(input.left?1:0),dy=Number.isFinite(input.dy)?input.dy:(input.down?1:0)-(input.up?1:0);
       let dz=space?Number(!!input.ascend)-Number(!!input.descend):0;
-      if(space&&Number.isFinite(input.yaw)){
+      if(Number.isFinite(input.yaw)){
         const c=Math.cos(input.yaw),sn=Math.sin(input.yaw);
         [dx,dy]=[dx*c-dy*sn,dx*sn+dy*c];
       }
@@ -2498,15 +2498,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       if(Math.abs(x-80)>50)polygon(c,[[x-5,y],[x-8,y-random()*21],[x+4,y]],p.accent+'75');
     }
     glow(c,76,80,78,p.light+'74');
+    const model=root.OrbitRenderer?.portraitModel;
+    if(model)model(c,id);
     c.translate(80,121);
     if(id){
-      creature(c,id,.22,SPECIES[id].home?1.32:1.58);
+      if(!model)creature(c,id,.22,SPECIES[id].home?1.32:1.58);
       if(met){
         ellipse(c,58,-99,14,14,'#0d2b38db');
         c.fillStyle='#d7f2ac';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText('♥',58,-92);
       }
     }
-    else{c.scale(1.27,1.27);guide(c,.55,p,training);}
+    else if(!model){c.scale(1.27,1.27);guide(c,.55,p,training);}
     c.restore();
   }
 
@@ -3086,6 +3088,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     c.restore();
   }
+  drawHull.buildHull=buildHull;
   root.OrbitHull=drawHull;
   if(typeof module!=='undefined'&&module.exports)module.exports=drawHull;
 })(typeof globalThis!=='undefined'?globalThis:this);
@@ -3625,7 +3628,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     return pieces;
   }
 
+  // Request unprojected, object-local vertices from the shared mesh builders.
+  // A null dx keeps this geometry separate from every cached screen projection.
+  const MODEL=Object.freeze({dx:null,dy:0});
   function view(node,camera){
+    if(camera===MODEL)return MODEL;
     // Project rays back onto z=0. Keeping the ground plane registered with
     // the map avoids moving planted feet, collision circles or build sites.
     return {dx:clamp((node.x-camera.x)/820,-.45,.45),dy:clamp((node.y-camera.y)/820,-.29,.29)};
@@ -3719,7 +3726,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     }
     c.restore();
   }
-  root.OrbitMinerals={model,project,draw,view,hit};
+  root.OrbitMinerals={model,project,draw,view,hit,MODEL,colors};
   if(typeof module!=='undefined')module.exports=root.OrbitMinerals;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
@@ -3733,14 +3740,16 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const circle=Array.from({length:24},(_,i)=>[Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)]);
   // Shared surface projection. The floor stays fixed at z=0.
   function mesh(dx,dy){
+    const spatial=dx===Minerals.MODEL.dx;
     const point=(x,y,z)=>{
+      if(spatial)return [x,y,z];
       const k=1/(1-z/820);
       return [(x+dx*z)*k,(y+z*(dy-.84))*k];
     };
     const faces=[];
     function face(points,color,edge,recipe){
       const [a,b,c]=points;
-      if((b[0]-a[0])*(c[1]-a[1])<=(c[0]-a[0])*(b[1]-a[1]))return;
+      if(!spatial&&(b[0]-a[0])*(c[1]-a[1])<=(c[0]-a[0])*(b[1]-a[1]))return;
       faces.push({points,color,edge,recipe});
     }
     // The camera always looks from above and south. The visible end
@@ -3749,7 +3758,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     function block(x,y,z,w,d,h,front,top,side){
       const ring=height=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([u,v])=>point(u,v,height));
       const low=ring(z),high=ring(z+h);
-      for(let i=1;i<4;i++){
+      if(spatial)face(low.slice().reverse(),side);
+      for(let i=spatial?0:1;i<4;i++){
         const j=(i+1)%4;
         face([low[i],low[j],high[j],high[i]],i===2?front:side,seam);
       }
@@ -4161,7 +4171,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     face(hub,edge);
     walls(ring(2,2,38,4),ring(2,2,61,4),trim,edge);
     const tip=mast(0,0,62);
-    face([[0,-5],[5,0],[0,5],[-5,0]].map(([x,y])=>[tip[0]+x,tip[1]+y]),lamp,edge);
+    if(dx===null)face([[0,-5],[5,0],[0,5],[-5,0]].map(([x,h])=>mast(x,0,62+h)),lamp,edge);
+    else face([[0,-5],[5,0],[0,5],[-5,0]].map(([x,y])=>[tip[0]+x,tip[1]+y]),lamp,edge);
     const top=Math.min(tip[1]-5,...rim.map(p=>p[1]));
     last={dx,dy,stage,age,pose,faces,tip,top,lamp,screen:front(-10,37),fault:front(-22,46)};
     return last;
@@ -4200,6 +4211,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       plane(sx*(w-r)+u*r,sz*(h-r)+v*r));
     // Extrude the casing towards the viewer. The mesh culls hidden facets.
     function shell(back,front,paint){
+      if(dx===null)face(back.slice().reverse(),'#799fa7');
       for(let i=0;i<back.length;i++){
         const j=(i+1)%back.length;
         face([back[i],back[j],front[j],front[i]],i<4?'#72a3aa':i<8?'#456779':i<12?'#bed5cc':ivory);
@@ -5369,7 +5381,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const edge=c.createRadialGradient(this.width*.5,this.height*.46,Math.min(this.width,this.height)*.2,this.width*.5,this.height*.46,Math.max(this.width,this.height)*.75);edge.addColorStop(0,'transparent');edge.addColorStop(.7,'transparent');edge.addColorStop(1,mode==='space'?'#02071648':'#04191d30');c.fillStyle=edge;c.fillRect(0,0,this.width,this.height);
     }
     drawRadar(){if(!this.rctx)return;const c=this.rctx,w=this.radar.width,h=this.radar.height,g=this.game,s=g.state,a=s.mode==='space'?s.ship:s.player,k=s.mode==='space'?.045:.095;c.clearRect(0,0,w,h);box(c,0,0,w,h,10,'#0e252f');c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
-      if(s.mode==='space'){c.translate(w/2,h/2);c.rotate(-this.yaw);c.translate(-w/2,-h/2);}
+      if(this.yaw){c.translate(w/2,h/2);c.rotate(-this.yaw);c.translate(-w/2,-h/2);}
       const point=(x,y,r,color)=>oval(c,w/2+(x-a.x)*k,h/2+(y-a.y)*k,r,r,color);if(s.mode==='space'){
         for(const p of PLANETS)point(p.x,p.y,Math.max(3,p.r*k),p.color);
         for(const site of g.orbitSites())point(site.x,site.y,3,site.id==='ore'?'#ffca72':'#8bf6ee');
@@ -5387,6 +5399,1212 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   root.OrbitRenderer={Renderer,drawPlanet,creature,drawPreview};
   root.Orbit2D={Renderer,roofBounds,exhibitScene,starDrone,starRelic,solarGlass,toolPreview,drawProbe,ship,animatedShip,astronaut,building,resource,drawPreview};
   if(typeof module!=='undefined')module.exports=root.Orbit2D;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const {clamp,WORLD_LIMIT}=root.OrbitCore||require('./core.js');
+  const STEP=96, FAR=2050, NEAR=16;
+  const TAU=Math.PI*2;
+
+  // A single triangulation for the ground, foot placement and pointer rays.
+  // A level landing pad blends into low ridges. No data is added to a save.
+  class Terrain{
+    constructor(planet,training){
+      this.planet=planet;this.training=training;
+      this.grid=new Map();
+    }
+    vertex(i,j){
+      const key=i*1024+j;
+      let v=this.grid.get(key);
+      if(!v){
+        const x=i*STEP,y=j*STEP,t=this.planet.seed;
+        const ridge=18*Math.sin(i*.55+t)*Math.cos(j*.49-t)+11*Math.sin((i+j)*.53+t);
+        const z=this.training?0:ridge*clamp((Math.hypot(x,y)-240)/480,0,1);
+        v=[x,y,z];this.grid.set(key,v);
+      }
+      return v;
+    }
+    height(x,y){
+      if(this.training)return 0;
+      const i=Math.floor(x/STEP),j=Math.floor(y/STEP),u=x/STEP-i,v=y/STEP-j;
+      const a=this.vertex(i,j)[2],d=this.vertex(i+1,j+1)[2];
+      return u>v?a*(1-u)+this.vertex(i+1,j)[2]*(u-v)+d*v:
+        a*(1-v)+this.vertex(i,j+1)[2]*(v-u)+d*u;
+    }
+  }
+  class Camera{
+    constructor(view,terrain){
+      const {width:w,height:h,camera,yaw,pitch,zoom}=view;
+      this.terrain=terrain;this.width=w;this.height=h;
+      this.c=Math.cos(yaw);this.s=Math.sin(yaw);
+      this.up=Math.sin(pitch);this.back=Math.cos(pitch);
+      this.x=camera.x;this.y=camera.y;this.z=terrain.height(this.x,this.y)+16;
+      this.cx=w/2;this.cy=h*(w<600?.56:.59);
+      this.focal=clamp(h*.91,420,1100);
+      this.range=this.focal/(zoom*(w<600?1.12:1.23));
+      this.horizon=this.cy-this.focal*this.up/this.back;
+    }
+    // East, south, altitude -> camera right, down, forward distance.
+    view(x,y,z){
+      const dx=x-this.x,dy=y-this.y,dz=z-this.z,south=-dx*this.s+dy*this.c;
+      return [dx*this.c+dy*this.s,south*this.up-dz*this.back,this.range-south*this.back-dz*this.up];
+    }
+    project(x,y,above=0){
+      const [u,v,depth]=this.view(x,y,this.terrain.height(x,y)+above);
+      const scale=this.focal/Math.max(NEAR,depth);
+      const a=this.cx+u*scale,b=this.cy+v*scale;
+      return {x:a,y:b,depth,scale,visible:depth>=NEAR&&depth<this.range+FAR&&a>=0&&a<this.width&&b>=0&&b<this.height};
+    }
+    unproject(x,y){
+      const u=(x-this.cx)/this.focal,v=(y-this.cy)/this.focal;
+      const drop=this.up+v*this.back;
+      if(drop<=0)return null;
+      const eye=this.z+this.range*this.up;
+      // Heights are bounded by +/-29. Restrict bisection to this thin slab.
+      let lo=Math.max(NEAR,(eye-30)/drop),hi=Math.min(this.range+FAR,(eye+30)/drop);
+      if(lo>=hi)return null;
+      const at=d=>{
+        const right=u*d,south=this.range*this.back+d*(v*this.up-this.back);
+        return {x:this.x+right*this.c-south*this.s,y:this.y+right*this.s+south*this.c};
+      };
+      const gap=d=>{const p=at(d);return eye-d*drop-this.terrain.height(p.x,p.y);};
+      if(gap(hi)>0)return null;
+      for(let i=0;i<38;i++){
+        const d=(lo+hi)/2;
+        if(gap(d)>0)lo=d;else hi=d;
+      }
+      const p=at((lo+hi)/2);
+      if(this.terrain.training&&(p.x< -775||p.x>795||p.y< -345||p.y>705))return null;
+      if(Math.max(Math.abs(p.x),Math.abs(p.y))>WORLD_LIMIT+80)return null;
+      return p;
+    }
+  }
+
+  // RGBA pixels, reciprocal depth and a selection ID follow exactly the same
+  // coverage rules. Only read the selection buffer on taps, never on every tick.
+  const little=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
+  const pack=(r,g,b)=>little?0xff000000|(b<<16)|(g<<8)|r:(r<<24)|(g<<16)|(b<<8)|255;
+  const colors=new Map();
+  function rgb(hex){
+    let value=colors.get(hex);
+    if(!value){
+      const x=parseInt(hex.slice(1,7),16);
+      value=[x>>16,x>>8&255,x&255];colors.set(hex,value);
+    }
+    return value;
+  }
+  function shade(hex,brightness=1,haze=0,fog=[0,0,0]){
+    const a=rgb(hex),k=brightness*(1-haze);
+    return pack(Math.min(255,a[0]*k+fog[0]*haze)|0,Math.min(255,a[1]*k+fog[1]*haze)|0,Math.min(255,a[2]*k+fog[2]*haze)|0);
+  }
+  class Frame{
+    constructor(width,height){
+      this.width=width;this.height=height;
+      const n=width*height;
+      this.pixels=new Uint32Array(n);
+      this.depth=new Float32Array(n);
+      this.ids=new Uint16Array(n);
+    }
+    start(camera,fog){
+      this.cam=camera;this.fog=rgb(fog);
+      this.sx=this.width/camera.width;this.sy=this.height/camera.height;
+      this.fx=camera.focal*this.sx;this.fy=camera.focal*this.sy;
+      this.cx=camera.cx*this.sx;this.cy=camera.cy*this.sy;
+      this.depth.fill(0);this.ids.fill(0);
+      this.targets=[null];this.id=0;this.player=false;
+    }
+    select(entity,recipe){
+      this.id=entity?this.targets.push({entity,recipe})-1:0;
+      return this.id;
+    }
+    pick(x,y,radius=0){
+      const x0=Math.floor(x*this.sx),y0=Math.floor(y*this.sy);
+      let best=radius*radius+.01,hit=null;
+      const rx=Math.ceil(radius*this.sx),ry=Math.ceil(radius*this.sy);
+      for(let j=Math.max(0,y0-ry);j<=Math.min(this.height-1,y0+ry);j++){
+        for(let i=Math.max(0,x0-rx);i<=Math.min(this.width-1,x0+rx);i++){
+          const id=this.ids[j*this.width+i];
+          if(!this.targets[id])continue;
+          const d=((i-x0)/this.sx)**2+((j-y0)/this.sy)**2;
+          if(d<best){best=d;hit=this.targets[id];if(!d)return hit;}
+        }
+      }
+      return hit;
+    }
+    screen(v){
+      const k=1/v[2];
+      return [this.cx+v[0]*this.fx*k,this.cy+v[1]*this.fy*k,k];
+    }
+    // Clip the occasional near-ground triangle before the perspective divide.
+    poly(vertices,color){
+      if(vertices.some(v=>v[2]<NEAR)){
+        const clipped=[];
+        let a=vertices.at(-1);
+        for(const b of vertices){
+          if((a[2]<NEAR)!==(b[2]<NEAR)){
+            const k=(NEAR-a[2])/(b[2]-a[2]);
+            clipped.push([a[0]+k*(b[0]-a[0]),a[1]+k*(b[1]-a[1]),NEAR]);
+          }
+          if(b[2]>=NEAR)clipped.push(b);
+          a=b;
+        }
+        if(clipped.length<3)return;
+        vertices=clipped;
+      }
+      const a=this.screen(vertices[0]);
+      let b=this.screen(vertices[1]);
+      for(let i=2;i<vertices.length;i++){
+        const c=this.screen(vertices[i]);
+        this.triangle(a,b,c,color);b=c;
+      }
+    }
+    triangle(a,b,c,color){
+      if(a[1]>b[1]){const t=a;a=b;b=t;}
+      if(b[1]>c[1]){const t=b;b=c;c=t;}
+      if(a[1]>b[1]){const t=a;a=b;b=t;}
+      const first=Math.max(0,Math.ceil(a[1]-.5)),end=Math.min(this.height,Math.ceil(c[1]-.5));
+      if(first>=end)return;
+      const ab=b[1]-a[1],ac=c[1]-a[1],bc=c[1]-b[1];
+      const long=(c[0]-a[0])/ac,upper=(b[0]-a[0])/(ab||1),lower=(c[0]-b[0])/(bc||1);
+      const dz=(c[2]-a[2])/ac,span=b[0]-a[0]-ab*long;
+      if(Math.abs(span)<1e-7)return;
+      const step=(b[2]-a[2]-ab*dz)/span;
+      const {width,depth,pixels,ids,id,player}=this;
+      for(let row=first;row<end;row++){
+        const y=row+.5,h=y-a[1],u=a[0]+h*long,v=y<b[1]?a[0]+h*upper:b[0]+(y-b[1])*lower;
+        const left=Math.max(0,Math.ceil(Math.min(u,v)-.5)),right=Math.min(width,Math.ceil(Math.max(u,v)-.5));
+        let z=a[2]+h*dz+(left+.5-u)*step;
+        for(let k=row*width+left,limit=row*width+right;k<limit;k++,z+=step){
+          // Coplanar decals win ties. A turquoise silhouette locates the
+          // explorer through cover without erasing the foreground pick ID.
+          if(z>=depth[k]*(1-1.2e-7)){depth[k]=z;pixels[k]=color;ids[k]=id;}
+          else if(player&&ids[k]!==id)pixels[k]=pack(111,225,214);
+        }
+      }
+    }
+    present(c,allowDirect=false){
+      if(!this.image){
+        this.image=c.createImageData(this.width,this.height);
+        const pixels=new Uint32Array(this.image.data.buffer);
+        pixels.set(this.pixels);this.pixels=pixels;
+      }
+      if(allowDirect&&this.width===c.canvas.width&&this.height===c.canvas.height){
+        c.putImageData(this.image,0,0);return;
+      }
+      if(!this.canvas){
+        this.canvas=root.OffscreenCanvas?new root.OffscreenCanvas(this.width,this.height):root.document.createElement('canvas');
+        this.canvas.width=this.width;this.canvas.height=this.height;
+        this.ctx=this.canvas.getContext('2d');
+      }
+      this.ctx.putImageData(this.image,0,0);
+      c.drawImage(this.canvas,0,0,this.cam.width,this.cam.height);
+    }
+  }
+  root.OrbitSurfaceMath={Terrain,Camera,Frame,STEP,FAR,NEAR,TAU,shade,rgb,pack};
+  if(typeof module!=='undefined')module.exports=root.OrbitSurfaceMath;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const {SPECIES,STAR_GARDEN,PLANETS,productionStatus}=root.OrbitCore;
+  const {MODEL,model,colors}=root.OrbitMinerals;
+  const Motion=root.OrbitMotion,TAU=2*Math.PI;
+  const ink='#162c46',steel='#41657a',ice='#e9faf0',orange='#ffa647',mint='#74fff0';
+  const sides=[-1,1];
+  const circle=n=>Array.from({length:n},(_,i)=>[Math.cos(i*TAU/n),Math.sin(i*TAU/n)]);
+  const rings=new Map();
+  const ring=n=>{if(!rings.has(n))rings.set(n,circle(n));return rings.get(n);};
+
+  // All models use local (right, front, up) coordinates. Retain faces, not
+  // screen-space paths: camera rotation reveals the backs and undersides.
+  class Mesh{
+    constructor(){this.faces=[];}
+    face(points,color,recipe){this.faces.push({points,color,recipe});}
+    join(a,b,color){
+      for(let i=0;i<a.length;i++){
+        const j=(i+1)%a.length;
+        this.face([a[i],a[j],b[j],b[i]],color);
+      }
+    }
+    box(x,y,z,w,d,h,color,top=color){
+      const at=v=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[x+w*a/2,y+d*b/2,v]);
+      const low=at(z),high=at(z+h);
+      this.join(low,high,color);this.face(high,top);this.face(low.reverse(),color);
+    }
+    drum(x,y,z,rx,ry,h,color,top=color,n=12,ratio=1){
+      const at=(k,v)=>ring(n).map(([u,w])=>[x+u*rx*k,y+w*ry*k,v]);
+      const low=at(1,z),high=at(ratio,z+h);
+      this.join(low,high,color);this.face(high,top);this.face(low.reverse(),color);
+    }
+    orb(x,y,z,rx,ry,rz,color,n=8,bands=4){
+      let last;
+      for(let i=0;i<=bands;i++){
+        const a=(i/bands-.5)*Math.PI,r=Math.cos(a),h=z+rz*Math.sin(a);
+        const row=ring(n).map(([u,v])=>[x+u*r*rx,y+v*r*ry,h]);
+        if(last)this.join(last,row,color);
+        last=row;
+      }
+    }
+    rod(a,b,r,color,end=r,n=5){
+      const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+      const l=Math.hypot(dx,dy),len=Math.hypot(l,dz);
+      if(!len)return;
+      const c=l?dx/l:1,s=l?dy/l:0;
+      const at=(p,k)=>ring(n).map(([u,v])=>[
+        p[0]+k*(-s*u-c*v*dz/len),p[1]+k*(c*u-s*v*dz/len),p[2]+k*v*l/len]);
+      const low=at(a,r),high=at(b,end);
+      this.join(low,high,color);this.face(low.reverse(),color);
+      if(end)this.face(high,color);
+    }
+    halo(x,y,z,r,t,color,tilt=0,n=18){
+      const row=k=>ring(n).map(([u,v])=>[x+u*k,y+v*k,z+u*k*tilt]);
+      this.join(row(r),row(r+t),color);
+    }
+    include(source,palette={}){
+      for(const f of source.faces){
+        this.face(f.points,palette[f.color]||f.color,f.recipe);
+      }
+    }
+  }
+
+  const ores=new WeakMap();
+  function ore(node){
+    if(ores.has(node))return ores.get(node);
+    const m=new Mesh();
+    for(const p of model(node)){
+      const palette=colors[p.material];
+      for(const indices of p.faces){
+        const points=indices.map(i=>p.vertices[i]);
+        const peak=indices.includes(p.vertices.length-1);
+        const light=p.material==='petal'||p.material==='gold';
+        const shade=light?5:peak?4:2;
+        m.face(points,palette[shade]);
+        m.faces.at(-1).palette=palette;
+      }
+    }
+    const lod=m.distant=new Mesh();
+    if(node.type==='biomass'){
+      lod.rod([0,0,0],[0,0,47],5,'#65b355',2);
+      for(const s of sides)lod.rod([0,0,9],[s*25,0,29],8,'#99d85c',0,4);
+      lod.drum(0,0,47,12,12,7,'#ffcd72','#fffdae',5,.6);
+    }else{
+      const ore=node.type==='iron';
+      lod.drum(0,0,0,30,21,14,'#40596a','#89a7a1',6,.9);
+      for(const s of [-1,0,1])lod.rod([s*13,0,9],[s*22,0,(s?.73:1)*(ore?43:70)],ore?14:8,ore?'#32a89e':'#a6bfff',ore?9:0,5);
+    }
+    ores.set(node,m);return m;
+  }
+  const hulls=new Map();
+  function ship(parts={},flight){
+    const key=[parts.engine,parts.recycler,parts.scanner,parts.support].join('.');
+    if(!hulls.has(key)){
+      const m=new Mesh();
+      for(const f of root.OrbitHull.buildHull(parts)){
+        m.face(f.points.map(([x,y,z])=>[x*1.22,-y*1.22,26+z*1.22]),f.color);
+      }
+      for(const x of [-33,33])for(const y of [-17,30]){
+        m.rod([x,y,18],[x*1.16,y,2],3.5,steel,2.5);
+        m.box(x*1.16,y,0,14,12,4,ink,'#a6cac3');
+      }
+      hulls.set(key,m);
+    }
+    if(!flight)return hulls.get(key);
+    const m=new Mesh();m.include(hulls.get(key));
+    for(const x of [-35,35]){
+      const size=flight.thrust;
+      m.rod([x,27,18],[x,33,-55*size],9,'#44ccf6',0,8);
+      m.rod([x,30,16],[x,36,-38*size],6,'#ecfff6',0,6);
+    }
+    return m;
+  }
+
+  function explorer(time,moving,action,tool,tier=0){
+    const m=new Mesh(),walk=moving?Math.sin(time*12):0;
+    const pose=Motion.toolPose(tool||'pickaxe',action?.motion||Motion.DEFAULTS[tool||'pickaxe'],action?1-action.life/action.duration:0);
+    const z=Math.abs(walk)*2-pose.crouch,lean=pose.body*26;
+    // Separate boots, knees, gloves and forearms follow each stride.
+    for(const s of sides){
+      const x=s*8,y=s*walk*9,lift=Math.max(0,s*Math.cos(time*12))*Number(!!moving)*5;
+      m.rod([x,0,22+z],[x,y,6+lift],6.5,'#829baa',5);
+      m.box(x,y+2,lift,12,17,8,ink,steel);
+      m.box(x,y+7,lift+4,12,7,3,'#bed7d4');
+      const hand=[s*21,tool&&s===1?12+pose.reach:3-y,24+z+(s===1&&tool?6:0)];
+      m.rod([s*14,0,38+z],hand,6,ice,4.8,7);
+      m.orb(s*17,0,36+z,6.5,7,6,orange);
+      m.orb(...hand,5.2,5.5,5.5,steel);
+      if(s===1&&tool){
+        const a=pose.angle+.42,sn=Math.sin(a),cs=Math.cos(a);
+        const point=(d,o=0)=>[hand[0]+d*.08,hand[1]+d*sn+o*cs,hand[2]+d*cs-o*sn];
+        const blade=['#bfd8de','#ffd57d','#80ffff'][tier];
+        m.rod(point(-11),point(28),2.2,ink);
+        m.rod(point(4),point(26),1.6,orange);
+        if(tool==='sword'){
+          m.rod(point(7,-9),point(7,9),2.3,orange);
+          m.rod(point(9),point(43),5,blade,0,4);
+        }else if(tool==='axe'){
+          m.rod(point(24,-3),point(24,14),6,blade,10,5);
+        }else for(const side of sides)m.rod(point(28),point(22,side*15),4,blade,.6);
+      }
+    }
+    m.box(0,-11,20+z,26,12,24,steel,'#8eb4b6');
+    m.box(0,-17,23+z,17,3,17,ink);m.box(0,-19,29+z,10,2,4,mint);
+    m.drum(0,0,16+z,15,11,24,ice,ice,10,.92);
+    m.drum(0,0,20+z,15.4,11.5,5,steel);
+    m.box(0,11,29+z,12,3,8,steel);m.box(0,13,31+z,6,1,3,mint);
+    m.drum(0,0,38+z,15,14,5,ink);
+    const h=56+z;
+    m.orb(0,lean,h,21,19,21,ice,16,10);
+    m.orb(0,lean+10,h,19.4,13,16,ink,14,8);
+    m.orb(0,lean+12,h+1,17.6,12,14.2,'#146080',14,8);
+    m.orb(-4,lean+19,h+7,8,3,4,'#3eb7c9');
+    m.rod([-10,lean+20,h+8],[-3,lean+21,h+10],1.2,ice);
+    for(const s of sides){
+      m.orb(s*19,lean,h-1,4.3,7,9,steel);
+      m.orb(s*22,lean,h-1,2.2,4.5,5.5,orange);
+    }
+    m.rod([-18,-6,h],[-24,-4,h+24],1.3,ink);
+    m.orb(-24,-4,h+24,2.8,2.8,2.8,orange);
+    return m;
+  }
+
+  function friend(n,time){
+    const m=new Mesh(),id=n.species,d=SPECIES[id],t=time+(n.phase||0);
+    const {color,dark}=d,wave=Math.sin(t*3),flap=Math.sin(t*5);
+    const flying=['mistmoth','lumi','sunwhorl','cinderwisp','sailray','bellnova'].includes(id);
+    const z=flying?28+wave*3:19+Math.abs(wave)*1.8;
+    const w=id==='mistmoth'?9:id==='dunecrab'?24:20;
+    const r=id==='sailray'?9:id==='lavaback'?13:17;
+    m.orb(0,0,z,w,16,r,color,10,6);
+    if(!flying)for(const s of sides)m.orb(s*10,5,5,7,8,5,dark);
+    // Eye and cheek geometry is fixed to the head, including in profile.
+    for(const s of sides){
+      const x=s*w*.39;
+      m.orb(x,14.6,z+2,2.6,2.5,3.8,ink,6);
+      m.orb(x-.4,16.5,z+3,1,1,1,ice,5,3);
+      m.orb(s*w*.63,12,z-2,2.8,1.9,1.5,'#ffad84',5,3);
+    }
+    switch(id){
+      case 'mossling':{
+        const tip=[wave*3,0,z+31];
+        m.rod([0,0,z+10],tip,2,dark);
+        for(const s of sides){
+          m.rod([s*13,1,z+6],[s*23,1,z+22],8,'#78bd66',0);
+          const center=[tip[0]+s*12,1,tip[2]+s*2+4];
+          m.rod(tip,center,1,'#80ce56',6,4);
+          m.rod(center,[tip[0]+s*24,1,tip[2]+s*2+9],6,'#b2fa62',0,4);
+        }
+        break;
+      }
+      case 'mistmoth':{
+        const shape=root.OrbitMistmoth.project(n,MODEL,time);
+        for(const wing of shape.wings){
+          m.face(wing.points,wing.front?'#87ead6':'#9bb6fa');
+          m.rod(wing.base,wing.tip,1.4,ice,.7);
+          m.orb(...wing.spot,4,3,2.4,'#fff4a4',6);
+        }
+        for(const a of shape.antennae){m.rod(a.base,a.tip,1.3,dark);m.orb(...a.tip,2,2,2,orange);}
+        break;
+      }
+      case 'lumi':
+        m.halo(0,0,z+21,12,3,mint,.22);
+        for(const s of sides)m.orb(s*19,-5,z+5,8,5,12,ice);
+        break;
+      case 'leafspine':
+        for(let j=0;j<9;j++){
+          const a=j*TAU/9,x=Math.cos(a),y=Math.sin(a);
+          m.rod([11*x,8*y-5,z+8],[28*x,21*y-8,z+23+4*(j%2)],8,j%2?'#75b842':dark,0,4);
+        }
+        m.orb(0,-3,z+21,6,6,8,'#79faff');break;
+      case 'dunecrab':
+        for(const s of sides){
+          for(const y of [-13,0,13])m.rod([s*16,y*.6,z],[s*32,y,3],4,dark,1.5);
+          m.rod([s*18,10,z],[s*29,20,z+5],4,dark);
+          m.orb(s*29,20,z+9,8,7,9,'#fc8956');
+          m.rod([s*25,20,z+12],[s*19,20,z+21],4,orange,0);
+        }
+        break;
+      case 'sunwhorl':
+      case 'cinderwisp':
+        for(const s of sides)m.halo(0,0,z,26+s*4,2.6,id==='sunwhorl'?'#ffe382':'#ff9251',s*.42);
+        for(let j=0;j<5;j++){
+          const a=t+j*TAU/5;
+          m.orb(Math.cos(a)*29,Math.sin(a)*24,z+12*Math.cos(a),3,3,4,'#ffe8a5',5,3);
+        }
+        if(id==='cinderwisp')m.rod([0,-3,z+10],[wave*6,-10,z+33],9,'#ff7944',0);
+        break;
+      case 'sailray':
+        for(const s of sides)m.rod([s*9,0,z],[s*49,-13,z+flap*13],12,dark,0,4);
+        m.rod([0,-10,z],[wave*7,-55,z+6],4,orange,.6);
+        m.halo(wave*7,-55,z+6,6,2,ice);break;
+      case 'snowpuff':
+        for(const s of sides){
+          m.orb(s*11,0,z+17,7,7,14,ice);
+          m.orb(s*11,5,z+20,3,3,8,'#ffa8bd');
+          m.orb(s*17,2,z-1,8,10,11,ice);
+        }
+        break;
+      case 'aurorayne':
+        for(const s of sides){
+          m.rod([s*9,-3,z+10],[s*17,-6,z+40],5,'#74e5fc',0);
+          m.rod([s*13,-5,z+22],[s*29,-3,z+33],4,'#caa6ff',0);
+          m.rod([s*12,0,z+5],[s*28,0,z+15],7,dark,0);
+        }
+        break;
+      case 'floefin':
+        m.orb(0,10,z-4,14,9,12,ice);
+        m.rod([0,15,z+1],[0,26,z],4,orange,0,4);
+        for(const s of sides)m.rod([s*16,0,z+8],[s*29,-3,z-9],7,dark,2);
+        break;
+      case 'emberling':
+        for(const s of [-1,0,1])m.rod([s*9,-3,z+6],[s*15+wave*4,-6,z+35-12*Math.abs(s)],9,s?'#fc7848':'#ffe160',0);
+        break;
+      case 'lavaback':
+        m.drum(0,-6,z+4,25,20,18,dark,'#ff6537',8,.56);
+        m.drum(0,-6,z+22,8,7,4+wave*2,'#ffbb32','#ffe9a0');
+        for(const s of sides)m.orb(s*17,-11,7,7,8,7,dark);
+        break;
+      case 'prismite':
+        for(const s of [-1,0,1])m.rod([s*9,0,z+8],[s*22,0,z+35-8*Math.abs(s)],9,s?dark:'#92ecff',0,5);
+        m.halo(0,0,z-5,22,3,'#f6dbff');break;
+      case 'veilfox':
+        for(const s of sides)m.rod([s*10,0,z+7],[s*16,0,z+27],9,dark,0,4);
+        for(const s of [-1,0,1])m.rod([0,-12,z],[s*28+wave*5,-31,z+20],5,s?'#b596fa':ice,10);
+        break;
+      case 'bellnova':
+        m.drum(0,0,z-4,24,20,5,dark,'#ffc9ff',12,.9);
+        for(let j=0;j<6;j++){
+          const a=j*TAU/6,x=Math.cos(a)*17,y=Math.sin(a)*14;
+          m.rod([x,y,z-4],[x+4*flap,y,4+4*Math.cos(t+a)],2.2,'#92eeff',1.2);
+        }
+        break;
+    }
+    if(d.home)for(let j=0;j<3;j++){
+      const a=t*.7+TAU*j/3;
+      m.orb(Math.cos(a)*38,Math.sin(a)*38,z+8*Math.sin(a),3,3,6,'#fff7ab',4,2);
+    }
+    return m;
+  }
+
+  function installation(b,readout,clock){
+    const m=new Mesh();
+    if(b.type==='workbench')m.include(root.OrbitWorkbench.project(b,MODEL));
+    if(b.type==='habitat'){
+      m.include(root.OrbitHabitat.project(b,MODEL));
+      const theme=b.exhibit===STAR_GARDEN.id?STAR_GARDEN:PLANETS.find(p=>p.id===b.exhibit);
+      if(theme){
+        m.drum(0,0,61,11,11,5,ink,theme.light);
+        m.orb(0,0,103,29,29,29,theme.color,16,9);
+        m.halo(0,0,103,34,4,theme.accent,.32,30);
+        for(let i=0;i<theme.species.length;i++){
+          const a=clock*.65+i*TAU/theme.species.length;
+          m.orb(Math.cos(a)*38,Math.sin(a)*38,103+12*Math.cos(a),5,5,5,SPECIES[theme.species[i]].color);
+        }
+      }else{
+        m.drum(0,0,61,6,6,6,steel);
+        m.rod([0,0,65],[0,0,85],2,ice);
+        m.orb(0,0,85,4,4,4,'#c8ff77');
+      }
+      if(b.production){
+        const job=productionStatus(b,clock);
+        m.box(-45,25,1,34,24,26,steel,job.ready?'#ffde7a':ice);
+        m.box(-45,37,6,28,2,6,ink);
+        m.box(-59+14*job.progress,38,6,28*job.progress,2,6,mint);
+      }
+    }
+    if(b.type==='solar'){
+      const a=root.OrbitSolarPanel.project(b,MODEL);m.include(a,{'#a7f7ff40':'#6fabd3'});
+      a.bars.forEach((v,i)=>m.face(v,readout==null?ink:i<Math.floor(readout/20)?'#abffb3':i===Math.floor(readout/20)?orange:ink));
+    }
+    if(b.type==='beacon'){
+      const a=root.OrbitBeacon.project(b,MODEL);m.include(a);
+      a.lamps.forEach((v,i)=>m.face(v,i<readout?'#c4ffa3':ink));
+      m.halo(0,0,55,24+3*Math.sin(clock*2),2,mint);
+    }
+    return m;
+  }
+  function relic(n,planet,action,t){
+    const m=new Mesh(),active=action==='signal',done=action==='read';
+    m.include(root.OrbitRelic.project(n,MODEL),{
+      light:done?mint:active?'#ffcf6a':planet.light,color:done?'#63a8b2':active?orange:planet.color,
+      dark:planet.dark,highlight:ice
+    });
+    if(active)m.halo(0,0,52,26+3*Math.sin(t*2),3,'#ffd879',.24);
+    if(done){m.rod([-7,15,52],[0,15,46],2,ice);m.rod([0,15,46],[8,15,59],2,ice);}
+    return m;
+  }
+  function guide(n,t){
+    const m=new Mesh(),shape=root.OrbitLumi.project(n,MODEL,t);
+    m.include(shape,{armor:ice,glass:'#154259','#70cec94a':'#287082'});
+    m.rod(shape.smile[0],shape.smile[1],.9,mint);m.rod(shape.smile[1],shape.smile[2],.9,mint);
+    m.orb(...shape.tip,4.8,4.8,4.8,orange);
+    m.rod(shape.jet,[0,0,0],4,mint,0);
+    return m;
+  }
+  function probe(quest,t){
+    const m=new Mesh(),shape=root.OrbitProbe.project(quest,MODEL);
+    m.include(shape);m.orb(...shape.tip,5,5,5,shape.lamp);
+    if(shape.pose.online)m.halo(...shape.tip,13+5*Math.sin(t*2),1.6,'#beffa6');
+    if(shape.pose.sparks)for(let j=0;j<5;j++){
+      const a=j*1.23+t*4;
+      m.rod(shape.fault,[-22+Math.sin(a)*25,28,46+Math.cos(a)*21],1,orange,0);
+    }
+    if(quest.stage==='repairing')for(const s of sides){
+      const a=[s*49,38,45],b=[s*24,29,55+8*Math.sin(12*shape.pose.progress)];
+      m.rod([s*77,36,0],a,5,steel);m.rod(a,b,4,ice);
+      m.orb(...b,5,5,5,mint);
+    }
+    return m;
+  }
+  function drone(count){
+    const m=new Mesh();
+    m.orb(0,0,0,12,10,11,ice);
+    m.box(0,9,-5,16,4,10,ink);
+    for(const s of sides){
+      m.box(s*4,11,-1,2,2,5,mint);m.rod([s*7,0,0],[s*23,-5,6],6,steel,1);
+    }
+    for(let j=0;j<count;j++)m.orb((j-1.5)*5,-4,11,2,2,2,orange);
+    return m;
+  }
+  root.OrbitSurfaceModels={Mesh,ore,ship,explorer,friend,installation,guide,probe,relic,drone};
+  if(typeof module!=='undefined')module.exports=root.OrbitSurfaceModels;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const {clamp,rand,WORLD_LIMIT}=root.OrbitCore;
+  const {Terrain,STEP,FAR,TAU,shade,rgb,pack}=root.OrbitSurfaceMath;
+  const {Mesh}=root.OrbitSurfaceModels;
+  const climates={
+    verdant:['#153655','#4c9fc0','#a4dec8','#73b968','#306f5b'],
+    solara:['#382955','#ed9267','#ffe2a2','#edbd74','#a55840'],
+    nix:['#192346','#5093bc','#c4edff','#cbf8fc','#5384a9'],
+    ember:['#241732','#9d4856','#ffac78','#ff7341','#412c43'],
+    prisma:['#24184e','#9066cc','#efbdfa','#eab6ff','#67469f']
+  };
+  const academy=['#040d24','#132a50','#385574','#9ff6fe','#2b5972'];
+  const rooms=[
+    [-705,-35,465,345,'01  루미의 접수대','#87eee2',0],
+    [215,-170,500,475,'02  자원 실습실','#83d7f2',1],
+    [215,350,500,290,'03  건설 실습실','#f5c87a',3],
+    [-700,370,410,280,'04  생태 실습실','#bae589',4],
+    [-200,-225,365,430,'05  비행 격납고','#a1bdfc',5]
+  ];
+
+  function pad(planet){
+    const m=new Mesh();
+    m.drum(0,0,-8,116,116,8,'#183047','#29475a',32);
+    m.halo(0,0,.1,112,3,'#a2d3cc',0,32);
+    m.halo(0,0,.2,90,2,planet.accent,0,32);
+    m.halo(0,0,.3,73,14,'#385e71',0,32);
+    for(let j=0;j<20;j++){
+      const a=j*TAU/20;
+      const p=(r,t)=>[Math.cos(t)*r,Math.sin(t)*r,.4];
+      m.face([p(96,a),p(109,a),p(109,a+.28),p(96,a+.28)],j%5?'#638f94':'#ffb356');
+      if(j%5===0)m.drum(104*Math.cos(a),104*Math.sin(a),0,4,4,2,'#226581','#dcfff9',6);
+    }
+    return m;
+  }
+  function station(stage){
+    const m=new Mesh();
+    m.box(10,180,-35,1570,1050,34,'#496576','#193146');
+    for(let x=-730;x<=750;x+=60)m.box(x,180,-1,1.4,1000,.2,'#2a4356');
+    for(let y=-300;y<=655;y+=60)m.box(10,y,-1,1510,1.4,.2,'#2a4356');
+    function outline(x,y,w,d,color){
+      for(const side of [-1,1]){
+        m.box(x+w/2,y+(side+1)*d/2,-1,w,5,2,color);
+        m.box(x+(side+1)*w/2,y+d/2,-1,5,d,2,color);
+      }
+    }
+    for(const [x,y,w,d,,color,step] of rooms){
+      const on=step===stage||(stage===2&&step===1)||(stage===6&&step===5);
+      m.box(x+w/2,y+d/2,-1,w,d,1,on?'#25465b':'#20394b');
+      outline(x,y,w,d,on?color:'#496276');
+      for(const u of [x,x+w]){
+        m.drum(u,y,0,12,12,32,'#4a667c',color,6);
+        m.drum(u,y,32,7,7,on?20:5,color,color,6);
+      }
+      for(let i=1;i<=3;i++)m.box(x+20*i,y+20,.1,10,19,.5,color);
+    }
+    outline(270,410,370,175,'#ffd383');
+    // A lit path from the arrival circle to the guide doesn't depend on
+    // which way the camera is facing. Keep all raised props off that path.
+    m.halo(-610,140,.65,44,4,'#5fabc4',0,28);
+    m.halo(-610,140,.7,51,2,'#a0e7dc',0,28);
+    for(let x=-537;x< -386;x+=30){
+      for(const side of [-1,1]){
+        m.face([[x-6,140+side*11,.8],[x+1,140+side*11,.8],[x+11,140,.8],[x+4,140,.8]],
+          stage===0?'#98f8d7':'#477489');
+      }
+    }
+    for(const [x,y] of [[-459,12],[486,-123],[-564,400]]){
+      m.box(x,y,0,108,32,18,'#416680','#8eafb8');
+      m.box(x,y,18,96,26,5,'#18364e');
+      for(const dx of [-32,31]){
+        m.box(x+dx,y-2,23,6,6,8,'#608598');
+        m.box(x+dx,y-2,31,39,6,23,'#254255','#8ec3c9');
+        for(const [v,l] of [[46,27],[39,18]])m.box(x+dx-12+l/2,y+1,v,l,1,3,v===46?'#86ffea':'#ffa654');
+      }
+    }
+    for(const x of [-650,-342]){
+      m.drum(x,587,0,23,21,22,'#608b95','#22374a');
+      for(const s of [-1,0,1])m.rod([x,587,20],[x+24*s,588,s?46:60],9,'#91d073',0,5);
+    }
+    for(let x=-720;x<=760;x+=80)for(const y of [-325,682]){
+      m.box(x,y,-2,78,19,19,'#345971','#8ba7b3');
+      m.box(x,y,17,36,6,3,'#89e2ff');
+      if(x%240===0)m.drum(x,y,16,11,11,38,'#607a94','#c8f7fa',6);
+    }
+    for(let y=-290;y<680;y+=75)for(const x of [-750,770]){
+      m.box(x,y,-2,18,73,18,'#38576f','#7390a7');m.box(x,y,16,4,35,2,'#8feaf0');
+    }
+    for(const x of [-95,-56,-17,22,61,100,139]){
+      for(const y of [248,280,312])m.box(x,y,0,20,4,1,'#85b7c4');
+    }
+    return m;
+  }
+
+  function landmark(p,size,seed){
+    const m=new Mesh(),[, , ,tip,bark]=climates[p.id];
+    const h=size*(60+seed*44);
+    if(p.id==='verdant'){
+      m.drum(0,0,-6,8,8,h*.8,'#674d49',bark,6,.52);
+      for(const s of [-1,1]){
+        m.rod([0,0,h*.33],[s*18,s*6,h*.67],5,'#775445',2);
+        m.orb(s*17,s*8,h*(s===1?.59:.76),24*size,22*size,h*.26,s===1?'#418963':'#61a756',6,3);
+      }
+      m.orb(0,0,h*.9,29*size,23*size,h*.34,tip,7,4);
+      m.orb(4,-4,h,14*size,16*size,h*.24,'#95ce5e',6,3);
+    }else if(p.id==='solara'){
+      for(const s of [0,1]){
+        const w=(s?20:30)*size,x=s*31,z=s?h*.55:h;
+        m.drum(x,0,-6,w,w*.8,z,bark,'#e99960',6,.72);
+        m.drum(x,0,z*.52,w*.93,w*.76,z*.09,'#f3ba73',tip,6,.9);
+        m.drum(x,0,z-6,w*.87,w*.65,10,'#cd7f4d',tip,6,1.1);
+      }
+    }else if(p.id==='ember'){
+      for(const s of [-1,0,1]){
+        const z=s?h*.45:h;
+        m.drum(s*17,0,-6,17,18,z,bark,'#694454',6,.84);
+        m.drum(s*17,0,z-6,12,12,3,tip,'#ffb34e',6);
+        m.drum(s*17,0,z-3,13,13,8,bark,'#513647',6,.9);
+      }
+    }else{
+      for(const s of [0,1,-1])m.rod([s*13,0,-5],[s*40,seed*17,s?h*.72:h],21*size,s?bark:tip,0,p.id==='nix'?4:6);
+    }
+    const lod=m.distant=new Mesh();
+    if(p.id==='verdant'){
+      lod.drum(0,0,-5,6,6,h*.68,'#674d49',bark,4);
+      lod.orb(0,0,h*.76,31*size,28*size,h*.42,tip,5,3);
+    }else lod.drum(0,0,-5,29,26,h,bark,tip,6,p.id==='solara'?.72:p.id==='ember'?.52:.02);
+    return m;
+  }
+
+  class World extends Terrain{
+    constructor(p,training){
+      super(p,training);
+      this.climate=training?academy:climates[p.id];
+      this.pad=pad(p);
+      if(training)return;
+      const random=rand(p.seed+57);
+      this.spires=Array.from({length:9},(_,i)=>landmark(p,.68+i*.105,random()));
+      this.cells=new Map();
+      // Distant mountain chains encircle the playable area. They share the
+      // camera and depth buffer but cannot become movement or tap targets.
+      this.range=new Mesh();
+      for(const radius of [4500,3140]){
+        const count=radius===4500?48:40;
+        const ridge=Array.from({length:count},(_,i)=>{
+          const a=i*TAU/count,r=radius+random()*360;
+          const high=radius===4500?160+random()*265:45+random()*190;
+          return [Math.cos(a)*r,Math.sin(a)*r,high];
+        });
+        const foot=([x,y])=>[x*.92,y*.92,-310];
+        for(let i=0;i<count;i++){
+          const a=ridge[i],b=ridge[(i+1)%count];
+          this.range.face([foot(a),foot(b),a],p.dark);
+          this.range.face([foot(b),b,a],radius>4000?p.light:p.color);
+        }
+      }
+    }
+    sky(frame,cam,yaw){
+      const {width:w,height:h,pixels}=frame;
+      const [dark,mid,light]=this.climate,top=rgb(dark),sky=rgb(mid),fog=rgb(light);
+      const horizon=cam.horizon*frame.sy;
+      const base=this.training?h:Math.max(1,horizon+h*.17);
+      for(let j=0;j<h;j++){
+        const k=Math.min(1,j/base),l=k<.48?top:sky,r=k<.48?sky:fog;
+        const a=k<.48?k/.48:(k-.48)/.52;
+        pixels.fill(pack(l[0]+(r[0]-l[0])*a,l[1]+(r[1]-l[1])*a,l[2]+(r[2]-l[2])*a),j*w,(j+1)*w);
+      }
+      if(horizon< -h*.3&&!this.training)return;
+      const random=rand(this.planet.seed),span=TAU*frame.fx;
+      const wrap=x=>((x-yaw*frame.fx+150)%span+span)%span-150;
+      for(let j=0;j<460;j++){
+        const x=Math.floor(wrap(random()*span)),y=Math.floor(random()*base);
+        if(x>=0&&x<w&&y<h)pixels[y*w+x]=j%9?pack(170,209,228):pack(255,251,193);
+      }
+      // A lit globe and its inclined ring. Draw the near arc across the globe.
+      const x=wrap(.73*w),y=this.training?h*.18:horizon-h*.032,r=Math.min(w*.108,h*.065);
+      if(x< -r*2||x>w+r*2)return;
+      const sun=rgb(this.planet.light);
+      for(let j=Math.max(0,Math.floor(y-r));j<Math.min(h,y+r);j++){
+        for(let i=Math.max(0,Math.floor(x-1.79*r));i<Math.min(w,x+1.79*r);i++){
+          const u=(i-x)/r,v=(j-y)/r,q=u*u+v*v;
+          const a=u*.955-v*.295,b=u*.295+v*.955,ring=a*a+32*b*b;
+          if(ring<3&&ring>1.69&&(q>1||b>0)){
+            if(ring<2.57||ring>2.73)pixels[j*w+i]=pack(241,241,215);
+          }else if(q<=1){
+            const z=Math.sqrt(1-q),k=.33+.63*Math.max(0,z*.74-u*.49-v*.48);
+            const stripe=Math.sin(26*b+z*3)*6,edge=Math.pow(q,4)*35;
+            pixels[j*w+i]=pack(Math.min(255,k*sun[0]+stripe+edge),Math.min(255,k*sun[1]+edge),
+              Math.min(255,k*sun[2]+stripe+edge+22));
+          }
+        }
+      }
+    }
+    cell(i,j){
+      const key=i*1024+j;
+      if(this.cells.has(key))return this.cells.get(key);
+      const random=rand(this.planet.seed+key*1531),p=this.planet;
+      const a=this.vertex(i,j),b=this.vertex(i+1,j),d=this.vertex(i+1,j+1),e=this.vertex(i,j+1);
+      const n=clamp(Math.round(2+(a[2]+d[2])/30+(random()-.5)*1.7),1,3);
+      const cell={a,b,d,e,base:p.ground[n],shade:p.ground[n+(random()<.5?1:-1)]};
+      const x=a[0]+STEP*(.23+.54*random()),y=a[1]+STEP*(.23+.54*random());
+      const far=Math.hypot(x,y)>420;
+      if(far&&random()<.18)cell.spire={x,y,mesh:this.spires[Math.floor(random()*this.spires.length)]};
+      const detail=new Mesh();
+      for(let k=0;k<6;k++){
+        const u=a[0]+random()*STEP,v=a[1]+random()*STEP;
+        if(Math.hypot(u,v)<125)continue;
+        const z=this.height(u,v),l=2+random()*10;
+        if(k<2){
+          const tint=k?p.ground[0]:p.flora;
+          if(p.id==='verdant'){
+            for(const s of [-1,0,1]){
+              const h=l*(s?1:1.6);
+              detail.face([[u+s*2-2,v,z-1],[u+s*3+2,v,z-1],[u+s*7,v-2,z+h]],s?tint:p.accent);
+            }
+          }else detail.rod([u,v,z-2],[u+3,v+3,z+l],l*.65,tint,0,4);
+        }else{
+          const color=k===3&&p.id==='ember'?p.water:k%2?p.ground[4]:p.ground[0];
+          detail.face([[u-l,v,z+.6],[u,v-2,z+.6],[u+l,v+2,z+.6]],color);
+        }
+      }
+      cell.detail=detail;
+      this.cells.set(key,cell);return cell;
+    }
+    drawGround(scene){
+      const {cam,frame,game:g}=scene;
+      if(this.training){
+        if(this.stage!==g.trainingStep||!this.deck){
+          this.stage=g.trainingStep;this.deck=station(this.stage);
+        }
+        scene.mesh(this.deck,0,0,0);scene.mesh(this.pad,0,0,.2);
+        return;
+      }
+      scene.mesh(this.range,0,0,0,0,1,.77);
+      const p=this.planet;
+      const top=cam.range+FAR,x0=Math.floor(cam.x/STEP),y0=Math.floor(cam.y/STEP);
+      const total=Math.ceil((FAR+cam.range)/STEP),flora=[];
+      // Cull tile centres against a padded frustum before generating detail.
+      for(let i=x0-total;i<=x0+total;i++)for(let j=y0-total;j<=y0+total;j++){
+        const x=(i+.5)*STEP,y=(j+.5)*STEP;
+        const dx=x-cam.x,dy=y-cam.y,south=-dx*cam.s+dy*cam.c;
+        const u=dx*cam.c+dy*cam.s,v=south*cam.up+cam.z*cam.back;
+        const d=cam.range-south*cam.back+cam.z*cam.up;
+        if(d< -80||d>top||Math.abs(u)>d*cam.cx/cam.focal+135||
+           v>d*(cam.height-cam.cy)/cam.focal+145||v< -d*cam.cy/cam.focal-145)continue;
+        const cell=this.cell(i,j),haze=Math.min(.98,Math.max(0,(d-cam.range-150)/(FAR-200)));
+        const a=cam.view(...cell.a),b=cam.view(...cell.b),c=cam.view(...cell.d),e=cam.view(...cell.e);
+        const k=1+(cell.d[2]-cell.a[2])*.008;
+        frame.poly([a,b,c],shade(cell.base,k,haze,frame.fog));
+        frame.poly([a,c,e],shade(cell.shade,k,haze,frame.fog));
+        if(d<cam.range+390)scene.mesh(cell.detail,0,0,0,0,1,haze);
+        if(cell.spire&&d<cam.range+1400)flora.push(cell.spire);
+      }
+      scene.mesh(this.pad,0,0,.1);
+      for(const item of flora){
+        const {x,y,mesh}=item;
+        if(Math.hypot(x-g.state.player.x,y-g.state.player.y)<90)continue;
+        if(scene.occupied.some(n=>(x-n.x)**2+(y-n.y)**2<86*86))continue;
+        const far=cam.project(x,y).scale<.59;
+        if(!far)scene.shadow(x,y,31);
+        scene.mesh(far?mesh.distant:mesh,x,y,this.height(x,y));
+      }
+      for(const sign of [-1,1])for(let j=-WORLD_LIMIT;j<WORLD_LIMIT;j+=60){
+        for(const [x,y,dx,dy] of [[sign*WORLD_LIMIT,j,0,38],[j,sign*WORLD_LIMIT,38,0]]){
+          if(!cam.project(x,y).visible)continue;
+          scene.quad(x,y,dx||4,dy||4,p.light);
+        }
+      }
+    }
+  }
+  root.OrbitSurfaceWorld={World,rooms};
+  if(typeof module!=='undefined')module.exports=root.OrbitSurfaceWorld;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const {Game,BUILDINGS,clamp,dist,SPECIES}=root.OrbitCore||require('./core.js');
+  if(!root.OrbitPortraits)require('./portraits.js');
+  const Classic=root.Orbit2D||require('./renderer-2d.js');
+  const {Frame,Camera,shade,FAR,NEAR,TAU}=root.OrbitSurfaceMath||require('./surface-camera.js');
+  const Model=root.OrbitSurfaceModels||require('./surface-models.js');
+  const {World,rooms}=root.OrbitSurfaceWorld||require('./surface-world.js');
+  const Motion=root.OrbitMotion;
+  const names={iron:54,biomass:60,crystal:78,solar:52,beacon:82,workbench:79,habitat:90};
+
+  class Painter{
+    constructor(cam,frame){this.cam=cam;this.frame=frame;}
+    mesh(model,x,y,z,angle=0,size=1,haze,entity=null){
+      const {cam,frame}=this,c=Math.cos(angle),s=Math.sin(angle);
+      const point=([u,v,h])=>cam.view(x+(u*c-v*s)*size,y+(v*c+u*s)*size,z+h*size);
+      if(haze===undefined)haze=clamp((cam.view(x,y,z)[2]-cam.range-200)/(FAR-240),0,.96);
+      let recipe,top=Infinity;
+      const id=frame.id;
+      for(const face of model.faces){
+        const pts=face.points;
+        if(recipe!==face.recipe){
+          recipe=face.recipe;
+          if(recipe)frame.select(entity,recipe);else frame.id=id;
+        }
+        const [a,b,d]=pts;
+        const i=b[0]-a[0],j=b[1]-a[1],k=b[2]-a[2],u=d[0]-a[0],v=d[1]-a[1],w=d[2]-a[2];
+        const nx=j*w-k*v,ny=k*u-i*w,nz=i*v-j*u;
+        const strength=Math.sqrt(nx*nx+ny*ny+nz*nz);
+        const sun=(-(nx*c-ny*s)*.49+(nx*s+ny*c)*.35+nz*.79)/(strength||1);
+        const light=.76+.42*Math.max(0,sun)-.13*Math.max(0,-sun);
+        const color=face.palette?face.palette[clamp(Math.round(2.3+sun*3.8),1,6)]:face.color;
+        const projected=pts.map(point);
+        frame.poly(projected,shade(this.tint||color,light,haze,frame.fog));
+        if(entity)for(const p of projected)if(p[2]>NEAR)top=Math.min(top,cam.cy+cam.focal*p[1]/p[2]);
+      }
+      frame.id=id;
+      if(entity&&Number.isFinite(top)){
+        const p=cam.project(x,y);
+        this.labels.set(entity.id,{...p,y:top});
+      }
+    }
+  }
+
+  class Scene extends Painter{
+    constructor(game){
+      super();
+      this.game=game;
+      this.world=new World(game.planet(),game.state.training);
+    }
+    start(view){
+      this.view=view;this.cam=new Camera(view,this.world);
+      const w=view.width,h=view.height;
+      // Bound both pixel work and memory on phones and high-DPI monitors.
+      const ratio=Math.min(1.5,Math.max(1,view.dpr),Math.sqrt(1050000/(w*h)));
+      const width=Math.ceil(w*ratio),height=Math.ceil(h*ratio);
+      if(this.frame?.width!==width||this.frame.height!==height)this.frame=new Frame(width,height);
+      this.frame.start(this.cam,this.world.climate[2]);
+      this.labels=new Map();
+      this.notes=[];this.tint=null;
+      const g=this.game,wld=g.world();
+      this.occupied=[...wld.nodes.filter(n=>n.hp),...wld.buildings,...wld.relics,...wld.creatures,...g.questEntities()];
+    }
+    visible(e,r=95){
+      const {cam}=this,p=cam.project(e.x,e.y);
+      if(p.depth<NEAR-r||p.depth>cam.range+FAR)return false;
+      const margin=p.scale*r;
+      return p.x> -margin&&p.x<cam.width+margin&&p.y> -margin&&p.y<cam.height+margin*1.7;
+    }
+    quad(x,y,w,d,color){
+      const point=(u,v)=>this.cam.view(u,v,this.world.height(u,v)+1);
+      this.frame.poly([point(x,y),point(x+w,y),point(x+w,y+d),point(x,y+d)],shade(color));
+    }
+    band(x,y,r,thickness,color,height=1,stretch=1){
+      const n=r>100?60:r>30?30:16;
+      const at=(i,l)=>{
+        const u=x+Math.cos(i*TAU/n)*l,v=y+Math.sin(i*TAU/n)*l*stretch;
+        return this.cam.view(u,v,this.world.height(u,v)+height);
+      };
+      let a=at(0,r),b=at(0,r-thickness);
+      const fill=shade(color,1,clamp((this.cam.view(x,y,0)[2]-this.cam.range-150)/(FAR-200),0,.96),this.frame.fog);
+      for(let j=1;j<=n;j++){
+        const c=at(j,r),d=at(j,r-thickness);
+        this.frame.poly([a,c,d,b],fill);a=c;b=d;
+      }
+    }
+    shadow(x,y,r){
+      this.band(x+r*.22,y-r*.15,r,r,this.world.training?'#102434':this.world.planet.dark,.68,.62);
+    }
+    actor(e,model,r,angle=0,size=1,lift=0){
+      const {frame,world}=this;
+      if(r)this.shadow(e.x,e.y,r);
+      frame.select(e);
+      this.mesh(model,e.x,e.y,world.height(e.x,e.y)+lift,angle,size,undefined,e);
+      frame.select(null);
+    }
+    note(e,text,color='#ecffff',h=0){
+      this.notes.push({e,text,color,h});
+    }
+    drawActors(){
+      const g=this.game,s=g.state,w=g.world(),p=g.planet(),view=this.view;
+      const t=view.guideTime,nearest=g.nearest()?.entity,sample=g.surveyNode(),solar=g.solarSource();
+      const read=w.relics.filter(r=>s.relics.includes(r.id)).length;
+      const guide=g.trainingNpc()||g.questNpc(),probe=g.probeEntity(),a=s.player;
+      const friend=s.training&&g.trainingStep===4&&w.creatures.find(n=>n.species==='mossling');
+      const target=friend||g.waypoint;
+      if(nearest&&this.visible(nearest))this.band(nearest.x,nearest.y,(BUILDINGS[nearest.type]?.radius||31)+7,2.6,p.accent,2);
+      if(g.moveTarget)this.band(g.moveTarget.x,g.moveTarget.y,12+2*Math.sin(t*4),2,'#fff9af',2);
+      if(target&&this.visible(target)){
+        this.band(target.x,target.y,44+Math.sin(t*3)*4,3,'#fcff95',2);
+        if(g.trainingStep!==0&&nearest?.id!==target.id)this.note(target,g.waypoint?.label||'목표','#fff6a6',69);
+      }
+      if(g.scanRing)this.band(g.scanRing.x,g.scanRing.y,g.scanRing.radius*g.scanRing.age/2+3,3,p.accent,3);
+      if(this.visible({x:0,y:0},150)||g.flight){
+        const f=g.flight,pose=f&&Motion.flightPose(f.kind,f.motion||Motion.DEFAULTS[f.kind],f.age/f.duration);
+        this.shadow(0,1,72-28*(pose?.rise||0));
+        this.mesh(Model.ship(s.shipParts,pose),pose?.jitter||0,0,1+(pose?pose.height-pose.compression:0),-.8);
+      }
+      for(const n of w.nodes){
+        if(n.hp<=0||!this.visible(n))continue;
+        if(sample===n)this.band(n.x,n.y,43*n.size,4,'#ffd879',2);
+        const ore=Model.ore(n),far=this.cam.project(n.x,n.y).scale<.6;
+        this.actor(n,far?ore.distant:ore,far?0:27*n.size,Math.sin(n.rotation||0)*.32,n.size);
+      }
+      for(const b of w.buildings){
+        if(!this.visible(b,155))continue;
+        this.actor(b,Model.installation(b,b===solar?s.fuel:b.type==='beacon'?read:null,s.time),BUILDINGS[b.type].radius);
+        if(b.level===2)this.note(b,'Ⅱ','#ffdc8e');
+      }
+      for(const r of w.relics){
+        if(!this.visible(r))continue;
+        const action=g.relicAction(r.id);
+        this.actor(r,Model.relic(r,p,action,t),45);
+        if(action==='signal')this.note(r,'✦ 별빛 신호','#ffde8f');
+      }
+      for(const n of w.creatures){
+        if(!this.visible(n))continue;
+        const near=dist(a,n)<160;
+        const angle=near?Math.atan2(a.y-n.y,a.x-n.x)-Math.PI/2:n.angle;
+        this.actor(n,Model.friend(n,t),23,angle);
+        if(s.met.includes(n.species))this.note(n,'♥','#ffd68a');
+      }
+      if(guide&&this.visible(guide)){
+        this.actor(guide,Model.guide(guide,t),20);
+        if(nearest?.id!==guide.id)this.note(guide,s.training?'교관 루미 · 대화':s.probeQuest.stage==='complete'?'루미 · 별빛의 메아리':'루미 · 탐사기 복구 임무');
+      }
+      if(probe&&this.visible(probe,145)){
+        this.actor(probe,Model.probe(s.probeQuest,t),65);
+        if(nearest?.id!==probe.id)this.note(probe,s.probeQuest.stage==='complete'?'탐사기 복구 완료':s.probeQuest.stage==='collecting'?'고장 난 탐사기':'신호 탐사기','#ffe1aa');
+      }
+      if(g.selectedBuild){
+        const e=view.mouse||{x:a.x+Math.cos(a.angle)*105,y:a.y+Math.sin(a.angle)*105};
+        this.tint=g.canPlace(g.selectedBuild,e.x,e.y).ok?'#9fffc4':'#ff777b';
+        this.band(e.x,e.y,BUILDINGS[g.selectedBuild].radius+8,4,this.tint,2);
+        this.mesh(Model.installation({...e,type:g.selectedBuild},read,t),e.x,e.y,this.world.height(e.x,e.y));
+        this.tint=null;
+      }
+      if(!g.flight&&this.visible(a,125)){
+        if(!s.training&&s.signals.length){
+          const x=a.x-Math.cos(a.angle)*43,y=a.y-Math.sin(a.angle)*43;
+          this.mesh(Model.drone(s.signals.length),x,y,this.world.height(x,y)+70+4*Math.sin(t*3));
+        }
+        this.shadow(a.x,a.y,24);
+        // Reserve a non-interactive ID for visible player pixels. The depth
+        // test can then distinguish self-occlusion from scenery and the ship.
+        this.frame.player=true;this.frame.id=65535;
+        this.mesh(Model.explorer(view.time,g.moving,g.beam,s.equippedTool,s.toolTiers[s.equippedTool]),
+          a.x,a.y,this.world.height(a.x,a.y)+1,a.angle-Math.PI/2);
+        this.frame.player=false;this.frame.id=0;
+      }
+    }
+    effects(dt){
+      const v=this.view,step=this.game.paused?0:dt;
+      for(const fx of v.rings){
+        fx.age+=step;
+        if(v.immersive&&fx.age<1)this.band(fx.x,fx.y,20+fx.age*80,2.5*(1-fx.age),fx.color,2);
+      }
+      v.rings=v.rings.filter(f=>f.age<1);
+      for(const fx of v.particles){
+        fx.age+=step;fx.x+=fx.vx*step;fx.y+=fx.vy*step;
+        if(!v.immersive||fx.age>=.85)continue;
+        const m=new Model.Mesh(),r=fx.size*(1-fx.age);
+        m.orb(0,0,0,r,r,r,fx.color,4,2);
+        this.mesh(m,fx.x,fx.y,this.world.height(fx.x,fx.y)+Math.max(2,24+95*fx.age-156*fx.age**2));
+      }
+      v.particles=v.particles.filter(f=>f.age<.85);
+    }
+    overlay(c){
+      const {cam,game:g}=this;
+      c.save();c.textAlign='center';c.lineWidth=3;c.lineJoin='round';c.strokeStyle='#10243dd9';
+      if(this.world.training){
+        for(const [x,y,w,,name,color] of rooms){
+          const p=cam.project(x+w*.5,y+44,3);
+          if(p.visible&&p.scale>.59){
+            c.font='bold 12px sans-serif';c.fillStyle=color;
+            c.strokeText(name,p.x,p.y);c.fillText(name,p.x,p.y);
+          }
+        }
+      }
+      c.font='bold 12px sans-serif';
+      const taken=[];
+      for(const {e,text,color,h} of this.notes){
+        const p=this.labels.get(e.id)||cam.project(e.x,e.y,h);
+        if(p.depth<NEAR||p.scale<.45||p.y<22||p.y>cam.height||p.x<0||p.x>cam.width)continue;
+        const w=c.measureText(text).width*.5+6,x=clamp(p.x,w,cam.width-w);
+        let y=p.y-10;
+        for(const a of taken)if(Math.abs(x-a.x)<w+a.w&&Math.abs(y-a.y)<17)y=a.y-18;
+        taken.push({x,y,w});c.fillStyle=color;
+        c.strokeText(text,x,y);c.fillText(text,x,y);
+      }
+      for(const n of g.world().nodes){
+        if(!n.hp||n.hp===n.maxHp)continue;
+        const p=cam.project(n.x,n.y);
+        if(!p.visible)continue;
+        c.fillStyle='#173448';c.fillRect(p.x-21,p.y+10,42,6);
+        c.fillStyle='#ccff84';c.fillRect(p.x-20,p.y+11,40*n.hp/n.maxHp,4);
+      }
+      c.restore();
+    }
+    render(view,c,dt){
+      this.start(view);
+      this.world.sky(this.frame,this.cam,view.yaw);
+      this.world.drawGround(this);this.drawActors();this.effects(dt);
+      this.frame.present(c,!view.shake);this.overlay(c);
+    }
+  }
+
+  // The flight renderer, game clock, HUD, effects controls and radar use the
+  // same lifecycle. Only the surface projection and its input mapping change.
+  class Renderer extends Classic.Renderer{
+    reset(keep){
+      super.reset(keep);
+      this.scene=null;
+      if(this.mode==='surface'){
+        this.pitch=this.game.state.training ? .64 : .48;
+        if(this.game.trainingStep===0){
+          const npc=this.game.trainingNpc();
+          if(npc&&dist(npc,this.camera)<400){
+            this.pan.x=(npc.x-this.game.state.player.x)/2;
+            this.camera.x=this.game.state.player.x+this.pan.x;
+          }
+        }
+      }
+    }
+    ensureScene(){
+      if(!this.scene||this.scene.world.planet!==this.game.planet()||this.scene.game!==this.game)
+        this.scene=new Scene(this.game);
+      return this.scene;
+    }
+    surfaceCamera(){
+      const scene=this.ensureScene();
+      return scene.cam||new Camera(this,scene.world);
+    }
+    project(x,y,z){
+      return this.mode==='space'?super.project(x,y,z):this.surfaceCamera().project(x,y,z);
+    }
+    unproject(x,y){
+      return this.mode==='space'?super.unproject(x,y):this.surfaceCamera().unproject(x,y);
+    }
+    labelPoint(e){
+      const label=this.scene?.labels?.get(e.id);
+      return label||this.project(e.x,e.y,(names[e.type]||60)*(e.size||1));
+    }
+    pickSurface(x,y,pressed){
+      if(this.mode!=='surface')return null;
+      if(pressed?.species==='mistmoth'&&this.game.world().creatures.includes(pressed))return {entity:pressed};
+      const hit=this.scene?.frame?.pick(x,y,this.width<600?9:4);
+      return hit?.entity.hp===0?null:hit||null;
+    }
+    mineralAt(x,y){
+      const n=this.pickSurface(x,y)?.entity;
+      return n?.hp>0?n:null;
+    }
+    input(keys){return {...super.input(keys),yaw:this.yaw};}
+    orbit(dx,dy){
+      if(this.mode==='space')return super.orbit(dx,dy);
+      this.yaw=(this.yaw-dx*.007)%TAU;
+      this.pitch=clamp(this.pitch+dy*.005,.31,1.32);
+    }
+    toggleView(){
+      const close=super.toggleView();
+      if(this.mode==='surface')this.pitch=close ? .44 : .79;
+      return close;
+    }
+    surface(c,dt){
+      const scene=this.ensureScene();
+      scene.render(this,c,dt);
+      if(this.immersive&&this.intensity&&!this.game.state.training)this.atmosphere(c,this.game.planet());
+      this.waypointArrow(c);
+    }
+  }
+  function drawPreview(canvas){
+    const g=new Game(),w=g.world();
+    g.state.player={x:80,y:108,angle:1.21};
+    w.buildings.push({id:'base',type:'habitat',x:245,y:-6,level:1},{id:'solar',type:'solar',x:331,y:76});
+    const n=w.creatures[0];n.x=124;n.y=50;n.angle=1.75;g.state.met.push(n.species);
+    w.nodes=w.nodes.filter(n=>Math.hypot(n.x-190,n.y-115)>30);
+    const r=new Renderer(canvas,null,g);
+    r.camera={x:115,y:70};r.yaw=-.1;r.pitch=.43;r.time=1.2;
+    r.zoom=clamp(r.width/675,.58,1.3);r.draw(0);return r;
+  }
+  // Studio, dialogue and module previews reuse the meshes from gameplay.
+  // The transparent buffer composites over the respective panel artwork.
+  const stages=new WeakMap();
+  function studio(c,width,height,scale,pitch,cy){
+    let frame=stages.get(c);
+    if(!frame||frame.width!==width||frame.height!==height){
+      frame=new Frame(width,height);stages.set(c,frame);
+    }
+    const cam=new Camera({width,height,yaw:0,pitch,zoom:1,camera:{x:0,y:0}},{height:()=>0});
+    cam.focal=1400;cam.range=cam.focal/scale;cam.cy=cy;cam.z=0;
+    frame.start(cam,'#ffffff');frame.pixels.fill(0);
+    return new Painter(cam,frame);
+  }
+  function portraitModel(c,id){
+    const n={species:id,x:0,y:0,phase:0};
+    const panel=studio(c,160,160,id?(SPECIES[id].home?1.38:1.65):1.3,.19,127);
+    panel.mesh(id?Model.friend(n,.32):Model.guide(n,.55),0,0,0,.22);
+    panel.frame.present(c);
+  }
+  function fittedShip(canvas,parts,focus){
+    const {width,height}=canvas,c=canvas.getContext('2d');
+    const panel=studio(c,width,height,height/185,1.05,height*.57);
+    panel.mesh(Model.ship(parts),0,0,0,-.34);
+    panel.frame.present(c,true);
+    if(!focus)return;
+    const marks={engine:[36,30,39],scanner:[0,-47,40],support:[0,13,48],recycler:[52,22,30]};
+    const [x,y,z]=marks[focus],turn=-.34;
+    c.save();c.lineWidth=3;c.strokeStyle=root.OrbitCore.SHIP_PARTS[focus].tint;
+    for(const u of x?[-x,x]:[0]){
+      const p=panel.cam.project(u*Math.cos(turn)-y*Math.sin(turn),u*Math.sin(turn)+y*Math.cos(turn),z);
+      c.beginPath();c.arc(p.x,p.y,16*p.scale,0,TAU);c.stroke();
+    }
+    c.restore();
+  }
+  const samples={pickaxe:{type:'iron'},axe:{type:'biomass'},sword:{type:'crystal'}};
+  function motionPreview(c,id,motion,t,pose){
+    const flight='mark' in motion;
+    const panel=studio(c,640,420,flight?Math.min(1.18,276/(motion.height+55)):2.85,.38,flight?339:301);
+    if(flight){
+      const pad=new Model.Mesh();
+      pad.halo(0,0,0,111,4,'#59979c',0,36);
+      panel.mesh(pad,0,0,0);
+      panel.mesh(Model.ship({},pose),pose.jitter,0,pose.height-pose.compression,-.8);
+    }else{
+      const action={tool:id,motion,duration:motion.duration,life:(1-t)*motion.duration};
+      panel.mesh(Model.ore(samples[id]),40+Math.sin(t*90)*pose.pulse*2,0,0,0,.76);
+      panel.mesh(Model.explorer(t*motion.duration,false,action,id),-32,0,0,-Math.PI/2);
+    }
+    panel.frame.present(c);
+  }
+  root.OrbitRenderer={...root.OrbitRenderer,Renderer,drawPreview,Scene,portraitModel,fittedShip,motionPreview};
+  if(typeof module!=='undefined')module.exports=root.OrbitRenderer;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
@@ -5597,15 +6815,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const c=canvas.getContext('2d');c.setTransform(w/640,0,0,h/420,0,0);c.clearRect(0,0,640,420);
       const bg=c.createRadialGradient(320,220,10,320,220,420);bg.addColorStop(0,'#253d40');bg.addColorStop(1,'#0b1822');c.fillStyle=bg;c.fillRect(0,0,640,420);
       c.strokeStyle='#8cafb510';c.lineWidth=1;for(let x=-300;x<900;x+=50){c.beginPath();c.moveTo(320+(x-320)*.45,190);c.lineTo(x,420);c.stroke();}for(let y=205;y<420;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(640,y);c.stroke();}
-      c.save();c.translate(320,flight?333:298);if(this.mirror)c.scale(-1,1);
-      if(flight){
-        const scale=Math.min(1.15,275/(p.height+55));c.scale(scale,scale);c.strokeStyle='#91d9d04a';c.lineWidth=2;c.beginPath();c.ellipse(0,35,117,32,0,0,Math.PI*2);c.stroke();
-        c.fillStyle='#0005';c.beginPath();c.ellipse(0,28,72-pose.rise*30,22-pose.rise*9,0,0,Math.PI*2);c.fill();
-        root.Orbit2D.animatedShip(c,{kind:this.id,motion:p,age:t*p.duration,duration:p.duration},t*p.duration);
-      }else{
-        c.scale(2.7,2.7);const type={pickaxe:'iron',axe:'biomass',sword:'crystal'}[this.id];
-        c.save();c.translate(39+Math.sin(t*90)*pose.pulse*2,6);root.Orbit2D.resource(c,{type,hp:3,maxHp:4,size:.72,seed:4,rotation:0},t);c.restore();
-        c.save();c.translate(-31,0);root.Orbit2D.astronaut(c,t*p.duration,false,0,{tool:this.id,motion:p,duration:p.duration,life:(1-t)*p.duration},this.id);c.restore();
+      c.save();
+      if(this.mirror){c.translate(640,0);c.scale(-1,1);}
+      root.OrbitRenderer.motionPreview(c,this.id,p,t,pose);
+      if(!flight){
+        c.translate(320,298);c.scale(2.7,2.7);
         const elapsed=(t-p.impact)*p.duration;if(elapsed>=0&&elapsed<.22){const q=elapsed/.22;c.save();c.globalAlpha=1-q;c.strokeStyle='#ffdc98';c.lineWidth=1.5;for(let i=0;i<9;i++){const a=i*Math.PI*2/9;c.beginPath();c.moveTo(30+Math.cos(a)*(5+q*8),-14+Math.sin(a)*(5+q*8));c.lineTo(30+Math.cos(a)*(10+q*20),-14+Math.sin(a)*(10+q*20));c.stroke();}c.restore();}
       }
       c.restore();
@@ -5676,7 +6890,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   let renderer;
   try{renderer=new Renderer($('world'),$('radar'),game);}catch(error){
     const message=document.createElement('div');message.className='graphics-error';
-    const title=document.createElement('h2');title.textContent='2D 화면을 시작할 수 없어요';
+    const title=document.createElement('h2');title.textContent='3D 화면을 시작할 수 없어요';
     const detail=document.createElement('p');detail.textContent=error.message;
     const reload=document.createElement('button');reload.className='primary-button';reload.textContent='다시 시작';reload.onclick=()=>location.reload();
     message.append(title,detail,reload);$('game-area').appendChild(message);return;
@@ -5868,7 +7082,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     try{
       const map={mine:[190,.13,'triangle'],collect:[640,.22,'sine'],build:[140,.48,'triangle'],scan:[460,.65,'sine'],warp:[70,1.1,'sawtooth'],launch:[56,.85,'sawtooth'],land:[48,.55,'triangle'],click:[390,.06,'sine'],discovery:[720,.48,'sine'],step:[92,.065,'triangle'],friend:[520,.35,'sine'],relic:[850,.8,'sine'],rest:[280,.7,'sine']},spec=map[kind]||map.click,now=audioContext.currentTime;
       const o=audioContext.createOscillator(),gain=audioContext.createGain();o.type=spec[2];o.frequency.setValueAtTime(spec[0],now);o.frequency.exponentialRampToValueAtTime(Math.max(25,spec[0]*(kind==='warp'?6:kind==='land'?.5:1.45)),now+spec[1]);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==='step'?.025:.12,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+spec[1]);o.connect(gain);
-      if(audioContext.createStereoPanner){const pan=audioContext.createStereoPanner();const position=event&&Number.isFinite(event.x)?event:null;pan.pan.value=position?clamp(((position.x-game.state.player.x)*Math.cos(renderer.yaw)-(position.y-game.state.player.y)*Math.sin(renderer.yaw))/230,-.9,.9):0;gain.connect(pan);pan.connect(audioBus);}else gain.connect(audioBus);
+      if(audioContext.createStereoPanner){const pan=audioContext.createStereoPanner();const position=event&&Number.isFinite(event.x)?event:null;pan.pan.value=position?clamp(((position.x-game.state.player.x)*Math.cos(renderer.yaw)+(position.y-game.state.player.y)*Math.sin(renderer.yaw))/230,-.9,.9):0;gain.connect(pan);pan.connect(audioBus);}else gain.connect(audioBus);
       o.start(now);o.stop(now+spec[1]+.03);
       if(['launch','land','warp','mine'].includes(kind)){
         const duration=kind==='mine'?.09:.55,buffer=audioContext.createBuffer(1,Math.ceil(audioContext.sampleRate*duration),audioContext.sampleRate),data=buffer.getChannelData(0);
@@ -6081,10 +7295,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   function dockReturn(){
     closeModal();game.returnToShip();game.waypoint={x:0,y:0,label:'우주선 정비 지점'};renderer.pan={x:0,y:0};
   }
-  function drawFittedShip(canvas,parts,focus){
-    const c=canvas.getContext('2d');c.save();c.translate(canvas.width/2,canvas.height*.6);
-    c.scale(canvas.height/187,canvas.height/187);window.Orbit2D.ship(c,0,false,false,0,parts,focus);c.restore();
-  }
+  const drawFittedShip=window.OrbitRenderer.fittedShip;
   function partValue(id,stats){
     if(id==='engine')return stats.speed+'배';
     if(id==='recycler')return stats.warpCost+' 연료';
@@ -6742,7 +7953,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   $('pocket-bag').onclick=showInventory;
   $('pocket-file').onclick=showSettings;
   function showHelp(){
-    showModal('탐험가를 위한 작은 안내서','FLIGHT MANUAL / 조작 방법','<p class="modal-intro"><kbd>I</kbd> 인벤토리 · <kbd>U</kbd> 우주선 강화<br>3D 비행 · 드래그로 시점 회전 · Space로 상승 · C로 하강 · 화면의 행성을 누르면 자동 접근 · 직접 조종하면 해제<br>본게임의 우주에서 Q로 조난 신호 탐색 · 소행성에 접근해 곡괭이로 E 길게 누르기 · 새벽호에 E로 승선<br>채집·발견·건축으로 레벨을 올려 새 항로를 여세요. 서두르지 않아도 괜찮아요. 자원을 모으고 작은 집을 지으며 나만의 속도로 우주를 탐험하세요.</p><div class="help-grid"><div class="help-item"><strong>걷기 · 달리기</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키<br><kbd>Shift</kbd>를 누르면 더 빠르게 이동해요.<br>빈 땅 클릭으로 이동, 드래그로 지도 둘러보기<br>휠로 확대·축소, V로 확대 보기 전환</div><div class="help-item"><strong>채굴 · 생명체와 교류</strong>가까이 다가가 <kbd>E</kbd>를 누르세요.<br>철광석은 <kbd>1</kbd> 곡괭이, 식물은 <kbd>2</kbd> 도끼, 수정은 <kbd>3</kbd> 칼을 장착해야 해요.<br>도구는 루미나 우주선에서 받아요.<br>계속 누르면 연속 채굴해요. 터치 화면에서는 ‘채굴 / 교류’를 누르세요.</div><div class="help-item"><strong>나만의 집 짓기</strong><kbd>B</kbd> → 건물 선택 → 빈 땅 클릭<br>또는 이동 후 ‘여기에 건설’을 누르세요.<br>집은 철광석 12개와 식물 8개가 필요해요.<br>제작대 근처에서 <kbd>E</kbd>로 합금(Lv.2)·공명(Lv.5) 도구를 만들어요.</div><div class="help-item"><strong>새로운 행성으로 떠나기</strong>우주선 근처에서 <kbd>F</kbd>로 이륙<br><kbd>M</kbd> → 행성 선택 → <kbd>E</kbd> 착륙<br>방향키로 비행, Shift로 가속<br>행성 가까이에서 E 또는 F로 착륙하세요.</div><div class="help-item"><strong>스캔 · 도감</strong><kbd>Q</kbd>로 주변 자원과 생명체 탐지<br>발견한 생명체는 도감에 기록됩니다.<br>교류하면 첫 만남 선물을 받아요.</div><div class="help-item"><strong>산소 · 연료</strong>우주선과 집 근처에서는 산소 충전<br><kbd>R</kbd>로 바이오 연료 합성<br>재료가 없으면 6초 비상 충전이 가능해요.</div></div><p class="help-tips">진행 상황은 '+(fileOnly?'자동 저장이 꺼져 있어요. 종료 전에 ‘파일 저장’으로 내보내세요.':'이 기기의 브라우저에 자동 저장돼요. 다른 기기로 옮기려면 ‘저장 관리’에서 저장 파일을 내보내세요.')+' 산소가 떨어지면 자원을 보존한 채 우주선으로 돌아옵니다. 채굴한 자원은 150초 후 다시 자랍니다.</p><button class="primary-button" id="help-resume" style="margin-top:22px">탐험으로 돌아가기</button>');$('help-resume').onclick=closeModal;
+    showModal('탐험가를 위한 작은 안내서','FLIGHT MANUAL / 조작 방법','<p class="modal-intro"><kbd>I</kbd> 인벤토리 · <kbd>U</kbd> 우주선 강화<br>3D 비행 · 드래그로 시점 회전 · Space로 상승 · C로 하강 · 화면의 행성을 누르면 자동 접근 · 직접 조종하면 해제<br>본게임의 우주에서 Q로 조난 신호 탐색 · 소행성에 접근해 곡괭이로 E 길게 누르기 · 새벽호에 E로 승선<br>채집·발견·건축으로 레벨을 올려 새 항로를 여세요. 서두르지 않아도 괜찮아요. 자원을 모으고 작은 집을 지으며 나만의 속도로 우주를 탐험하세요.</p><div class="help-grid"><div class="help-item"><strong>걷기 · 달리기</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키<br><kbd>Shift</kbd>를 누르면 더 빠르게 이동해요.<br>빈 땅 클릭으로 이동, 좌우 드래그로 회전, 위아래로 기울이기<br>휠로 확대·축소, V로 정면 복귀 및 확대 전환</div><div class="help-item"><strong>채굴 · 생명체와 교류</strong>가까이 다가가 <kbd>E</kbd>를 누르세요.<br>철광석은 <kbd>1</kbd> 곡괭이, 식물은 <kbd>2</kbd> 도끼, 수정은 <kbd>3</kbd> 칼을 장착해야 해요.<br>도구는 루미나 우주선에서 받아요.<br>계속 누르면 연속 채굴해요. 터치 화면에서는 ‘채굴 / 교류’를 누르세요.</div><div class="help-item"><strong>나만의 집 짓기</strong><kbd>B</kbd> → 건물 선택 → 빈 땅 클릭<br>또는 이동 후 ‘여기에 건설’을 누르세요.<br>집은 철광석 12개와 식물 8개가 필요해요.<br>제작대 근처에서 <kbd>E</kbd>로 합금(Lv.2)·공명(Lv.5) 도구를 만들어요.</div><div class="help-item"><strong>새로운 행성으로 떠나기</strong>우주선 근처에서 <kbd>F</kbd>로 이륙<br><kbd>M</kbd> → 행성 선택 → <kbd>E</kbd> 착륙<br>방향키로 비행, Shift로 가속<br>행성 가까이에서 E 또는 F로 착륙하세요.</div><div class="help-item"><strong>스캔 · 도감</strong><kbd>Q</kbd>로 주변 자원과 생명체 탐지<br>발견한 생명체는 도감에 기록됩니다.<br>교류하면 첫 만남 선물을 받아요.</div><div class="help-item"><strong>산소 · 연료</strong>우주선과 집 근처에서는 산소 충전<br><kbd>R</kbd>로 바이오 연료 합성<br>재료가 없으면 6초 비상 충전이 가능해요.</div></div><p class="help-tips">진행 상황은 '+(fileOnly?'자동 저장이 꺼져 있어요. 종료 전에 ‘파일 저장’으로 내보내세요.':'이 기기의 브라우저에 자동 저장돼요. 다른 기기로 옮기려면 ‘저장 관리’에서 저장 파일을 내보내세요.')+' 산소가 떨어지면 자원을 보존한 채 우주선으로 돌아옵니다. 채굴한 자원은 150초 후 다시 자랍니다.</p><button class="primary-button" id="help-resume" style="margin-top:22px">탐험으로 돌아가기</button>');$('help-resume').onclick=closeModal;
     if(fileOnly)return;
     const replay=document.createElement('button');replay.id='tutorial-replay';replay.className='subtle-button';replay.textContent='튜토리얼 다시 시작';replay.onclick=restartTutorial;$('modal-content').append(replay);
   }
@@ -7195,7 +8406,6 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     $('ascend-button').hidden=$('descend-button').hidden=$('flight-height').hidden=!space;
     $('ascend-button').disabled=$('descend-button').disabled=!!game.travel;
     if(space)setText('flight-height','궤도 높이  '+(Math.round(s.ship.z)>0?'+':'')+Math.round(s.ship.z)+' m');
-    setText('drag-hint',space?'드래그 시점 회전':'드래그 지도');
     $('starter-tools').hidden=s.tools.length===Object.keys(TOOLS).length;
     document.querySelectorAll('[data-tool]').forEach(button=>{
       const id=button.dataset.tool,tier=s.toolTiers[id],owned=s.tools.includes(id),selected=s.equippedTool===id;
@@ -7253,7 +8463,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     setText('interact-label',probeLabel||(gathering?RESOURCE_NAMES[nearest.entity.type]+' 채집':nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':nearSite===ORE?(s.equippedTool==='pickaxe'?'채굴':'곡괭이'):nearSite===WRECK?'승선':space&&!s.training&&!nearest?'신호':space?'착륙':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':relicAction?relicLabel:nearest?.kind==='building'?'사용하기':'채굴 / 교류'));
     setText('field-status',s.training?'TRAINING / 안전한 실습 공간':'유적 '+s.relics.length+' / 15'+(s.companion?' · 동행 중':'')+' · '+Math.round(1000/renderer.frameMs)+' FPS');const actor=space?s.ship:s.player;setText('coordinate-label','X '+String(Math.round(actor.x)).padStart(4,'0')+' / Y '+String(Math.round(actor.y)).padStart(4,'0'));setText('day-label','탐험 '+(Math.floor(s.time/600)+1)+'일째');
     const nearHome=!space&&(dist(s.player,{x:0,y:0})<180||game.world().buildings.some(b=>b.type==='habitat'&&dist(s.player,b)<150));
-    setText('status-label',game.paused?'탐험 일시 정지':s.training?'훈련 기지 · 산소 안전 공급':nearHome?'안전 구역 · 산소 충전 중':s.oxygen<25?'산소 부족 · 집이나 우주선으로 돌아가세요':space?game.boosting&&s.salvage.shield?'성운 보호막 작동 · 가속 연료 '+SHIELD.savings[s.salvage.shield]+'% 절약':'항법 장치 정상':'2D 탐사 장비 정상');
+    setText('status-label',game.paused?'탐험 일시 정지':s.training?'훈련 기지 · 산소 안전 공급':nearHome?'안전 구역 · 산소 충전 중':s.oxygen<25?'산소 부족 · 집이나 우주선으로 돌아가세요':space?game.boosting&&s.salvage.shield?'성운 보호막 작동 · 가속 연료 '+SHIELD.savings[s.salvage.shield]+'% 절약':'항법 장치 정상':'3D 탐사 · 드래그로 시점 회전');
     if(s.oxygen<25&&!lowOxygenWarned){toast('산소가 얼마 남지 않았어요. 집이나 우주선 근처에서 충전하세요.',true);lowOxygenWarned=true;}if(s.oxygen>50)lowOxygenWarned=false;
     updateProbeHud();
     if(nearest&&!space&&!game.selectedBuild&&!['ship','npc'].includes(nearest.kind)){
@@ -7359,14 +8569,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       if(!p){toast('시점을 아래로 돌리거나 행성을 선택하세요.');return;}
     }
-    if(game.selectedBuild){const result=game.build(game.selectedBuild,p.x,p.y);if(result.ok)toggleBuild(false);processEvents();return;}
+    if(game.selectedBuild){if(!p)return;const result=game.build(game.selectedBuild,p.x,p.y);if(result.ok)toggleBuild(false);processEvents();return;}
     if(game.state.mode==='surface'){
-      const candidates=[...game.world().nodes.filter(n=>n.hp>0),...game.world().creatures,...game.world().buildings,...game.world().relics,...(game.trainingNpc()?[game.trainingNpc()]:[]),...game.questEntities()];
       const hit=renderer.pickSurface(event.clientX-r.left,event.clientY-r.top,pressed);
-      const target=hit?.entity||candidates.map(n=>({n,point:renderer.project(n.x,n.y-20)})).filter(v=>v.point.visible&&Math.hypot(v.point.x-(event.clientX-r.left),v.point.y-(event.clientY-r.top))<42).sort((a,b)=>Math.hypot(a.point.x-(event.clientX-r.left),a.point.y-(event.clientY-r.top))-Math.hypot(b.point.x-(event.clientX-r.left),b.point.y-(event.clientY-r.top)))[0]?.n;
+      const target=hit?.entity;
       if(target&&dist(target,game.state.player)<145){game.pendingInteraction=null;game.moveTarget=null;game.interact(target.id,hit?.recipe);processEvents();return;}
       if(target){if(session.active){game.pendingInteraction=target.id;game.moveTarget={x:target.x,y:target.y};}else if(!game.approach(target.id,hit?.recipe))return;toast('대상에게 다가가 상호작용합니다.');return;}
     }
+    if(!p)return;
     game.pendingInteraction=null;const limit=game.state.mode==='surface'?WORLD_LIMIT-40:2250;game.moveTarget={x:clamp(p.x,-limit,limit),y:clamp(p.y,-limit,limit)};
   }
   $('world').addEventListener('pointerdown',e=>{
@@ -7440,13 +8650,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 </style>
 <div id="orbit-start-screen" role="dialog" aria-modal="true" aria-label="justgame 시작 화면">
 <div class="orbit-start-stars" aria-hidden="true"></div><div class="orbit-start-shell"><main class="orbit-start-card">
-<header class="orbit-start-topline"><div class="orbit-start-kicker"><i class="orbit-start-dot"></i>SIGMA SYSTEM / 나만의 우주 개척</div><span class="orbit-start-tag">3D 우주 비행 · 2D 행성 탐험</span></header>
+<header class="orbit-start-topline"><div class="orbit-start-kicker"><i class="orbit-start-dot"></i>SIGMA SYSTEM / 나만의 우주 개척</div><span class="orbit-start-tag">3D 우주 비행 · 3D 행성 탐험</span></header>
 <div class="orbit-start-hero"><section>
 <h1 class="orbit-start-logo">just<span>game</span></h1><h2 class="orbit-start-headline">낯선 행성에서,<br><em>나만의 집이 있는 우주로.</em></h2>
 <p class="orbit-start-copy">우주선을 타고 착륙한 곳이 새로운 시작.<br>다섯 행성에서 자원을 모아 기지를 짓고, 루미와 함께 잃어버린 별빛의 노래를 찾아보세요.</p>
 <div class="orbit-start-actions"><button id="orbit-start-button" class="orbit-start-primary" type="button">튜토리얼부터 시작하기 ↗</button><button id="orbit-motion-button" class="orbit-start-secondary" type="button">모션 스튜디오</button><button id="orbit-start-guide" class="orbit-start-secondary" type="button" aria-expanded="false" aria-controls="orbit-start-manual">조작법 보기</button></div>
 <p class="orbit-start-small">튜토리얼 플레이 → 7단계 완료 → 본게임 시작</p>
-</section><figure class="orbit-start-visual" style="margin:0"><canvas id="orbit-start-preview" width="720" height="430" aria-label="2D 행성 위 우주선, 탐험가, 작은 친구와 건설한 기지"></canvas><div class="orbit-scene-top"><span>01 / VERDANT</span><span>2D 탐험 미리보기</span></div><figcaption class="orbit-scene-caption"><small>YOUR FIRST OUTPOST</small><strong>여기서, 당신의 탐험이 시작됩니다.</strong><p>우주선 한 대. 작은 친구. 그리고 내가 세운 첫 기지.</p></figcaption></figure></div>
+</section><figure class="orbit-start-visual" style="margin:0"><canvas id="orbit-start-preview" width="720" height="430" aria-label="3D 행성 위 우주선, 탐험가, 작은 친구와 건설한 기지"></canvas><div class="orbit-scene-top"><span>01 / VERDANT</span><span>3D 탐험 미리보기</span></div><figcaption class="orbit-scene-caption"><small>YOUR FIRST OUTPOST</small><strong>여기서, 당신의 탐험이 시작됩니다.</strong><p>우주선 한 대. 작은 친구. 그리고 내가 세운 첫 기지.</p></figcaption></figure></div>
 <section class="orbit-start-features" aria-label="게임에서 할 수 있는 일">
 <article class="orbit-feature"><span class="orbit-feature-icon" aria-hidden="true">◎</span><small>EXPLORE</small><h3>다섯 행성, 다섯 풍경</h3><p>우주선을 직접 조종하며<br>숲·화산·얼음 행성으로 떠나요.</p></article>
 <article class="orbit-feature"><span class="orbit-feature-icon" aria-hidden="true">◇</span><small>GATHER</small><h3>캐고, 모으고, 발견하기</h3><p>철광석과 수정을 채굴하고<br>행성에 남은 유적을 조사해요.</p></article>
@@ -7454,7 +8664,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
 <article class="orbit-feature"><span class="orbit-feature-icon" aria-hidden="true">♡</span><small>BEFRIEND</small><h3>16종의 신비로운 친구</h3><p>먹이를 나누고 친해지면<br>새 친구와 함께 탐험할 수 있어요.</p></article>
 </section>
 <div class="orbit-start-save"><span class="orbit-save-dot" aria-hidden="true">◈</span><span id="orbit-start-save-text">진행 상황은 이 브라우저에 자동 저장됩니다.</span></div>
-<section id="orbit-start-manual" class="orbit-start-manual" hidden><h2>첫 탐험을 위한 조작법</h2><p><kbd>WASD</kbd> / 방향키 이동 · 빈 땅 클릭으로 이동 · 드래그로 지도 둘러보기<br><kbd>E</kbd> 채굴·교류 · <kbd>Q</kbd> 스캔 · <kbd>B</kbd> 건설<br><kbd>F</kbd> 우주선 이륙 · <kbd>M</kbd> 성계 지도 · <kbd>V</kbd> 확대 보기<br>휴대폰은 왼손으로 원을 밀어 이동하고 오른손으로 도구를 고른 뒤 채집 버튼을 길게 누르세요. 상단 메뉴를 열면 탐험이 잠시 멈춥니다.<br>처음에는 별도로 저장되는 튜토리얼을 플레이합니다. 7단계를 완료하면 본게임을 시작할 수 있어요. ‘?’에서 다시 연습할 수도 있어요.</p></section>
+<section id="orbit-start-manual" class="orbit-start-manual" hidden><h2>첫 탐험을 위한 조작법</h2><p><kbd>WASD</kbd> / 방향키 이동 · 빈 땅 클릭으로 이동 · 좌우 드래그로 회전 · 위아래로 기울이기<br><kbd>E</kbd> 채굴·교류 · <kbd>Q</kbd> 스캔 · <kbd>B</kbd> 건설<br><kbd>F</kbd> 우주선 이륙 · <kbd>M</kbd> 성계 지도 · <kbd>V</kbd> 확대 보기<br>휴대폰은 왼손으로 원을 밀어 이동하고 오른손으로 도구를 고른 뒤 채집 버튼을 길게 누르세요. 상단 메뉴를 열면 탐험이 잠시 멈춥니다.<br>처음에는 별도로 저장되는 튜토리얼을 플레이합니다. 7단계를 완료하면 본게임을 시작할 수 있어요. ‘?’에서 다시 연습할 수도 있어요.</p></section>
 </main></div></div>
 <script>
 (()=>{

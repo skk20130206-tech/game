@@ -149,6 +149,7 @@
     }
     c.restore();
   }
+  drawHull.buildHull=buildHull;
   root.OrbitHull=drawHull;
   if(typeof module!=='undefined'&&module.exports)module.exports=drawHull;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -21,6 +21,7 @@
       plane(sx*(w-r)+u*r,sz*(h-r)+v*r));
     // Extrude the casing towards the viewer. The mesh culls hidden facets.
     function shell(back,front,paint){
+      if(dx===null)face(back.slice().reverse(),'#799fa7');
       for(let i=0;i<back.length;i++){
         const j=(i+1)%back.length;
         face([back[i],back[j],front[j],front[i]],i<4?'#72a3aa':i<8?'#456779':i<12?'#bed5cc':ivory);

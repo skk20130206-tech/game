@@ -901,7 +901,7 @@
       const space=s.mode==='space';
       let dx=Number.isFinite(input.dx)?input.dx:(input.right?1:0)-(input.left?1:0),dy=Number.isFinite(input.dy)?input.dy:(input.down?1:0)-(input.up?1:0);
       let dz=space?Number(!!input.ascend)-Number(!!input.descend):0;
-      if(space&&Number.isFinite(input.yaw)){
+      if(Number.isFinite(input.yaw)){
         const c=Math.cos(input.yaw),sn=Math.sin(input.yaw);
         [dx,dy]=[dx*c-dy*sn,dx*sn+dy*c];
       }

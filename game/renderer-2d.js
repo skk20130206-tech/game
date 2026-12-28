@@ -1006,7 +1006,7 @@
       const edge=c.createRadialGradient(this.width*.5,this.height*.46,Math.min(this.width,this.height)*.2,this.width*.5,this.height*.46,Math.max(this.width,this.height)*.75);edge.addColorStop(0,'transparent');edge.addColorStop(.7,'transparent');edge.addColorStop(1,mode==='space'?'#02071648':'#04191d30');c.fillStyle=edge;c.fillRect(0,0,this.width,this.height);
     }
     drawRadar(){if(!this.rctx)return;const c=this.rctx,w=this.radar.width,h=this.radar.height,g=this.game,s=g.state,a=s.mode==='space'?s.ship:s.player,k=s.mode==='space'?.045:.095;c.clearRect(0,0,w,h);box(c,0,0,w,h,10,'#0e252f');c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
-      if(s.mode==='space'){c.translate(w/2,h/2);c.rotate(-this.yaw);c.translate(-w/2,-h/2);}
+      if(this.yaw){c.translate(w/2,h/2);c.rotate(-this.yaw);c.translate(-w/2,-h/2);}
       const point=(x,y,r,color)=>oval(c,w/2+(x-a.x)*k,h/2+(y-a.y)*k,r,r,color);if(s.mode==='space'){
         for(const p of PLANETS)point(p.x,p.y,Math.max(3,p.r*k),p.color);
         for(const site of g.orbitSites())point(site.x,site.y,3,site.id==='ore'?'#ffca72':'#8bf6ee');

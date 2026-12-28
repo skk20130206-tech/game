@@ -59,7 +59,8 @@
     face(hub,edge);
     walls(ring(2,2,38,4),ring(2,2,61,4),trim,edge);
     const tip=mast(0,0,62);
-    face([[0,-5],[5,0],[0,5],[-5,0]].map(([x,y])=>[tip[0]+x,tip[1]+y]),lamp,edge);
+    if(dx===null)face([[0,-5],[5,0],[0,5],[-5,0]].map(([x,h])=>mast(x,0,62+h)),lamp,edge);
+    else face([[0,-5],[5,0],[0,5],[-5,0]].map(([x,y])=>[tip[0]+x,tip[1]+y]),lamp,edge);
     const top=Math.min(tip[1]-5,...rim.map(p=>p[1]));
     last={dx,dy,stage,age,pose,faces,tip,top,lamp,screen:front(-10,37),fault:front(-22,46)};
     return last;

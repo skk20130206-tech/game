@@ -98,15 +98,11 @@
       const c=canvas.getContext('2d');c.setTransform(w/640,0,0,h/420,0,0);c.clearRect(0,0,640,420);
       const bg=c.createRadialGradient(320,220,10,320,220,420);bg.addColorStop(0,'#253d40');bg.addColorStop(1,'#0b1822');c.fillStyle=bg;c.fillRect(0,0,640,420);
       c.strokeStyle='#8cafb510';c.lineWidth=1;for(let x=-300;x<900;x+=50){c.beginPath();c.moveTo(320+(x-320)*.45,190);c.lineTo(x,420);c.stroke();}for(let y=205;y<420;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(640,y);c.stroke();}
-      c.save();c.translate(320,flight?333:298);if(this.mirror)c.scale(-1,1);
-      if(flight){
-        const scale=Math.min(1.15,275/(p.height+55));c.scale(scale,scale);c.strokeStyle='#91d9d04a';c.lineWidth=2;c.beginPath();c.ellipse(0,35,117,32,0,0,Math.PI*2);c.stroke();
-        c.fillStyle='#0005';c.beginPath();c.ellipse(0,28,72-pose.rise*30,22-pose.rise*9,0,0,Math.PI*2);c.fill();
-        root.Orbit2D.animatedShip(c,{kind:this.id,motion:p,age:t*p.duration,duration:p.duration},t*p.duration);
-      }else{
-        c.scale(2.7,2.7);const type={pickaxe:'iron',axe:'biomass',sword:'crystal'}[this.id];
-        c.save();c.translate(39+Math.sin(t*90)*pose.pulse*2,6);root.Orbit2D.resource(c,{type,hp:3,maxHp:4,size:.72,seed:4,rotation:0},t);c.restore();
-        c.save();c.translate(-31,0);root.Orbit2D.astronaut(c,t*p.duration,false,0,{tool:this.id,motion:p,duration:p.duration,life:(1-t)*p.duration},this.id);c.restore();
+      c.save();
+      if(this.mirror){c.translate(640,0);c.scale(-1,1);}
+      root.OrbitRenderer.motionPreview(c,this.id,p,t,pose);
+      if(!flight){
+        c.translate(320,298);c.scale(2.7,2.7);
         const elapsed=(t-p.impact)*p.duration;if(elapsed>=0&&elapsed<.22){const q=elapsed/.22;c.save();c.globalAlpha=1-q;c.strokeStyle='#ffdc98';c.lineWidth=1.5;for(let i=0;i<9;i++){const a=i*Math.PI*2/9;c.beginPath();c.moveTo(30+Math.cos(a)*(5+q*8),-14+Math.sin(a)*(5+q*8));c.lineTo(30+Math.cos(a)*(10+q*20),-14+Math.sin(a)*(10+q*20));c.stroke();}c.restore();}
       }
       c.restore();

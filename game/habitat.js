@@ -6,14 +6,16 @@
   const circle=Array.from({length:24},(_,i)=>[Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)]);
   // Shared surface projection. The floor stays fixed at z=0.
   function mesh(dx,dy){
+    const spatial=dx===Minerals.MODEL.dx;
     const point=(x,y,z)=>{
+      if(spatial)return [x,y,z];
       const k=1/(1-z/820);
       return [(x+dx*z)*k,(y+z*(dy-.84))*k];
     };
     const faces=[];
     function face(points,color,edge,recipe){
       const [a,b,c]=points;
-      if((b[0]-a[0])*(c[1]-a[1])<=(c[0]-a[0])*(b[1]-a[1]))return;
+      if(!spatial&&(b[0]-a[0])*(c[1]-a[1])<=(c[0]-a[0])*(b[1]-a[1]))return;
       faces.push({points,color,edge,recipe});
     }
     // The camera always looks from above and south. The visible end
@@ -22,7 +24,8 @@
     function block(x,y,z,w,d,h,front,top,side){
       const ring=height=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([u,v])=>point(u,v,height));
       const low=ring(z),high=ring(z+h);
-      for(let i=1;i<4;i++){
+      if(spatial)face(low.slice().reverse(),side);
+      for(let i=spatial?0:1;i<4;i++){
         const j=(i+1)%4;
         face([low[i],low[j],high[j],high[i]],i===2?front:side,seam);
       }

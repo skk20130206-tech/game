@@ -315,15 +315,17 @@
       if(Math.abs(x-80)>50)polygon(c,[[x-5,y],[x-8,y-random()*21],[x+4,y]],p.accent+'75');
     }
     glow(c,76,80,78,p.light+'74');
+    const model=root.OrbitRenderer?.portraitModel;
+    if(model)model(c,id);
     c.translate(80,121);
     if(id){
-      creature(c,id,.22,SPECIES[id].home?1.32:1.58);
+      if(!model)creature(c,id,.22,SPECIES[id].home?1.32:1.58);
       if(met){
         ellipse(c,58,-99,14,14,'#0d2b38db');
         c.fillStyle='#d7f2ac';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText('♥',58,-92);
       }
     }
-    else{c.scale(1.27,1.27);guide(c,.55,p,training);}
+    else if(!model){c.scale(1.27,1.27);guide(c,.55,p,training);}
     c.restore();
   }
 

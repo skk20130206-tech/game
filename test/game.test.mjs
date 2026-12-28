@@ -111,6 +111,7 @@ test('Worker serves current game, all content pages, existing ads separation and
   const health=await (await worker.fetch(new Request('https://game.test/health'))).json();
   assert.equal(health.ok,true);assert.equal(health.creatures,16);assert.equal(health.rareSpecies,5);assert.equal(health.shipModules,4);assert.equal(health.rendering,'Canvas 2D');
   assert.equal(health.spaceRendering,'3D perspective');assert.equal(health.flightAxes,3);
+  assert.equal(health.surfaceRendering,'3D perspective');assert.equal(health.surfaceDepthBuffer,true);
   assert.equal(health.habitatExhibits,5);assert.equal(health.starGarden,true);assert.equal(health.expeditionImport,true);
   const response=await worker.fetch(new Request('https://game.test/play'));
   assert.equal(response.headers.get('x-orbit-build'),health.build);
