@@ -51,6 +51,22 @@
     const pulse=t>=hit&&t<hit+.2?Math.sin((t-hit)/.2*Math.PI):0;
     return{angle:(angle-16)*Math.PI/180,body:load*p.body*Math.PI/180,crouch:Math.max(0,load)*p.recoil*.4,reach:Math.max(0,load)*(id==='sword'?12:7),pulse,phase,contact:t>=hit};
   }
+  // Stride is distance-driven. A long low-gravity jump holds a pose
+  // through its apex instead of looping the walking cycle in mid-air.
+  function surfacePose(game){
+    const {air}=game.state,v=game.velocity;
+    const speed=Math.hypot(v.x,v.y);
+    const pace=air?0:Math.min(1,speed/105);
+    const run=game.boosting?pace:0;
+    const swing=Math.sin(game.stride)*pace;
+    const land=Math.sin(Math.PI*clamp(game.landing/.24,0,1));
+    const rise=air?smooth((v.z+100)/430):0;
+    const fall=air?1-rise:0,dive=air?.dive?1:0;
+    const scan=game.scanRing?Math.sin(Math.PI*clamp(game.scanRing.age/.76,0,1)):0;
+    const build=game.assembly?Math.sin(Math.PI*game.assembly.age/.55):0;
+    return {swing,step:Math.cos(game.stride)*pace,run,land,rise,fall,dive,scan,build,
+      lean:run*5+land*7+rise*3+dive*9+build*4,compress:land*10+dive*6+build*5};
+  }
   function flightPose(kind,p,progress){
     const t=clamp(progress,0,1),launch=kind==='launch';
     const rise=launch?Math.pow(clamp((t-p.mark)/(1-p.mark),0,1),p.ease):Math.pow(1-clamp(t/p.mark,0,1),p.ease);
@@ -61,6 +77,6 @@
       dust:launch?Math.sin(clamp(t/.65,0,1)*Math.PI):Math.sin(clamp((t-(p.mark-.22))/(1-p.mark+.22),0,1)*Math.PI),
       phase:launch?(t<p.mark?'엔진 점화':t<.85?'상승 중':'궤도 진입'):(t<p.mark*.72?'착륙장 접근':t<p.mark?'하강 중':'착지 · 엔진 정지')};
   }
-  const api={VERSION,STORAGE_KEY,DEFAULTS,GROUPS,fields,normalizeGroup,normalize,parse,preset,toolPose,flightPose};root.OrbitMotion=api;
+  const api={VERSION,STORAGE_KEY,DEFAULTS,GROUPS,fields,normalizeGroup,normalize,parse,preset,toolPose,surfacePose,flightPose};root.OrbitMotion=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

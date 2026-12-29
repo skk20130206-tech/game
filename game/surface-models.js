@@ -112,18 +112,30 @@
     return m;
   }
 
-  function explorer(time,moving,action,tool,tier=0){
-    const m=new Mesh(),walk=moving?Math.sin(time*12):0;
+  function explorer(time,moving,action,tool,tier=0,body){
+    const {rise=0,fall=0,dive=0,run=0,scan=0,build=0,land=0}=body||{};
+    const m=new Mesh(),walk=body?.swing??(moving?Math.sin(time*12):0);
     const pose=Motion.toolPose(tool||'pickaxe',action?.motion||Motion.DEFAULTS[tool||'pickaxe'],action?1-action.life/action.duration:0);
-    const z=Math.abs(walk)*2-pose.crouch,lean=pose.body*26;
-    // Separate boots, knees, gloves and forearms follow each stride.
+    const z=Math.abs(walk)*(2+run)-pose.crouch-(body?.compress||0);
+    const lean=pose.body*26+(body?.lean||0);
+    const step=body?.step??(moving?Math.cos(time*12):0);
     for(const s of sides){
-      const x=s*8,y=s*walk*9,lift=Math.max(0,s*Math.cos(time*12))*Number(!!moving)*5;
-      m.rod([x,0,22+z],[x,y,6+lift],6.5,'#829baa',5);
+      const x=s*(8+land*2+fall*2),y=s*walk*(9+run*3)+s*(rise*9+fall*5)-rise*6;
+      const lift=Math.max(0,s*step)*(5+run*3)+rise*(s>0?9:5)+fall*(s>0?3:1);
+      const knee=[x,y*.5+5+4*land+5*rise,13+z*.5+lift*.45];
+      m.rod([s*8,0,22+z],knee,6.1,steel,5.6);
+      m.rod(knee,[x,y,6+lift],5.6,'#96b2bd',5);
       m.box(x,y+2,lift,12,17,8,ink,steel);
       m.box(x,y+7,lift+4,12,7,3,'#bed7d4');
-      const hand=[s*21,tool&&s===1?12+pose.reach:3-y,24+z+(s===1&&tool?6:0)];
-      m.rod([s*14,0,38+z],hand,6,ice,4.8,7);
+      const reach=s<0?scan+build:0,spread=(rise*.48+fall)*(1-dive);
+      const grip=tool&&s===1;
+      const hand=[s*(21+spread*14+land*5-reach*9),
+        (grip?12+pose.reach:3-y)+reach*23-dive*7,
+        24+z+(grip?6:0)+spread*12+rise*(s<0?20:2)+reach*17+run*4];
+      const elbow=[s*(21+spread*4),hand[1]*.48-4,30+z+spread*6+reach*3];
+      m.rod([s*14,0,38+z],elbow,6,ice,5.2,7);
+      m.rod(elbow,hand,5.2,ice,4.8,7);
+      if(reach>.05)m.orb(hand[0],hand[1]+5,hand[2],3,3,3,scan?mint:orange);
       m.orb(s*17,0,36+z,6.5,7,6,orange);
       m.orb(...hand,5.2,5.5,5.5,steel);
       if(s===1&&tool){
@@ -142,6 +154,16 @@
     }
     m.box(0,-11,20+z,26,12,24,steel,'#8eb4b6');
     m.box(0,-17,23+z,17,3,17,ink);m.box(0,-19,29+z,10,2,4,mint);
+    for(const s of sides){
+      const jet=rise+dive;
+      m.drum(s*9,-13,17+z,4,4,6,ink,steel,6);
+      if(jet>.08){
+        const length=jet*(17+3*Math.sin(time*38)),dir=dive?1:-1;
+        const start=[s*9,-15,19+z];
+        m.rod(start,[s*13,-24,start[2]+length*dir],4,'#44c9ff',0,6);
+        m.rod(start,[s*11,-21,start[2]+length*.65*dir],2.8,mint,0,5);
+      }
+    }
     m.drum(0,0,16+z,15,11,24,ice,ice,10,.92);
     m.drum(0,0,20+z,15.4,11.5,5,steel);
     m.box(0,11,29+z,12,3,8,steel);m.box(0,13,31+z,6,1,3,mint);
@@ -164,7 +186,7 @@
   function friend(n,time){
     const m=new Mesh(),id=n.species,d=SPECIES[id],t=time+(n.phase||0);
     const {color,dark}=d,wave=Math.sin(t*3),flap=Math.sin(t*5);
-    const flying=['mistmoth','lumi','sunwhorl','cinderwisp','sailray','bellnova'].includes(id);
+    const flying=root.OrbitPhysics.flying.has(id);
     const z=flying?28+wave*3:19+Math.abs(wave)*1.8;
     const w=id==='mistmoth'?9:id==='dunecrab'?24:20;
     const r=id==='sailray'?9:id==='lavaback'?13:17;

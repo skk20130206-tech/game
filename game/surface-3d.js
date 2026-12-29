@@ -58,8 +58,7 @@
       this.frame.start(this.cam,this.world.climate[2]);
       this.labels=new Map();
       this.notes=[];this.tint=null;
-      const g=this.game,wld=g.world();
-      this.occupied=[...wld.nodes.filter(n=>n.hp),...wld.buildings,...wld.relics,...wld.creatures,...g.questEntities()];
+      this.field=this.game.surface();
     }
     visible(e,r=95){
       const {cam}=this,p=cam.project(e.x,e.y);
@@ -135,9 +134,9 @@
       }
       for(const n of w.creatures){
         if(!this.visible(n))continue;
-        const near=dist(a,n)<160;
+        const near=g.rangeTo(n)<160;
         const angle=near?Math.atan2(a.y-n.y,a.x-n.x)-Math.PI/2:n.angle;
-        this.actor(n,Model.friend(n,t),23,angle);
+        this.actor(n,Model.friend(n,t),23,angle,1,Number.isFinite(n.z)?n.z-this.world.height(n.x,n.y):0);
         if(s.met.includes(n.species))this.note(n,'♥','#ffd68a');
       }
       if(guide&&this.visible(guide)){
@@ -155,17 +154,36 @@
         this.mesh(Model.installation({...e,type:g.selectedBuild},read,t),e.x,e.y,this.world.height(e.x,e.y));
         this.tint=null;
       }
-      if(!g.flight&&this.visible(a,125)){
+      if(!g.flight&&this.visible(a,s.air||g.groundContact!=null?430:125)){
+        const ground=this.world.height(a.x,a.y);
+        const feet=s.air||g.groundContact!=null?a.z:ground;
+        const surface=this.field.floor(a,feet);
+        const height=Math.max(0,feet-surface);
+        const pose=Motion.surfacePose(g);
         if(!s.training&&s.signals.length){
           const x=a.x-Math.cos(a.angle)*43,y=a.y-Math.sin(a.angle)*43;
-          this.mesh(Model.drone(s.signals.length),x,y,this.world.height(x,y)+70+4*Math.sin(t*3));
+          this.mesh(Model.drone(s.signals.length),x,y,Math.max(feet,this.field.floor({x,y}))+70+4*Math.sin(t*3));
         }
-        this.shadow(a.x,a.y,24);
+        if(surface>ground+.5||s.air){
+          // The landing ring remains on the actual surface below the player.
+          const marker=new Model.Mesh(),r=clamp(23-height*.06,10,23);
+          marker.drum(0,0,0,r,r*.78,.45,'#19384a');
+          if(s.air)marker.halo(0,0,.7,22,2.2,s.air.dive?'#ffc672':'#92faff');
+          this.mesh(marker,a.x,a.y,surface+1.2);
+        }else this.shadow(a.x,a.y,24);
+        if(g.assembly&&view.immersive){
+          const fx=g.assembly,beam=new Model.Mesh();
+          const z=this.world.height(fx.x,fx.y)+fx.age*118;
+          const start=[a.x,a.y,feet+40],end=[fx.x,fx.y,z];
+          beam.rod(start,end,1.1,'#88fff1',.5);
+          beam.halo(fx.x,fx.y,z,47,2,'#bffff3');
+          this.mesh(beam,0,0,0);
+        }
         // Reserve a non-interactive ID for visible player pixels. The depth
         // test can then distinguish self-occlusion from scenery and the ship.
         this.frame.player=true;this.frame.id=65535;
-        this.mesh(Model.explorer(view.time,g.moving,g.beam,s.equippedTool,s.toolTiers[s.equippedTool]),
-          a.x,a.y,this.world.height(a.x,a.y)+1,a.angle-Math.PI/2);
+        this.mesh(Model.explorer(view.time,g.moving,g.beam,s.equippedTool,s.toolTiers[s.equippedTool],pose),
+          a.x,a.y,feet+1,a.angle-Math.PI/2);
         this.frame.player=false;this.frame.id=0;
       }
     }
@@ -173,7 +191,14 @@
       const v=this.view,step=this.game.paused?0:dt;
       for(const fx of v.rings){
         fx.age+=step;
-        if(v.immersive&&fx.age<1)this.band(fx.x,fx.y,20+fx.age*80,2.5*(1-fx.age),fx.color,2);
+        if(fx.kind==='touchdown'){
+          const q=fx.age/.38;
+          if(v.immersive&&q<1){
+            const pulse=new Model.Mesh();
+            pulse.halo(0,0,0,16+(fx.dive?63:32)*Math.sqrt(q),4*(1-q),fx.dive?'#ffcb76':'#9bf2ec');
+            this.mesh(pulse,fx.x,fx.y,fx.z+1.5);
+          }
+        }else if(v.immersive&&fx.age<1)this.band(fx.x,fx.y,20+fx.age*80,2.5*(1-fx.age),fx.color,2);
       }
       v.rings=v.rings.filter(f=>f.age<1);
       for(const fx of v.particles){
@@ -181,7 +206,16 @@
         if(!v.immersive||fx.age>=.85)continue;
         const m=new Model.Mesh(),r=fx.size*(1-fx.age);
         m.orb(0,0,0,r,r,r,fx.color,4,2);
-        this.mesh(m,fx.x,fx.y,this.world.height(fx.x,fx.y)+Math.max(2,24+95*fx.age-156*fx.age**2));
+        const ground=this.world.height(fx.x,fx.y);
+        if(fx.z==null){fx.z=ground+24;fx.vz=105;}
+        const gravity=root.OrbitPhysics.GRAVITY*this.world.planet.gravity;
+        fx.z+=fx.vz*step-gravity*step*step*.5;
+        fx.vz-=gravity*step;
+        if(fx.z<ground+r){
+          if(fx.bounced){fx.age=1;continue;}
+          fx.z=ground+r;fx.vz=-fx.vz*.36;fx.bounced=true;
+        }
+        this.mesh(m,fx.x,fx.y,fx.z);
       }
       v.particles=v.particles.filter(f=>f.age<.85);
     }
@@ -207,6 +241,15 @@
         for(const a of taken)if(Math.abs(x-a.x)<w+a.w&&Math.abs(y-a.y)<17)y=a.y-18;
         taken.push({x,y,w});c.fillStyle=color;
         c.strokeText(text,x,y);c.fillText(text,x,y);
+      }
+      if(g.state.air){
+        const a=g.state.player,h=a.z-this.world.height(a.x,a.y);
+        const p=cam.project(a.x,a.y,h+108);
+        const value=Math.max(0,Math.round(a.z-this.field.floor(a,a.z)));
+        const text=(g.velocity.z>0?'↑ ':'↓ ')+value+' m';
+        const y=clamp(p.y,22,cam.height-12);
+        c.strokeText(text,p.x,y);c.fillStyle=g.state.air.dive?'#ffd48c':'#affcff';
+        c.fillText(text,p.x,y);
       }
       for(const n of g.world().nodes){
         if(!n.hp||n.hp===n.maxHp)continue;
@@ -271,7 +314,20 @@
       const n=this.pickSurface(x,y)?.entity;
       return n?.hp>0?n:null;
     }
-    input(keys){return {...super.input(keys),yaw:this.yaw};}
+    input(keys){return {...super.input(keys),yaw:this.yaw,jump:!!keys.jump};}
+    effect(e){
+      super.effect(e);
+      if(e.kind!=='touchdown'||!this.immersive||!this.intensity)return;
+      this.rings.push({...e,age:0});
+      if(e.dive){this.shake=2;this.pulse(16);}
+      const count=e.dive?12:6;
+      for(let i=0;i<count&&this.particles.length<160;i++){
+        const a=i*TAU/count,r=e.dive?110:65;
+        this.particles.push({x:e.x+12*Math.cos(a),y:e.y+12*Math.sin(a),z:e.z+4,
+          vx:r*Math.cos(a),vy:r*Math.sin(a),vz:55+e.impact*.1,age:0,size:2.5,
+          color:e.dive?'#ffe0a5':'#acfff1'});
+      }
+    }
     orbit(dx,dy){
       if(this.mode==='space')return super.orbit(dx,dy);
       this.yaw=(this.yaw-dx*.007)%TAU;

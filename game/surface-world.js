@@ -65,7 +65,7 @@
           stage===0?'#98f8d7':'#477489');
       }
     }
-    for(const [x,y] of [[-459,12],[486,-123],[-564,400]]){
+    for(const [x,y] of root.OrbitPhysics.desks){
       m.box(x,y,0,108,32,18,'#416680','#8eafb8');
       m.box(x,y,18,96,26,5,'#18364e');
       for(const dx of [-32,31]){
@@ -198,9 +198,7 @@
       const a=this.vertex(i,j),b=this.vertex(i+1,j),d=this.vertex(i+1,j+1),e=this.vertex(i,j+1);
       const n=clamp(Math.round(2+(a[2]+d[2])/30+(random()-.5)*1.7),1,3);
       const cell={a,b,d,e,base:p.ground[n],shade:p.ground[n+(random()<.5?1:-1)]};
-      const x=a[0]+STEP*(.23+.54*random()),y=a[1]+STEP*(.23+.54*random());
-      const far=Math.hypot(x,y)>420;
-      if(far&&random()<.18)cell.spire={x,y,mesh:this.spires[Math.floor(random()*this.spires.length)]};
+      cell.landmark=!!root.OrbitPhysics.landmarkSite(i,j,random);
       const detail=new Mesh();
       for(let k=0;k<6;k++){
         const u=a[0]+random()*STEP,v=a[1]+random()*STEP;
@@ -232,7 +230,7 @@
         return;
       }
       scene.mesh(this.range,0,0,0,0,1,.77);
-      const p=this.planet;
+      const p=this.planet,scenery=g.surface().scenery;
       const top=cam.range+FAR,x0=Math.floor(cam.x/STEP),y0=Math.floor(cam.y/STEP);
       const total=Math.ceil((FAR+cam.range)/STEP),flora=[];
       // Cull tile centres against a padded frustum before generating detail.
@@ -249,13 +247,14 @@
         frame.poly([a,b,c],shade(cell.base,k,haze,frame.fog));
         frame.poly([a,c,e],shade(cell.shade,k,haze,frame.fog));
         if(d<cam.range+390)scene.mesh(cell.detail,0,0,0,0,1,haze);
-        if(cell.spire&&d<cam.range+1400)flora.push(cell.spire);
+        if(cell.landmark&&d<cam.range+1400){
+          const item=scenery.get(i*1024+j);
+          if(item)flora.push(item);
+        }
       }
       scene.mesh(this.pad,0,0,.1);
       for(const item of flora){
-        const {x,y,mesh}=item;
-        if(Math.hypot(x-g.state.player.x,y-g.state.player.y)<90)continue;
-        if(scene.occupied.some(n=>(x-n.x)**2+(y-n.y)**2<86*86))continue;
+        const {x,y,index}=item,mesh=this.spires[index];
         const far=cam.project(x,y).scale<.59;
         if(!far)scene.shadow(x,y,31);
         scene.mesh(far?mesh.distant:mesh,x,y,this.height(x,y));

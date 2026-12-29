@@ -1,35 +1,10 @@
 (function(root){
   'use strict';
   const {clamp,WORLD_LIMIT}=root.OrbitCore||require('./core.js');
-  const STEP=96, FAR=2050, NEAR=16;
+  const {STEP,Terrain}=root.OrbitPhysics||require('./surface-physics.js');
+  const FAR=2050, NEAR=16;
   const TAU=Math.PI*2;
 
-  // A single triangulation for the ground, foot placement and pointer rays.
-  // A level landing pad blends into low ridges. No data is added to a save.
-  class Terrain{
-    constructor(planet,training){
-      this.planet=planet;this.training=training;
-      this.grid=new Map();
-    }
-    vertex(i,j){
-      const key=i*1024+j;
-      let v=this.grid.get(key);
-      if(!v){
-        const x=i*STEP,y=j*STEP,t=this.planet.seed;
-        const ridge=18*Math.sin(i*.55+t)*Math.cos(j*.49-t)+11*Math.sin((i+j)*.53+t);
-        const z=this.training?0:ridge*clamp((Math.hypot(x,y)-240)/480,0,1);
-        v=[x,y,z];this.grid.set(key,v);
-      }
-      return v;
-    }
-    height(x,y){
-      if(this.training)return 0;
-      const i=Math.floor(x/STEP),j=Math.floor(y/STEP),u=x/STEP-i,v=y/STEP-j;
-      const a=this.vertex(i,j)[2],d=this.vertex(i+1,j+1)[2];
-      return u>v?a*(1-u)+this.vertex(i+1,j)[2]*(u-v)+d*v:
-        a*(1-v)+this.vertex(i,j+1)[2]*(v-u)+d*u;
-    }
-  }
   class Camera{
     constructor(view,terrain){
       const {width:w,height:h,camera,yaw,pitch,zoom}=view;
@@ -40,6 +15,13 @@
       this.cx=w/2;this.cy=h*(w<600 ? .56 : .59);
       this.focal=clamp(h*.91,420,1100);
       this.range=this.focal/(zoom*(w<600?1.12:1.23));
+      // Follow part of the rise and pull back so the landing site stays in view.
+      const game=view.game,player=game?.state.player;
+      if(game&&(game.state.air||game.groundContact!=null)){
+        const lift=Math.max(0,player.z-terrain.height(player.x,player.y));
+        this.z+=lift*.58;
+        this.range+=lift*.65;
+      }
       // Project into the open portion of the canvas. Desktop controls sit
       // in the centre and a phone's rack may sit off to one side.
       if(view.surfaceFloor>0){
