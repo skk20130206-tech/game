@@ -276,3 +276,33 @@ test('a distant route hands off between the edge arrow and a depth-tested surfac
     g.waypoint={x:site.x,y:site.y,label:site.name};
   }
 });
+
+test('a habitat hides mining cells until the ore is exposed, without changing tap targets',()=>{
+  const g=new Game(),n=g.world().nodes[1];
+  g.collectStarterTools();
+  Object.assign(g.state.player,{x:n.x+83,y:n.y});
+  Object.assign(g.state.inventory,{iron:20,biomass:20});
+  g.interact(n.id);
+  for(let i=0;i<60;i++)g.tick(1/60);
+  assert.equal(n.hp,3);
+  assert.ok(g.build('habitat',n.x,n.y+86).ok);
+  const house=g.world().buildings[0],before=g.snapshot();
+  for(const [width,height] of [[384,824],[1056,664]]){
+    const r=view(g,width,height),scene=r.ensureScene();
+    r.camera={x:n.x+12,y:n.y};r.pitch=.31;
+    for(const [yaw,target] of [[0,house],[Math.PI,n]]){
+      r.yaw=yaw;
+      const f=render(r),ids=f.ids.slice(),pixels=f.pixels.slice();
+      scene.drawMiningGauges();
+      assert.equal(hit(r,n,19)?.entity,target);
+      assert.deepEqual(f.ids,ids);
+      const changed=f.pixels.findIndex((v,i)=>v!==pixels[i]);
+      if(target===house)assert.equal(changed,-1);
+      else{
+        assert.ok(changed>=0);
+        assert.ok(Math.floor(changed/f.width)<scene.labels.get(n.id).y*f.sy);
+      }
+    }
+  }
+  assert.deepEqual(g.snapshot(),before);
+});

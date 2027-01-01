@@ -18,6 +18,22 @@
     waypointPin.face([b,a,[0,0,0]],'#ffbc39');
   }
 
+  // One cell per remaining durability point. Tool upgrades can clear several at once.
+  const gauges=new Map();
+  function miningGauge(hp,maxHp){
+    const key=maxHp+':'+Math.ceil(hp);
+    if(!gauges.has(key)){
+      const m=new Model.Mesh(),step=40/maxHp;
+      m.box(0,0,-4,43,7,7,'#173448');
+      for(let i=0;i<maxHp;i++){
+        const lit=i<hp;
+        m.box((i+.5)*step-20,1,-2,step-2,7,6,lit?'#b3fc70':'#41657a',lit?'#e1ff9e':'#577888');
+      }
+      gauges.set(key,m);
+    }
+    return gauges.get(key);
+  }
+
   class Painter{
     constructor(cam,frame){this.cam=cam;this.frame=frame;}
     mesh(model,x,y,z,angle=0,size=1,entity=null){
@@ -66,7 +82,7 @@
       if(this.frame?.width!==width||this.frame.height!==height)this.frame=new Frame(width,height);
       this.frame.start(this.cam,this.world.climate[2]);
       this.labels=new Map();
-      this.notes=[];this.tint=null;
+      this.notes=[];this.damaged=[];this.tint=null;
       this.field=this.game.surface();
     }
     visible(e,r=95){
@@ -139,6 +155,7 @@
       }
       for(const n of w.nodes){
         if(n.hp<=0||!this.visible(n))continue;
+        if(n.hp<n.maxHp)this.damaged.push(n);
         if(sample===n)this.band(n.x,n.y,43*n.size,4,'#ffd879',2);
         const ore=Model.ore(n),far=this.cam.project(n.x,n.y).scale<.6;
         this.actor(n,far?ore.distant:ore,far?0:27*n.size,Math.sin(n.rotation||0)*.32,n.size);
@@ -241,6 +258,25 @@
       }
       v.particles=v.particles.filter(f=>f.age<.85);
     }
+    drawMiningGauges(){
+      const {cam,frame}=this;
+      for(const n of this.damaged){
+        const top=this.labels.get(n.id),body=cam.project(n.x,n.y,19*n.size);
+        if(!top||!body.visible)continue;
+        // Sample the same visible faces used for taps, including the two sides
+        // of a split crystal. A roof or wall covering the ore hides its gauge.
+        const dx=10*n.size*body.scale;
+        if(![0,-dx,dx].some(x=>frame.pick(body.x+x,body.y)?.entity===n))continue;
+        // Shift along camera-up from the base to just above the projected mesh.
+        const base=cam.project(n.x,n.y),size=clamp(1/base.scale,.65,1.5);
+        const lift=(base.y-top.y)/base.scale+10*size;
+        const x=n.x+cam.s*cam.up*lift,y=n.y-cam.c*cam.up*lift;
+        const z=this.world.height(n.x,n.y)+cam.back*lift;
+        frame.id=-1; // Preserve underlying tap IDs, as for the waypoint.
+        this.mesh(miningGauge(n.hp,n.maxHp),x,y,z,this.view.yaw,size);
+        frame.id=0;
+      }
+    }
     overlay(c){
       const {cam,game:g}=this;
       c.save();c.textAlign='center';c.lineWidth=3;c.lineJoin='round';c.strokeStyle='#10243dd9';
@@ -273,19 +309,13 @@
         c.strokeText(text,p.x,y);c.fillStyle=g.state.air.dive?'#ffd48c':'#affcff';
         c.fillText(text,p.x,y);
       }
-      for(const n of g.world().nodes){
-        if(!n.hp||n.hp===n.maxHp)continue;
-        const p=cam.project(n.x,n.y);
-        if(!p.visible)continue;
-        c.fillStyle='#173448';c.fillRect(p.x-21,p.y+10,42,6);
-        c.fillStyle='#ccff84';c.fillRect(p.x-20,p.y+11,40*n.hp/n.maxHp,4);
-      }
       c.restore();
     }
     render(view,c,dt){
       this.start(view);
       this.world.sky(this.frame,this.cam,view.yaw);
       this.world.drawGround(this);this.drawActors();this.effects(dt);
+      this.drawMiningGauges();
       if(this.world.fogDistance)this.frame.distanceFog(this.world.fogDistance);
       if(this.pin){
         const {x,y,h,size}=this.pin;
