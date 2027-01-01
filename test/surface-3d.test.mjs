@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {Renderer}=require('../game/surface-3d.js');
 const {Game,PLANETS,SPECIES,dist}=require('../game/core.js');
-const {Camera,Terrain,Frame}=require('../game/surface-camera.js');
+const {Camera,Terrain,Frame,pack}=require('../game/surface-camera.js');
 const {TrainingSession}=require('../game/tutorial.js');
 const models=require('../game/surface-models.js');
 
@@ -188,4 +188,60 @@ test('the first conversation stays above the tool rack during a desktop orbit',(
     }
     if(Math.abs(yaw)<1)assert.equal(hit(r,guide,47)?.entity.id,guide.id);
   }
+});
+
+test('planet fog follows visible depth, preserves picks and stays clear at any zoom',()=>{
+  const frame=new Frame(6,1);
+  const c={width:6,height:1,cx:3,cy:0,focal:420};
+  const object={id:'rock'};
+  let first;
+  for(const range of [240,910]){
+    frame.start({...c,range},'#cc8844');
+    frame.pixels.fill(pack(0,0,0));
+    frame.ids.fill(frame.select(object));
+    // Sky, player, interaction range, background and the distant skyline.
+    frame.depth.set([0,...[0,160,360,730,2300].map(d=>1/(range+d))]);
+    const depth=frame.depth.slice(),ids=frame.ids.slice();
+    frame.distanceFog(475);
+    const red=Array.from(frame.bytes.filter((_,i)=>i%4===0));
+    assert.deepEqual(red.slice(0,3),[0,0,0]);
+    assert.ok(0<red[3]&&red[3]<red[4]&&red[4]<red[5]&&red[5]<204);
+    assert.deepEqual(frame.depth,depth);assert.deepEqual(frame.ids,ids);
+    assert.equal(frame.pick(4,0).entity,object);
+    if(first)assert.deepEqual(frame.pixels,first);
+    first=frame.pixels.slice();
+    // The first presentation rebinds the backing store for subsequent frames.
+    frame.present({canvas:{width:6,height:1},createImageData:()=>({data:new Uint8ClampedArray(24)}),putImageData(){}},true);
+  }
+});
+
+test('only outdoor worlds apply fog and close ore stays selectable on phones',()=>{
+  for(const planet of PLANETS){
+    const g=new Game();g.state.planet=planet.id;g.ensureWorld(planet.id);
+    const r=view(g),scene=r.ensureScene();
+    r.pitch=.34;r.zoom=1;
+    assert.ok(scene.world.fogDistance>0);
+    scene.start(r);
+    const frame=scene.frame;
+    scene.world.sky(frame,scene.cam,r.yaw);
+    scene.world.drawGround(scene);scene.drawActors();
+    const pixels=frame.pixels.slice(),ids=frame.ids.slice();
+    // Exercise the normal render path, stopping before the canvas and HUD.
+    frame.present=()=>{};scene.overlay=()=>{};
+    scene.render(r,null,0);
+    let changed=0;
+    for(let i=0;i<ids.length;i++){
+      if(frame.pixels[i]===pixels[i])continue;
+      assert.ok(frame.depth[i]>0&&1/frame.depth[i]>scene.cam.range+190);
+      changed++;
+    }
+    assert.ok(changed>100,planet.id);
+    assert.deepEqual(frame.ids,ids);
+    if(planet.id==='verdant'){
+      const ore=g.world().nodes[0];
+      assert.equal(hit(r,ore,20)?.entity.id,ore.id);
+    }
+  }
+  const session=new TrainingSession(null,null);
+  assert.equal(view(new Game(session.state)).ensureScene().world.fogDistance,0);
 });

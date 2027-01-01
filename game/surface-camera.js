@@ -95,6 +95,7 @@
       this.width=width;this.height=height;
       const n=width*height;
       this.pixels=new Uint32Array(n);
+      this.bytes=new Uint8Array(this.pixels.buffer);
       this.depth=new Float32Array(n);
       this.ids=new Uint16Array(n);
     }
@@ -175,11 +176,31 @@
         }
       }
     }
+    // Composite only the visible surface. Depth stores 1/z, with 0 for sky.
+    // Subtract the camera boom so zooming out never fogs nearby resources.
+    distanceFog(halfDistance){
+      const {depth,bytes,cam,fog}=this;
+      const clear=cam.range+190,cutoff=1/clear;
+      const [red,green,blue]=fog;
+      for(let i=0;i<depth.length;i++){
+        const z=depth[i];
+        if(z===0||z>=cutoff)continue;
+        // Smooth onset at the edge of the clearing, with a faint ridge
+        // silhouette retained even beyond the terrain draw distance.
+        const t=1-clear*z,h=halfDistance*z;
+        const mix=.945*t*t/(t*t+h*h);
+        const j=i*4;
+        bytes[j]=bytes[j]+(red-bytes[j])*mix+.5;
+        bytes[j+1]=bytes[j+1]+(green-bytes[j+1])*mix+.5;
+        bytes[j+2]=bytes[j+2]+(blue-bytes[j+2])*mix+.5;
+      }
+    }
     present(c,allowDirect=false){
       if(!this.image){
         this.image=c.createImageData(this.width,this.height);
         const pixels=new Uint32Array(this.image.data.buffer);
         pixels.set(this.pixels);this.pixels=pixels;
+        this.bytes=new Uint8Array(pixels.buffer);
       }
       if(allowDirect&&this.width===c.canvas.width&&this.height===c.canvas.height){
         c.putImageData(this.image,0,0);return;

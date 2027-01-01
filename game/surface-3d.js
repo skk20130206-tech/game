@@ -11,10 +11,10 @@
 
   class Painter{
     constructor(cam,frame){this.cam=cam;this.frame=frame;}
-    mesh(model,x,y,z,angle=0,size=1,haze,entity=null){
+    mesh(model,x,y,z,angle=0,size=1,entity=null){
       const {cam,frame}=this,c=Math.cos(angle),s=Math.sin(angle);
       const point=([u,v,h])=>cam.view(x+(u*c-v*s)*size,y+(v*c+u*s)*size,z+h*size);
-      if(haze===undefined)haze=clamp((cam.view(x,y,z)[2]-cam.range-200)/(FAR-240),0,.96);
+      const haze=this.world?.fogDistance?0:clamp((cam.view(x,y,z)[2]-cam.range-200)/(FAR-240),0,.96);
       let recipe,top=Infinity;
       const id=frame.id;
       for(const face of model.faces){
@@ -77,7 +77,7 @@
         return this.cam.view(u,v,this.world.height(u,v)+height);
       };
       let a=at(0,r),b=at(0,r-thickness);
-      const fill=shade(color,1,clamp((this.cam.view(x,y,0)[2]-this.cam.range-150)/(FAR-200),0,.96),this.frame.fog);
+      const fill=shade(color,1,this.world.fogDistance?0:clamp((this.cam.view(x,y,0)[2]-this.cam.range-150)/(FAR-200),0,.96),this.frame.fog);
       for(let j=1;j<=n;j++){
         const c=at(j,r),d=at(j,r-thickness);
         this.frame.poly([a,c,d,b],fill);a=c;b=d;
@@ -90,7 +90,7 @@
       const {frame,world}=this;
       if(r)this.shadow(e.x,e.y,r);
       frame.select(e);
-      this.mesh(model,e.x,e.y,world.height(e.x,e.y)+lift,angle,size,undefined,e);
+      this.mesh(model,e.x,e.y,world.height(e.x,e.y)+lift,angle,size,e);
       frame.select(null);
     }
     note(e,text,color='#ecffff',h=0){
@@ -264,6 +264,7 @@
       this.start(view);
       this.world.sky(this.frame,this.cam,view.yaw);
       this.world.drawGround(this);this.drawActors();this.effects(dt);
+      if(this.world.fogDistance)this.frame.distanceFog(this.world.fogDistance);
       this.frame.present(c,!view.shake);this.overlay(c);
     }
   }

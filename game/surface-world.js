@@ -10,6 +10,8 @@
     ember:['#241732','#9d4856','#ffac78','#ff7341','#412c43'],
     prisma:['#24184e','#9066cc','#efbdfa','#eab6ff','#67469f']
   };
+  // Distance beyond the clear foreground at which haze reaches half strength.
+  const fogDistance={verdant:475,solara:535,nix:410,ember:440,prisma:565};
   const academy=['#040d24','#132a50','#385574','#9ff6fe','#2b5972'];
   const rooms=[
     [-705,-35,465,345,'01  루미의 접수대','#87eee2',0],
@@ -132,6 +134,7 @@
     constructor(p,training){
       super(p,training);
       this.climate=training?academy:climates[p.id];
+      this.fogDistance=training?0:fogDistance[p.id];
       this.pad=pad(p);
       if(training)return;
       const random=rand(p.seed+57);
@@ -159,7 +162,7 @@
       const {width:w,height:h,pixels}=frame;
       const [dark,mid,light]=this.climate,top=rgb(dark),sky=rgb(mid),fog=rgb(light);
       const horizon=cam.horizon*frame.sy;
-      const base=this.training?h:Math.max(1,horizon+h*.17);
+      const base=this.training?h:Math.max(1,horizon+h*.03);
       for(let j=0;j<h;j++){
         const k=Math.min(1,j/base),l=k<.48?top:sky,r=k<.48?sky:fog;
         const a=k<.48?k/.48:(k-.48)/.52;
@@ -229,7 +232,7 @@
         scene.mesh(this.deck,0,0,0);scene.mesh(this.pad,0,0,.2);
         return;
       }
-      scene.mesh(this.range,0,0,0,0,1,.77);
+      scene.mesh(this.range,0,0,0);
       const p=this.planet,scenery=g.surface().scenery;
       const top=cam.range+FAR,x0=Math.floor(cam.x/STEP),y0=Math.floor(cam.y/STEP);
       const total=Math.ceil((FAR+cam.range)/STEP),flora=[];
@@ -241,12 +244,12 @@
         const d=cam.range-south*cam.back+cam.z*cam.up;
         if(d< -80||d>top||Math.abs(u)>d*cam.cx/cam.focal+135||
            v>d*(cam.height-cam.cy)/cam.focal+145||v< -d*cam.cy/cam.focal-145)continue;
-        const cell=this.cell(i,j),haze=Math.min(.98,Math.max(0,(d-cam.range-150)/(FAR-200)));
+        const cell=this.cell(i,j);
         const a=cam.view(...cell.a),b=cam.view(...cell.b),c=cam.view(...cell.d),e=cam.view(...cell.e);
         const k=1+(cell.d[2]-cell.a[2])*.008;
-        frame.poly([a,b,c],shade(cell.base,k,haze,frame.fog));
-        frame.poly([a,c,e],shade(cell.shade,k,haze,frame.fog));
-        if(d<cam.range+390)scene.mesh(cell.detail,0,0,0,0,1,haze);
+        frame.poly([a,b,c],shade(cell.base,k));
+        frame.poly([a,c,e],shade(cell.shade,k));
+        if(d<cam.range+390)scene.mesh(cell.detail,0,0,0);
         if(cell.landmark&&d<cam.range+1400){
           const item=scenery.get(i*1024+j);
           if(item)flora.push(item);
