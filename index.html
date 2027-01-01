@@ -5701,7 +5701,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       for(const p of this.particles){p.age+=step;p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=55*step;if(this.immersive){c.globalAlpha=Math.max(0,1-p.age/.85);box(c,p.x,p.y,p.size,p.size,1,p.color);}}c.globalAlpha=1;this.particles=this.particles.filter(p=>p.age<.85);
       for(const r of this.rings){r.age+=step;if(this.immersive){c.globalAlpha=Math.max(0,1-r.age);ring(c,r.x,r.y,20+r.age*80,r.color,2);}}c.globalAlpha=1;this.rings=this.rings.filter(r=>r.age<1);
     }
-    waypointArrow(c){const w=this.game.waypoint;if(!w)return;const p=this.project(w.x,w.y);if(p.x>50&&p.x<this.width-50&&p.y>165&&p.y<this.height-145)return;const dx=p.x-this.width/2,dy=p.y-this.height/2,angle=Math.atan2(dy,dx),x=clamp(this.width/2+Math.cos(angle)*this.width*.39,42,this.width-42),y=clamp(this.height/2+Math.sin(angle)*this.height*.29,180,this.height-150);c.save();c.translate(x,y);c.rotate(angle);path(c,[[12,0],[-8,-7],[-4,0],[-8,7]],'#edffc4','#548976');c.restore();c.fillStyle='#ebf8de';c.font='11px sans-serif';c.textAlign='center';c.fillText(Math.round(dist(this.game.state.player,w))+'m',x,y+23);}
+    waypointInView(p){return p.x>50&&p.x<this.width-50&&p.y>165&&p.y<this.height-145;}
+    waypointArrow(c){const w=this.game.waypoint;if(!w)return;const p=this.project(w.x,w.y);if(this.waypointInView(p))return;const dx=p.x-this.width/2,dy=p.y-this.height/2,angle=Math.atan2(dy,dx),x=clamp(this.width/2+Math.cos(angle)*this.width*.39,42,this.width-42),y=clamp(this.height/2+Math.sin(angle)*this.height*.29,180,this.height-150);c.save();c.translate(x,y);c.rotate(angle);path(c,[[12,0],[-8,-7],[-4,0],[-8,7]],'#edffc4','#548976');c.restore();c.fillStyle='#ebf8de';c.font='11px sans-serif';c.textAlign='center';c.fillText(Math.round(dist(this.game.state.player,w))+'m',x,y+23);}
     screenFx(c,mode){
       // A restrained vignette and horizon bloom unify the flat illustrations.
       const horizon=c.createLinearGradient(0,0,0,this.height);horizon.addColorStop(0,mode==='space'?'#6fa4e00b':'#f4e7b30b');horizon.addColorStop(.38,'transparent');horizon.addColorStop(1,mode==='space'?'#02081716':'#071b2018');c.fillStyle=horizon;c.fillRect(0,0,this.width,this.height);
@@ -5903,7 +5904,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         for(let k=row*width+left,limit=row*width+right;k<limit;k++,z+=step){
           // Coplanar decals win ties. A turquoise silhouette locates the
           // explorer through cover without erasing the foreground pick ID.
-          if(z>=depth[k]*(1-1.2e-7)){depth[k]=z;pixels[k]=color;ids[k]=id;}
+          if(z>=depth[k]*(1-1.2e-7)){
+            depth[k]=z;pixels[k]=color;
+            // Negative IDs mark navigation geometry. Keep the underlying tap target.
+            if(id>=0)ids[k]=id;
+          }
           else if(player&&ids[k]!==id)pixels[k]=pack(111,225,214);
         }
       }
@@ -6630,6 +6635,15 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
   const Motion=root.OrbitMotion;
   const names={iron:54,biomass:60,crystal:78,solar:52,beacon:82,workbench:79,habitat:90};
 
+  // A shared octahedron. Its lower tip points to the ground ring.
+  const waypointPin=new Model.Mesh();
+  const rim=[[.65,0,.85],[0,.65,.85],[-.65,0,.85],[0,-.65,.85]];
+  for(let i=0;i<4;i++){
+    const a=rim[i],b=rim[(i+1)%4];
+    waypointPin.face([a,b,[0,0,1.45]],'#fffba8');
+    waypointPin.face([b,a,[0,0,0]],'#ffbc39');
+  }
+
   class Painter{
     constructor(cam,frame){this.cam=cam;this.frame=frame;}
     mesh(model,x,y,z,angle=0,size=1,entity=null){
@@ -6717,6 +6731,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
     note(e,text,color='#ecffff',h=0){
       this.notes.push({e,text,color,h});
     }
+    distantWaypoint(target){
+      const {game:g,cam}=this;
+      if(!target||g.state.training||g.flight)return null;
+      const {x,y}=target,distance=dist(g.state.player,target),ground=cam.project(x,y);
+      if(distance<160||ground.depth<NEAR||!this.view.waypointInView(ground))return null;
+      const h=96+Math.sin(this.view.guideTime*3)*3,size=clamp(11/ground.scale,7,40);
+      // Keep the route readable even when the pin itself passes behind a ridge.
+      const anchor=cam.project(x,y,h+size*1.45);
+      const point=anchor.visible&&anchor.y>=34?anchor:ground;
+      this.notes.push({point,text:(target.label||'목표')+' · '+Math.round(distance)+'m',color:'#fff6a6'});
+      return {x,y,h,size};
+    }
     drawActors(){
       const g=this.game,s=g.state,w=g.world(),p=g.planet(),view=this.view;
       const t=view.guideTime,nearest=g.nearest()?.entity,sample=g.surveyNode(),solar=g.solarSource();
@@ -6724,11 +6750,12 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       const guide=g.trainingNpc()||g.questNpc(),probe=g.probeEntity(),a=s.player;
       const friend=s.training&&g.trainingStep===4&&w.creatures.find(n=>n.species==='mossling');
       const target=friend||g.waypoint;
+      this.pin=this.distantWaypoint(target);
       if(nearest&&this.visible(nearest))this.band(nearest.x,nearest.y,(BUILDINGS[nearest.type]?.radius||31)+7,2.6,p.accent,2);
       if(g.moveTarget)this.band(g.moveTarget.x,g.moveTarget.y,12+2*Math.sin(t*4),2,'#fff9af',2);
       if(target&&this.visible(target)){
         this.band(target.x,target.y,44+Math.sin(t*3)*4,3,'#fcff95',2);
-        if(g.trainingStep!==0&&nearest?.id!==target.id)this.note(target,g.waypoint?.label||'목표','#fff6a6',69);
+        if(!this.pin&&g.trainingStep!==0&&nearest?.id!==target.id)this.note(target,g.waypoint?.label||'목표','#fff6a6',69);
       }
       if(g.scanRing)this.band(g.scanRing.x,g.scanRing.y,g.scanRing.radius*g.scanRing.age/2+3,3,p.accent,3);
       if(this.visible({x:0,y:0},150)||g.flight){
@@ -6751,7 +6778,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
         if(!this.visible(r))continue;
         const action=g.relicAction(r.id);
         this.actor(r,Model.relic(r,p,action,t),45);
-        if(action==='signal')this.note(r,'✦ 별빛 신호','#ffde8f');
+        if(action==='signal'&&!(this.pin&&target.id===r.id))this.note(r,'✦ 별빛 신호','#ffde8f');
       }
       for(const n of w.creatures){
         if(!this.visible(n))continue;
@@ -6854,9 +6881,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       }
       c.font='bold 12px sans-serif';
       const taken=[];
-      for(const {e,text,color,h} of this.notes){
-        const p=this.labels.get(e.id)||cam.project(e.x,e.y,h);
-        if(p.depth<NEAR||p.scale<.45||p.y<22||p.y>cam.height||p.x<0||p.x>cam.width)continue;
+      for(const {e,text,color,h,point} of this.notes){
+        const p=point||this.labels.get(e.id)||cam.project(e.x,e.y,h);
+        if(p.depth<NEAR||(!point&&p.scale<.45)||p.y<22||p.y>cam.height||p.x<0||p.x>cam.width)continue;
         const w=c.measureText(text).width*.5+6,x=clamp(p.x,w,cam.width-w);
         let y=p.y-10;
         for(const a of taken)if(Math.abs(x-a.x)<w+a.w&&Math.abs(y-a.y)<17)y=a.y-18;
@@ -6886,6 +6913,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #d5ffa9;outline-offset:4p
       this.world.sky(this.frame,this.cam,view.yaw);
       this.world.drawGround(this);this.drawActors();this.effects(dt);
       if(this.world.fogDistance)this.frame.distanceFog(this.world.fogDistance);
+      if(this.pin){
+        const {x,y,h,size}=this.pin;
+        // Navigation is drawn after fog but still depth-tested against the scene.
+        this.frame.id=-1;
+        this.mesh(waypointPin,x,y,this.world.height(x,y)+h,view.guideTime*.9,size);
+        this.frame.id=0;
+      }
       this.frame.present(c,!view.shake);this.overlay(c);
     }
   }

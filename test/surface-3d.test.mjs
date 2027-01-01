@@ -245,3 +245,34 @@ test('only outdoor worlds apply fog and close ore stays selectable on phones',()
   const session=new TrainingSession(null,null);
   assert.equal(view(new Game(session.state)).ensureScene().world.fogDistance,0);
 });
+
+test('a distant route hands off between the edge arrow and a depth-tested surface pin',()=>{
+  const g=new Game(),site=g.world().relics[1],player=g.state.player;
+  g.waypoint={x:site.x,y:site.y,label:site.name};
+  const meters=Math.round(dist(player,site))+'m';
+  for(const [width,height] of [[384,824],[1056,664],[844,390]]){
+    const r=view(g,width,height),scene=r.ensureScene(),labels=[];
+    r.pitch=.31;r.yaw=Math.atan2(site.x-player.x,player.y-site.y);
+    scene.start(r);
+    const frame=scene.frame,ground=r.project(site.x,site.y);
+    assert.ok(ground.scale<.45);
+    const fog=frame.distanceFog.bind(frame);
+    let before,ids;
+    frame.distanceFog=d=>{fog(d);before=frame.pixels.slice();ids=frame.ids.slice();};
+    frame.present=()=>{};
+    const c=new Proxy({
+      measureText:t=>({width:t.length*7}),fillText:t=>labels.push(t)
+    },{get:(obj,key)=>obj[key]??(()=>{})});
+    scene.render(r,c,0);r.waypointArrow(c);
+    const edge=height===390;
+    assert.deepEqual(labels.filter(t=>t.includes(meters)),[edge?meters:site.name+' · '+meters]);
+    const changed=frame.pixels.some((pixel,i)=>pixel!==before[i]);
+    assert.equal(changed,!edge);
+    assert.deepEqual(frame.ids,ids);
+    assert.equal(scene.distantWaypoint(player),null);
+    g.waypoint=null;
+    scene.start(r);scene.drawActors();
+    assert.equal(scene.pin,null);
+    g.waypoint={x:site.x,y:site.y,label:site.name};
+  }
+});

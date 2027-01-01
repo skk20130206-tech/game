@@ -9,6 +9,15 @@
   const Motion=root.OrbitMotion;
   const names={iron:54,biomass:60,crystal:78,solar:52,beacon:82,workbench:79,habitat:90};
 
+  // A shared octahedron. Its lower tip points to the ground ring.
+  const waypointPin=new Model.Mesh();
+  const rim=[[.65,0,.85],[0,.65,.85],[-.65,0,.85],[0,-.65,.85]];
+  for(let i=0;i<4;i++){
+    const a=rim[i],b=rim[(i+1)%4];
+    waypointPin.face([a,b,[0,0,1.45]],'#fffba8');
+    waypointPin.face([b,a,[0,0,0]],'#ffbc39');
+  }
+
   class Painter{
     constructor(cam,frame){this.cam=cam;this.frame=frame;}
     mesh(model,x,y,z,angle=0,size=1,entity=null){
@@ -96,6 +105,18 @@
     note(e,text,color='#ecffff',h=0){
       this.notes.push({e,text,color,h});
     }
+    distantWaypoint(target){
+      const {game:g,cam}=this;
+      if(!target||g.state.training||g.flight)return null;
+      const {x,y}=target,distance=dist(g.state.player,target),ground=cam.project(x,y);
+      if(distance<160||ground.depth<NEAR||!this.view.waypointInView(ground))return null;
+      const h=96+Math.sin(this.view.guideTime*3)*3,size=clamp(11/ground.scale,7,40);
+      // Keep the route readable even when the pin itself passes behind a ridge.
+      const anchor=cam.project(x,y,h+size*1.45);
+      const point=anchor.visible&&anchor.y>=34?anchor:ground;
+      this.notes.push({point,text:(target.label||'목표')+' · '+Math.round(distance)+'m',color:'#fff6a6'});
+      return {x,y,h,size};
+    }
     drawActors(){
       const g=this.game,s=g.state,w=g.world(),p=g.planet(),view=this.view;
       const t=view.guideTime,nearest=g.nearest()?.entity,sample=g.surveyNode(),solar=g.solarSource();
@@ -103,11 +124,12 @@
       const guide=g.trainingNpc()||g.questNpc(),probe=g.probeEntity(),a=s.player;
       const friend=s.training&&g.trainingStep===4&&w.creatures.find(n=>n.species==='mossling');
       const target=friend||g.waypoint;
+      this.pin=this.distantWaypoint(target);
       if(nearest&&this.visible(nearest))this.band(nearest.x,nearest.y,(BUILDINGS[nearest.type]?.radius||31)+7,2.6,p.accent,2);
       if(g.moveTarget)this.band(g.moveTarget.x,g.moveTarget.y,12+2*Math.sin(t*4),2,'#fff9af',2);
       if(target&&this.visible(target)){
         this.band(target.x,target.y,44+Math.sin(t*3)*4,3,'#fcff95',2);
-        if(g.trainingStep!==0&&nearest?.id!==target.id)this.note(target,g.waypoint?.label||'목표','#fff6a6',69);
+        if(!this.pin&&g.trainingStep!==0&&nearest?.id!==target.id)this.note(target,g.waypoint?.label||'목표','#fff6a6',69);
       }
       if(g.scanRing)this.band(g.scanRing.x,g.scanRing.y,g.scanRing.radius*g.scanRing.age/2+3,3,p.accent,3);
       if(this.visible({x:0,y:0},150)||g.flight){
@@ -130,7 +152,7 @@
         if(!this.visible(r))continue;
         const action=g.relicAction(r.id);
         this.actor(r,Model.relic(r,p,action,t),45);
-        if(action==='signal')this.note(r,'✦ 별빛 신호','#ffde8f');
+        if(action==='signal'&&!(this.pin&&target.id===r.id))this.note(r,'✦ 별빛 신호','#ffde8f');
       }
       for(const n of w.creatures){
         if(!this.visible(n))continue;
@@ -233,9 +255,9 @@
       }
       c.font='bold 12px sans-serif';
       const taken=[];
-      for(const {e,text,color,h} of this.notes){
-        const p=this.labels.get(e.id)||cam.project(e.x,e.y,h);
-        if(p.depth<NEAR||p.scale<.45||p.y<22||p.y>cam.height||p.x<0||p.x>cam.width)continue;
+      for(const {e,text,color,h,point} of this.notes){
+        const p=point||this.labels.get(e.id)||cam.project(e.x,e.y,h);
+        if(p.depth<NEAR||(!point&&p.scale<.45)||p.y<22||p.y>cam.height||p.x<0||p.x>cam.width)continue;
         const w=c.measureText(text).width*.5+6,x=clamp(p.x,w,cam.width-w);
         let y=p.y-10;
         for(const a of taken)if(Math.abs(x-a.x)<w+a.w&&Math.abs(y-a.y)<17)y=a.y-18;
@@ -265,6 +287,13 @@
       this.world.sky(this.frame,this.cam,view.yaw);
       this.world.drawGround(this);this.drawActors();this.effects(dt);
       if(this.world.fogDistance)this.frame.distanceFog(this.world.fogDistance);
+      if(this.pin){
+        const {x,y,h,size}=this.pin;
+        // Navigation is drawn after fog but still depth-tested against the scene.
+        this.frame.id=-1;
+        this.mesh(waypointPin,x,y,this.world.height(x,y)+h,view.guideTime*.9,size);
+        this.frame.id=0;
+      }
       this.frame.present(c,!view.shake);this.overlay(c);
     }
   }

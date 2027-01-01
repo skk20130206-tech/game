@@ -171,7 +171,11 @@
         for(let k=row*width+left,limit=row*width+right;k<limit;k++,z+=step){
           // Coplanar decals win ties. A turquoise silhouette locates the
           // explorer through cover without erasing the foreground pick ID.
-          if(z>=depth[k]*(1-1.2e-7)){depth[k]=z;pixels[k]=color;ids[k]=id;}
+          if(z>=depth[k]*(1-1.2e-7)){
+            depth[k]=z;pixels[k]=color;
+            // Negative IDs mark navigation geometry. Keep the underlying tap target.
+            if(id>=0)ids[k]=id;
+          }
           else if(player&&ids[k]!==id)pixels[k]=pack(111,225,214);
         }
       }
