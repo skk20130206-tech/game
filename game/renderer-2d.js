@@ -657,7 +657,7 @@
   class Renderer{
     constructor(canvas,radar,game){
       this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false});if(!this.ctx)throw Error('Canvas 2D 화면을 사용할 수 없어요. 최신 브라우저로 열어주세요.');
-      this.radar=radar;this.rctx=radar?.getContext('2d');this.game=game;this.width=1;this.height=1;this.dpr=1;this.zoom=1;this.pan={x:0,y:0};this.camera={...game.state.player};this.mode=game.state.mode;this.mouse=null;this.particles=[];this.rings=[];this.time=0;this.frameMs=16.67;this.jumpHeight=0;this.yaw=0;this.shake=0;this.radarTime=0;this.landscape=new Landscape();
+      this.radar=radar;this.rctx=radar?.getContext('2d');this.game=game;this.width=1;this.height=1;this.dpr=1;this.zoom=1;this.pan={x:0,y:0};this.camera={...game.state.player};this.mode=game.state.mode;this.particles=[];this.rings=[];this.time=0;this.frameMs=16.67;this.jumpHeight=0;this.yaw=0;this.shake=0;this.radarTime=0;this.landscape=new Landscape();
       this.immersive=!(root.matchMedia?.('(prefers-reduced-motion: reduce)').matches);this.intensity=.55;this.haptics=false;
       try{const prefs=JSON.parse(root.localStorage?.getItem('justgame-2d-effects')||'null');if(prefs){this.immersive=prefs.enabled!==false;this.intensity=clamp(Number(prefs.intensity)||0,0,1);this.haptics=prefs.haptics===true;}}catch(e){}
       this.celebrations=[];this.resize();this.reset();
@@ -675,7 +675,7 @@
           this.pan.x=dx/2;this.camera.x+=this.pan.x;
         }
       }
-      this.mouse=null;this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;
+      this.particles=[];this.rings=[];if(!preserveCelebrations)this.celebrations=[];this.shake=0;
     }
     get scale(){return this.zoom*(this.mode==='space'?.7:1);}
     project(x,y,z){
@@ -968,7 +968,7 @@
           c.fillStyle='#f2ffd7';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText(g.waypoint.label||'목표',x,y-21);
         }
       }
-      if(g.selectedBuild){const target=this.mouse||{x:s.player.x+Math.cos(s.player.angle)*105,y:s.player.y+Math.sin(s.player.angle)*105},valid=g.canPlace(g.selectedBuild,target.x,target.y).ok;c.globalAlpha=.65;c.save();c.translate(target.x,target.y);building(c,{type:g.selectedBuild,x:target.x,y:target.y},this.time,s.met,s.time,this.camera,null,g.selectedBuild==='beacon'?studied:null);ring(c,0,5,BUILDINGS[g.selectedBuild].radius+8,valid?'#d2ff99':'#ff9b8e',3);c.restore();c.globalAlpha=1;}
+      if(g.selectedBuild){const target=g.buildSite,valid=g.canPlace(g.selectedBuild,target.x,target.y).ok;c.globalAlpha=.65;c.save();c.translate(target.x,target.y);building(c,{type:g.selectedBuild,x:target.x,y:target.y},this.time,s.met,s.time,this.camera,null,g.selectedBuild==='beacon'?studied:null);ring(c,0,5,BUILDINGS[g.selectedBuild].radius+8,valid?'#d2ff99':'#ff9b8e',3);c.restore();c.globalAlpha=1;}
       this.drawEffects(c,dt);c.restore();
       if(!s.training&&this.immersive&&this.intensity>0)this.atmosphere(c,p);
       this.waypointArrow(c);

@@ -34,6 +34,11 @@
     return gauges.get(key);
   }
 
+  const stake=new Model.Mesh();
+  stake.box(0,0,0,4,4,15,'#ffffff');
+  stake.box(0,0,15,7,7,3,'#ffffff');
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+
   class Painter{
     constructor(cam,frame){this.cam=cam;this.frame=frame;}
     mesh(model,x,y,z,angle=0,size=1,entity=null){
@@ -187,9 +192,14 @@
         if(nearest?.id!==probe.id)this.note(probe,s.probeQuest.stage==='complete'?'탐사기 복구 완료':s.probeQuest.stage==='collecting'?'고장 난 탐사기':'신호 탐사기','#ffe1aa');
       }
       if(g.selectedBuild){
-        const e=view.mouse||{x:a.x+Math.cos(a.angle)*105,y:a.y+Math.sin(a.angle)*105};
+        const e=g.buildSite,radius=BUILDINGS[g.selectedBuild].radius+8;
         this.tint=g.canPlace(g.selectedBuild,e.x,e.y).ok?'#9fffc4':'#ff777b';
-        this.band(e.x,e.y,BUILDINGS[g.selectedBuild].radius+8,4,this.tint,2);
+        this.band(e.x,e.y,radius,4,this.tint,2);
+        // Keep the footprint legible on sloping ground at a low camera angle.
+        for(const [dx,dy] of corners){
+          const x=e.x+dx*radius*Math.SQRT1_2,y=e.y+dy*radius*Math.SQRT1_2;
+          this.mesh(stake,x,y,this.world.height(x,y));
+        }
         this.mesh(Model.installation({...e,type:g.selectedBuild},read,t),e.x,e.y,this.world.height(e.x,e.y));
         this.tint=null;
       }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {Renderer}=require('../game/surface-3d.js');
-const {Game,PLANETS,SPECIES,dist}=require('../game/core.js');
+const {Game,PLANETS,SPECIES,BUILDINGS,dist}=require('../game/core.js');
 const {Camera,Terrain,Frame,pack}=require('../game/surface-camera.js');
 const {TrainingSession}=require('../game/tutorial.js');
 const models=require('../game/surface-models.js');
@@ -305,4 +305,55 @@ test('a habitat hides mining cells until the ore is exposed, without changing ta
     }
   }
   assert.deepEqual(g.snapshot(),before);
+});
+
+test('switching to construction during a relic approach cannot spend materials on arrival',()=>{
+  const g=new Game(),site=g.world().relics[0];
+  Object.assign(g.state.player,{x:site.x-180,y:site.y});
+  Object.assign(g.state.inventory,{iron:30,biomass:30});
+  const inventory={...g.state.inventory};
+  assert.ok(g.approach(site.id));
+  g.selectedBuild='habitat';
+  for(let i=0;i<130;i++)g.tick(1/60);
+  assert.equal(g.pendingInteraction,null);
+  assert.equal(g.moveTarget,null);
+  assert.equal(g.interact(site.id).ok,false);
+  assert.deepEqual(g.state.inventory,inventory);
+  assert.equal(g.world().buildings.length,0);
+  assert.equal(g.selectedBuild,'habitat');
+});
+
+test('E and touch confirm the projected construction site, including rejection of blocked previews',()=>{
+  for(const [width,height] of [[384,824],[844,390],[1056,664]]){
+    const g=new Game(),r=view(g,width,height);
+    Object.assign(g.state.player,{x:540,y:540,angle:0});
+    Object.assign(g.state.inventory,{iron:24,biomass:16});
+    r.camera={...g.state.player};r.yaw=.5;r.pitch=.5;
+    g.selectedBuild='habitat';
+    assert.deepEqual(g.buildSite,{x:645,y:540});
+    const screen=r.project(540,435);
+    assert.ok(screen.visible);
+    const site=g.buildAim=r.unproject(screen.x,screen.y);
+    assert.ok(dist(site,{x:540,y:435})<1e-6);
+    const scene=r.ensureScene(),band=scene.band.bind(scene);
+    let ring;
+    scene.band=(x,y,radius,...rest)=>{
+      if(radius===BUILDINGS.habitat.radius+8)ring={x,y};
+      band(x,y,radius,...rest);
+    };
+    render(r);
+    assert.deepEqual(ring,site);
+    assert.equal(new Game(g.snapshot()).buildAim,null);
+    r.camera.x+=15; // The camera can continue settling between touch and release.
+    assert.ok((width===844?g.placeSelected():g.interact()).ok);
+    assert.equal(dist(g.world().buildings[0],site),0);
+    assert.equal(g.buildAim,null);
+    g.selectedBuild='habitat';g.buildAim=site;
+    g.state.player.angle=Math.PI/2;
+    assert.ok(g.canPlace('habitat',540,645).ok); // A forward fallback would spend materials.
+    assert.equal(g.interact().ok,false);
+    assert.equal(g.world().buildings.length,1);
+    assert.equal(g.state.inventory.iron,12);
+    assert.equal(g.state.inventory.biomass,8);
+  }
 });

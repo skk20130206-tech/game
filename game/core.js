@@ -1039,7 +1039,10 @@
     addResource(type,amount){this.state.inventory[type]+=amount;this.state.stats.collected[type]+=amount;}
     interact(targetId,recipe){
       if(this.paused||this.travel||this.flight||this.probeCinematic||this.cooldown>0)return{ok:false,reason:'잠시 기다려주세요.'};
-      if(this.selectedBuild)return this.build(this.selectedBuild,this.state.player.x+Math.cos(this.state.player.angle)*105,this.state.player.y+Math.sin(this.state.player.angle)*105);
+      if(this.selectedBuild){
+        if(targetId)return{ok:false,reason:'건설 위치를 먼저 확정하세요.'};
+        return this.placeSelected();
+      }
       if(!targetId&&this.pendingInteraction&&this.gatherFocus())return{ok:false,reason:'채집 지점으로 이동 중입니다.'};
       let n=this.nearest();
       if(['lumi-field','lumi-probe'].includes(targetId)){const entity=this.questEntities().find(e=>e.id===targetId);if(!entity||this.rangeTo(entity)>=160)return{ok:false,reason:'대상 가까이로 이동하세요.'};n={kind:targetId==='lumi-field'?'npc':'probe',entity};}
@@ -1333,6 +1336,22 @@
       this.emit('message',{text:'스캔 완료 · 자원 '+nodes+'곳 · 생명체 '+nearby.length+'마리'+(found?' · 새 도감 +'+found:'')});return{ok:true,radius,nodes,creatures:nearby.length,discovered:found};
     }
     canAfford(type){return!!BUILDINGS[type]&&Object.entries(BUILDINGS[type].cost).every(([r,n])=>this.state.inventory[r]>=n);}
+    get selectedBuild(){return this._selectedBuild;}
+    set selectedBuild(type){
+      this._selectedBuild=type;
+      this.buildAim=null;
+      // A queued approach must never turn into a build confirmation on arrival.
+      if(type&&this.pendingInteraction)this.pendingInteraction=this.moveTarget=null;
+    }
+    get buildSite(){
+      if(this.buildAim)return this.buildAim;
+      const a=this.state.player;
+      return {x:a.x+Math.cos(a.angle)*105,y:a.y+Math.sin(a.angle)*105};
+    }
+    placeSelected(){
+      const {x,y}=this.buildSite;
+      return this.build(this.selectedBuild,x,y);
+    }
     canPlace(type,x,y){
       if(this.state.air)return{ok:false,reason:'착지한 뒤에 건설하세요.'};
       if(this.flight||this.probeCinematic)return{ok:false,reason:'연출이 끝나면 건설할 수 있어요.'};

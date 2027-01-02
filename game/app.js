@@ -1091,16 +1091,19 @@
     if(game.state.mode!=='surface'){toast('행성에 착륙한 뒤 건설할 수 있어요.');return;}
     if(session.active&&tutorial.step<3){toast('루미의 채굴·스캔 실습을 마치면 건설장이 열려요.');return;}
     buildOpen=typeof force==='boolean'?force:!buildOpen;$('build-panel').hidden=!buildOpen;$('build-button').classList.toggle('selected',buildOpen);$('interact-button').classList.toggle('selected',!buildOpen);
-    if(!buildOpen){game.selectedBuild=null;renderer.mouse=null;}renderBuildOptions();
+    if(!buildOpen)game.selectedBuild=null;
+    renderBuildOptions();
   }
   function renderBuildOptions(){
     if(!buildOpen)return;
     $('build-options').innerHTML=Object.entries(BUILDINGS).filter(([id])=>!session.active||id==='habitat').map(([id,b])=>'<button class="build-option'+(game.selectedBuild===id?' active':'')+'" data-building="'+id+'" aria-pressed="'+(game.selectedBuild===id)+'"><span class="building-icon">'+b.icon+'</span><span><strong>'+b.name+'</strong><small>'+(!session.active&&id==='habitat'?'산소를 충전하고 재료를 생산해요.':b.description)+'</small><small class="cost">'+Object.entries(b.cost).map(([r,n])=>RESOURCE_NAMES[r]+' '+n).join(' · ')+'</small></span></button>').join('');
-    $('build-options').querySelectorAll('[data-building]').forEach(b=>b.onclick=()=>{game.selectedBuild=b.dataset.building;renderer.mouse=null;renderBuildOptions();if(!game.canAfford(game.selectedBuild))toast('자원이 부족해요. 비용을 확인하고 조금 더 모아주세요.',true);else toast('빈 땅을 클릭하거나, 이동 후 ‘여기에 건설’을 누르세요.');});
+    $('build-options').querySelectorAll('[data-building]').forEach(b=>b.onclick=()=>{game.selectedBuild=b.dataset.building;renderBuildOptions();if(!game.canAfford(game.selectedBuild))toast('자원이 부족해요. 비용을 확인하고 조금 더 모아주세요.',true);else toast('빈 땅을 클릭하거나, 이동 후 ‘여기에 건설’을 누르세요.');});
     const chosen=game.selectedBuild;$('place-building').disabled=!chosen||!game.canAfford(chosen);setText('place-building',chosen?'여기에 건설':'건물을 먼저 선택하세요');
   }
   function placeBuilding(){
-    if(!game.selectedBuild)return;const p=game.state.player,result=game.build(game.selectedBuild,p.x+Math.cos(p.angle)*105,p.y+Math.sin(p.angle)*105);if(result.ok)toggleBuild(false);processEvents();
+    if(!game.selectedBuild)return;
+    if(game.placeSelected().ok)toggleBuild(false);
+    processEvents();
   }
   function restoreControls(){
     return '<button id="import-save" class="subtle-button">본게임 저장 파일 가져오기</button>'+
@@ -1581,7 +1584,7 @@
       setText('refuel-button',game.solarCharge>0?'태양광 비상 충전 · '+Math.ceil(game.solarCharge)+'초':s.inventory.biomass>=3?'연료 합성 · 식물 3개':'비상 태양광 충전 +'+game.emergencyFuel()+' · 6초');
     }
     let hint='자원 가까이에서 E를 누르세요',key='E';
-    if(game.selectedBuild){hint='빈 땅 클릭 또는 E · 건설 배치';key='B';}
+    if(game.selectedBuild)hint='미리 본 위치에 건설 · 빈 땅 터치로 바로 배치';
     else if(nearSite===ORE)hint=!s.tools.includes('pickaxe')?'착륙 후 도구 받기':s.equippedTool==='pickaxe'?'길게 눌러 소행성 채굴':'곡괭이 장착';
     else if(nearSite===WRECK)hint='새벽호 승선';
     else if(space&&!s.training&&!nearest&&!game.travel)hint=game.moveTarget?.site||game.moveTarget?.dock?'자동 접근 취소':docking?(survey?'조사 행성에 접근':'정비할 행성에 접근'):s.salvage.scanned?'신호에 자동 접근':'조난 신호 스캔';
@@ -1594,7 +1597,7 @@
     $('interaction-hint').querySelector('kbd').textContent=key;$('interaction-hint').querySelector('span').textContent=hint;
     const gathering=nearest?.kind==='node'&&s.equippedTool===RESOURCE_TOOLS[nearest.entity.type];
     const relicLabel=relicAction==='signal'?'신호 해독':relicAction==='read'?'기록 읽기':'조사하기';
-    setText('interact-label',probeLabel||(gathering?RESOURCE_NAMES[nearest.entity.type]+' 채집':nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':nearSite===ORE?(s.equippedTool==='pickaxe'?'채굴':'곡괭이'):nearSite===WRECK?'승선':space&&!s.training&&!nearest?'신호':space?'착륙':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':relicAction?relicLabel:nearest?.kind==='building'?'사용하기':'채굴 / 교류'));
+    setText('interact-label',game.selectedBuild?'건설 확정':probeLabel||(gathering?RESOURCE_NAMES[nearest.entity.type]+' 채집':nearest?.kind==='building'&&nearest.entity.type==='workbench'?'제작대 열기':nearSite===ORE?(s.equippedTool==='pickaxe'?'채굴':'곡괭이'):nearSite===WRECK?'승선':space&&!s.training&&!nearest?'신호':space?'착륙':nearest?.kind==='npc'?'루미와 대화':nearest?.kind==='creature'?'인사하기':nearest?.kind==='ship'?'탑승하기':relicAction?relicLabel:nearest?.kind==='building'?'사용하기':'채굴 / 교류'));
     setText('north-label','N '+'↑↖←↙↓↘→↗'[(Math.round(renderer.yaw*4/Math.PI)+8)%8]);
     setText('field-status',s.training?'TRAINING / 안전한 실습 공간':'유적 '+s.relics.length+' / 15'+(s.companion?' · 동행 중':'')+' · '+Math.round(1000/renderer.frameMs)+' FPS');const actor=space?s.ship:s.player;setText('coordinate-label','X '+String(Math.round(actor.x)).padStart(4,'0')+' / Y '+String(Math.round(actor.y)).padStart(4,'0'));setText('day-label','탐험 '+(Math.floor(s.time/600)+1)+'일째');
     const nearHome=!space&&(game.rangeTo({x:0,y:0})<180||game.world().buildings.some(b=>b.type==='habitat'&&game.rangeTo(b)<150));
@@ -1699,7 +1702,14 @@
   document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();clearInput();game.paused=startOpen||document.hidden||modal.open;if(document.hidden){renderer.stopHaptics();updateEngineAudio();save();}});window.addEventListener('pagehide',()=>{renderer.stopHaptics();save();});
   let viewDrag=null;
   function clickWorld(event,pressed){
-    if(game.paused||game.travel||game.flight||game.probeCinematic)return;const r=$('world').getBoundingClientRect(),p=renderer.unproject(event.clientX-r.left,event.clientY-r.top);$('world').focus({preventScroll:true});
+    if(game.paused||game.travel||game.flight||game.probeCinematic)return;
+    $('world').focus({preventScroll:true});
+    if(game.selectedBuild){
+      // Confirm the world point previewed under the finger, even if the camera moved.
+      if(game.buildAim)placeBuilding();
+      return;
+    }
+    const r=$('world').getBoundingClientRect(),p=renderer.unproject(event.clientX-r.left,event.clientY-r.top);
     if(game.state.mode==='space'){
       const site=renderer.siteAt(event.clientX-r.left,event.clientY-r.top);
       if(site){useSalvage(site);return;}
@@ -1711,7 +1721,7 @@
       }
       if(!p){toast('시점을 아래로 돌리거나 행성을 선택하세요.');return;}
     }
-    if(game.selectedBuild){if(!p)return;const result=game.build(game.selectedBuild,p.x,p.y);if(result.ok)toggleBuild(false);processEvents();return;}
+
     if(game.state.mode==='surface'){
       const hit=renderer.pickSurface(event.clientX-r.left,event.clientY-r.top,pressed);
       const target=hit?.entity;
@@ -1722,19 +1732,24 @@
     if(game.state.mode==='surface'){game.walkTo(p);return;}
     game.pendingInteraction=null;const limit=2250;game.moveTarget={x:clamp(p.x,-limit,limit),y:clamp(p.y,-limit,limit)};
   }
+  function aimBuilding(e){
+    const r=$('world').getBoundingClientRect();
+    game.buildAim=renderer.unproject(e.clientX-r.left,e.clientY-r.top);
+  }
   $('world').addEventListener('pointerdown',e=>{
     if(e.button!==0||game.paused||game.flight||game.probeCinematic)return;
     ensureAudio();
     viewDrag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,dragged:false,time:e.timeStamp};
-    if(game.state.mode==='surface'&&!game.selectedBuild){
+    if(game.selectedBuild)aimBuilding(e);
+    else if(game.state.mode==='surface'){
       const r=$('world').getBoundingClientRect();
       viewDrag.pressed=renderer.surfaceAt(e.clientX-r.left,e.clientY-r.top);
     }
     $('world').setPointerCapture?.(e.pointerId);
   });
   $('world').addEventListener('pointermove',e=>{
-    if(viewDrag&&viewDrag.id===e.pointerId){const dx=e.clientX-viewDrag.x,dy=e.clientY-viewDrag.y;if(Math.hypot(e.clientX-viewDrag.startX,e.clientY-viewDrag.startY)>6)viewDrag.dragged=true;if(viewDrag.dragged){renderer.orbit(dx,dy);renderer.mouse=null;}viewDrag.x=e.clientX;viewDrag.y=e.clientY;}
-    if(game.selectedBuild&&!viewDrag?.dragged){const r=$('world').getBoundingClientRect();renderer.mouse=renderer.unproject(e.clientX-r.left,e.clientY-r.top);}
+    if(viewDrag&&viewDrag.id===e.pointerId){const dx=e.clientX-viewDrag.x,dy=e.clientY-viewDrag.y;if(Math.hypot(e.clientX-viewDrag.startX,e.clientY-viewDrag.startY)>6)viewDrag.dragged=true;if(viewDrag.dragged){renderer.orbit(dx,dy);game.buildAim=null;}viewDrag.x=e.clientX;viewDrag.y=e.clientY;}
+    if(game.selectedBuild&&(!viewDrag||viewDrag.id===e.pointerId&&!viewDrag.dragged))aimBuilding(e);
   });
   $('world').addEventListener('pointerup',e=>{
     if(viewDrag?.id!==e.pointerId)return;
@@ -1742,8 +1757,10 @@
     viewDrag=null;
     if(!dragged)clickWorld(e,e.timeStamp-time<=350?pressed:null);
   });
-  $('world').addEventListener('pointercancel',()=>{viewDrag=null;renderer.mouse=null;});$('world').addEventListener('lostpointercapture',()=>{viewDrag=null;});
-  $('world').addEventListener('pointerleave',()=>{if(!viewDrag)renderer.mouse=null;});
+  $('world').addEventListener('pointercancel',()=>{viewDrag=null;game.buildAim=null;});$('world').addEventListener('lostpointercapture',()=>{viewDrag=null;});
+  $('world').addEventListener('pointerleave',e=>{
+    if(!viewDrag&&!e.relatedTarget?.closest?.('#build-panel'))game.buildAim=null;
+  });
   $('world').addEventListener('wheel',e=>{e.preventDefault();if(!game.paused)renderer.zoomBy(e.deltaY);},{passive:false});
   document.addEventListener('pointerdown',()=>ensureAudio(),{capture:true});
   // Measure the dock only when the controls or viewport resize, never on every frame.
