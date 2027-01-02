@@ -331,11 +331,22 @@
           const a=i*TAU/8,color=job.ready?'#ffde7a':i<lit?mint:steel;
           m.box(Math.cos(a)*20,Math.sin(a)*20,h,8,8,5,color);
         }
-        if(job.ready){
-          const z=h+8+3*Math.sin(clock*2);
-          m.box(0,0,z,18,18,12,'#ffa647','#fff4a0');
-          m.box(0,0,z+12,20,20,3,'#ffde7a','#fff4a0');
-        }else m.orb(0,0,h+8,5,5,5,mint,6,3);
+        // The ring describes progress; the resource silhouette describes the batch.
+        const z=h+8+(job.ready?3*Math.sin(clock*2):0);
+        m.box(0,0,z,24,24,7,job.ready?orange:steel,job.ready?'#fff4a0':ice);
+        if(job.resource==='iron'){
+          m.drum(-7,0,z+7,9,10,13,'#317c81','#8ce8e0',5,.7);
+          m.drum(8,3,z+7,8,8,10,'#38616b','#6cd2c9',5,.65);
+        }else if(job.resource==='biomass'){
+          m.rod([0,0,z+7],[0,0,z+32],2.4,'#69b551',1.5);
+          for(const a of [0,TAU/3,TAU*2/3]){
+            m.rod([0,0,z+14],[Math.cos(a)*14,Math.sin(a)*14,z+25],5,'#a5eb60',0,4);
+          }
+          m.drum(0,0,z+30,5,5,5,'#ffcd72','#fffdae',5,.5);
+        }else if(job.resource==='crystal'){
+          m.drum(0,0,z+7,8,8,17,'#8c9fe5','#c8dcff',5);
+          m.drum(0,0,z+24,8,8,11,'#bccbff','#e7f5ff',5,0);
+        }
       }
     }
     if(b.type==='solar'){

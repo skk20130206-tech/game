@@ -391,3 +391,35 @@ test('habitat production beacon follows the batch clock and remains pickable fro
   assert.ok(!r.scene.notes.some(n=>n.e===b&&n.text.includes('수령 가능')));
   assert.equal(s.inventory.iron,6);
 });
+
+test('a production roof shows the actual resource on a phone without changing the batch or pick target',()=>{
+  for(const [resource,tool,color,name] of [
+    ['iron','pickaxe','#317c81','철광석'],
+    ['biomass','axe','#a5eb60','식물'],
+    ['crystal','sword','#bccbff','수정']
+  ]){
+    const g=new Game(),s=g.state;
+    g.collectStarterTools();
+    Object.assign(s.player,{x:335,y:420,angle:0});
+    Object.assign(s.inventory,{iron:12,biomass:8});
+    assert.ok(g.build('habitat',440,420).ok);
+    const b=g.world().buildings[0];
+    assert.ok(g.equipTool(tool).ok);
+    assert.ok(g.useBuilding(b.id,'produce',resource).ok);
+    const pending=models.installation(b,null,s.time);
+    assert.ok(pending.faces.some(f=>f.color===color&&f.points.every(p=>p[2]>=112)));
+    for(let i=0;i<1200;i++)g.tick(.05);
+    const ready=models.installation(b,null,s.time);
+    assert.ok(ready.faces.some(f=>f.color===color&&f.points.every(p=>p[2]>=112)));
+    const before=g.snapshot(),r=view(g);
+    r.camera={x:b.x,y:b.y};r.pitch=.65;
+    for(const yaw of [0,Math.PI/2,Math.PI]){
+      r.yaw=yaw;render(r);
+      assert.equal(hit(r,b,116+3*Math.sin(s.time*2))?.entity,b);
+      assert.ok(r.scene.notes.some(n=>n.e===b&&n.text.includes(name)&&n.text.includes('수령 가능')));
+    }
+    assert.deepEqual(g.snapshot(),before);
+    assert.ok(g.useBuilding(b.id,'claim').ok);
+    assert.ok(!models.installation(b,null,s.time).faces.some(f=>f.color===color&&f.points.every(p=>p[2]>=112)));
+  }
+});
