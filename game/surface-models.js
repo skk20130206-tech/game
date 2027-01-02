@@ -325,6 +325,17 @@
         m.box(-45,25,1,34,24,26,steel,job.ready?'#ffde7a':ice);
         m.box(-45,37,6,28,2,6,ink);
         m.box(-59+14*job.progress,38,6,28*job.progress,2,6,mint);
+        // A roof beacon is readable from every yaw, above the exhibit if present.
+        const h=theme?151:105,lit=Math.floor(job.progress*8);
+        for(let i=0;i<8;i++){
+          const a=i*TAU/8,color=job.ready?'#ffde7a':i<lit?mint:steel;
+          m.box(Math.cos(a)*20,Math.sin(a)*20,h,8,8,5,color);
+        }
+        if(job.ready){
+          const z=h+8+3*Math.sin(clock*2);
+          m.box(0,0,z,18,18,12,'#ffa647','#fff4a0');
+          m.box(0,0,z+12,20,20,3,'#ffde7a','#fff4a0');
+        }else m.orb(0,0,h+8,5,5,5,mint,6,3);
       }
     }
     if(b.type==='solar'){

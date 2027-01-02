@@ -357,3 +357,37 @@ test('E and touch confirm the projected construction site, including rejection o
     assert.equal(g.state.inventory.biomass,8);
   }
 });
+
+test('habitat production beacon follows the batch clock and remains pickable from both sides on phones',()=>{
+  const g=new Game(),s=g.state;
+  g.collectStarterTools();
+  Object.assign(s.player,{x:335,y:420,angle:0});
+  Object.assign(s.inventory,{iron:12,biomass:8});
+  assert.ok(g.build('habitat',440,420).ok);
+  const b=g.world().buildings[0];
+  assert.ok(g.equipTool('pickaxe').ok);
+  assert.ok(g.useBuilding(b.id,'produce','iron').ok);
+  const faces=(time,color)=>models.installation(b,null,time).faces.filter(f=>f.color===color&&f.points.every(p=>p[2]>=105)).length;
+  assert.ok(faces(30,'#ffde7a')===0);
+  assert.equal(faces(30,'#74fff0')-faces(0,'#74fff0'),24);
+  assert.ok(faces(60,'#ffde7a')>=48);
+  for(let i=0;i<1200;i++)g.tick(.05);
+  const before=g.snapshot(),r=view(g);
+  r.camera={x:b.x,y:b.y};r.pitch=.48;
+  for(const yaw of [0,Math.PI/2,Math.PI]){
+    r.yaw=yaw;render(r);
+    const h=113+3*Math.sin(s.time*2)+6;
+    assert.equal(hit(r,b,h)?.entity,b);
+    assert.ok(r.scene.notes.some(n=>n.e===b&&n.text.includes('수령 가능')));
+  }
+  assert.deepEqual(g.snapshot(),before);
+  b.exhibit='star-garden';
+  render(r);
+  assert.equal(hit(r,b,119+46+3*Math.sin(s.time*2))?.entity,b);
+  delete b.exhibit;
+  assert.ok(g.useBuilding(b.id,'claim').ok);
+  render(r);
+  assert.equal(b.production,undefined);
+  assert.ok(!r.scene.notes.some(n=>n.e===b&&n.text.includes('수령 가능')));
+  assert.equal(s.inventory.iron,6);
+});

@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const {Game,BUILDINGS,clamp,dist,SPECIES}=root.OrbitCore||require('./core.js');
+  const {Game,BUILDINGS,clamp,dist,SPECIES,productionStatus}=root.OrbitCore||require('./core.js');
   if(!root.OrbitPortraits)require('./portraits.js');
   const Classic=root.Orbit2D||require('./renderer-2d.js');
   const {Frame,Camera,shade,FAR,NEAR,TAU}=root.OrbitSurfaceMath||require('./surface-camera.js');
@@ -168,7 +168,8 @@
       for(const b of w.buildings){
         if(!this.visible(b,155))continue;
         this.actor(b,Model.installation(b,b===solar?s.fuel:b.type==='beacon'?read:null,s.time),BUILDINGS[b.type].radius);
-        if(b.level===2)this.note(b,'Ⅱ','#ffdc8e');
+        if(b.type==='habitat'&&b.production&&productionStatus(b,s.time).ready)this.note(b,(b.level===2?'Ⅱ · ':'')+'생산품 수령 가능','#ffde8f');
+        else if(b.level===2)this.note(b,'Ⅱ','#ffdc8e');
       }
       for(const r of w.relics){
         if(!this.visible(r))continue;
